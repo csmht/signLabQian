@@ -165,11 +165,22 @@
                         <div>
                           <p class="font-medium text-slate-900">{{ student.studentName }}</p>
                           <p class="text-sm text-slate-600">{{ student.studentUsername }}</p>
+                          <p v-if="getStudentCompletion(student.studentUsername)" class="text-xs text-slate-500">
+                            进度：{{ getStudentCompletion(student.studentUsername)?.progress ?? '0%' }}
+                          </p>
                         </div>
-                        <Badge
-                          :value="student.submissionCount"
-                          :severity="student.submissionCount > 0 ? 'info' : 'secondary'"
-                        />
+                        <div class="flex flex-col items-end gap-1">
+                          <Badge
+                            :value="student.submissionCount"
+                            :severity="student.submissionCount > 0 ? 'info' : 'secondary'"
+                          />
+                          <Tag
+                            v-if="getStudentCompletion(student.studentUsername)?.totalScore !== undefined"
+                            :value="`得分：${getStudentCompletion(student.studentUsername)?.totalScore}`"
+                            severity="success"
+                            size="small"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -451,7 +462,7 @@
                         <template #body="slotProps">
                           <div class="flex items-center gap-2">
                             <ProgressBar
-                              :value="parseFloat(slotProps.data.progress?.replace('%', '') || '0')"
+                              :value="calculateProgressPercentage(slotProps.data.progress)"
                               :showValue="false"
                               style="width: 80px; height: 8px"
                             />
@@ -520,8 +531,8 @@ import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attend
 import { ATTENDANCE_STATUS, ATTENDANCE_STATUS_OPTIONS } from '@/features/teacher/experiment/attendance/constants'
 import { formatDateTime } from '@/features/shared/utils/formatters'
 import { useQueryClassExperimentDetail } from '@/features/teacher/class/hooks/useQueryClassExperimentDetail'
-import { useQueryStudentSubmissions, useStudentList, useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
-import type { StudentSummary } from '@/features/teacher/class-experiment/hooks'
+import { useQueryStudentSubmissions, useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
+import type { StudentSummary } from '@/features/teacher/class-experiment/hooks/useStudentList'
 import { getSubmissionStatusText, getSubmissionStatusSeverity } from '@/features/teacher/class-experiment/utils/submission'
 import { getProcedureTypeText, formatCompletionRate } from '@/features/teacher/class-experiment/utils/statistics'
 import { SUBMISSION_STATUS } from '@/features/teacher/class-experiment/constants/submission'
@@ -745,10 +756,18 @@ const formatDeadline = (deadline: Date | null) => {
 // 查询学生提交
 const studentSubmissions = useQueryStudentSubmissions(courseId, {
   enable: computed(() => Boolean(courseId.value)),
+  experimentId: experimentIdForStats,
 })
 
-// 学生列表
-const studentsList = useStudentList(studentSubmissions.data)
+// 学生列表 - 从统计数据获取（包含所有学生，无论是否有提交）
+const studentsList = computed(() => {
+  const completions = statisticsData.value?.studentCompletions || []
+  return completions.map((s) => ({
+    studentUsername: s.studentUsername || '',
+    studentName: s.studentName || s.studentUsername || '',
+    submissionCount: s.completedCount || 0,
+  }))
+})
 
 // 选中的学生
 const selectedStudent = ref<StudentSummary>()
@@ -763,6 +782,14 @@ const selectedStudentSubmissions = computed(() => {
   const submissions = studentSubmissions.data.value || []
   return submissions.filter((s: ProcedureSubmissionResponse) => s.studentUsername === selectedStudent.value?.studentUsername)
 })
+
+// 根据学号获取学生完成情况（从统计数据）
+const getStudentCompletion = (studentUsername: string) => {
+  if (!statisticsData.value?.studentCompletions) return null
+  return statisticsData.value.studentCompletions.find(
+    (s) => s.studentUsername === studentUsername
+  )
+}
 
 // 批改对话框和详情对话框
 const gradeDialogRef = ref<InstanceType<typeof GradeDialog>>()
@@ -937,5 +964,18 @@ const markAsExcused = (student: StudentAttendanceInfo) => {
 // ==================== 其他 ====================
 const handleBack = () => {
   router.back()
+}
+
+// 计算进度条百分比值（从 "3/3" 格式解析）
+const calculateProgressPercentage = (progress?: string): number => {
+  if (!progress) return 0
+  const match = progress.match(/(\d+)\/(\d+)/)
+  if (match) {
+    const completed = parseInt(match[1], 10)
+    const total = parseInt(match[2], 10)
+    if (total === 0) return 0
+    return (completed / total) * 100
+  }
+  return parseFloat(progress.replace('%', '') || '0')
 }
 </script>
