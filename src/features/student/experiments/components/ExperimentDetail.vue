@@ -24,7 +24,7 @@
             </div>
             <div>
               <label class="text-sm text-gray-500">提交状态</label>
-              <p class="font-medium">{{ getSubmissionStatusText(submission?.submissionStatus) }}</p>
+              <p class="font-medium">{{ getSubmissionStatusText(submission?.isGraded) }}</p>
             </div>
             <div v-if="submission?.score !== undefined">
               <label class="text-sm text-gray-500">分数</label>
@@ -56,16 +56,7 @@ import { computed } from 'vue'
 import { useQueryProcedureSubmissions } from '../hooks'
 import dayjs from 'dayjs'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
-
-const getSubmissionStatusText = (status?: number) => {
-  if (status === undefined) return '-'
-  const statusMap: Record<number, string> = {
-    0: '未评分',
-    1: '人工评分',
-    2: '系统评分',
-  }
-  return statusMap[status] || '-'
-}
+import { getSubmissionStatusText } from '../utils/submissions'
 
 interface Props {
   submissionId: number

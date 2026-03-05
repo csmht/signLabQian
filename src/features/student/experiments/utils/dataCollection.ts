@@ -53,18 +53,18 @@ interface TableDataRemarkConfig {
 }
 
 /**
- * 检查对象是否有 fillBlankAnswers 字段
+ * 检查对象是否有 fillBlankAnswers 字段（已内联使用）
  */
-function hasFillBlankAnswers(obj: unknown): obj is DataCollectionDetail | DataCollectionDetail1 {
-  return typeof obj === 'object' && obj !== null && 'fillBlankAnswers' in obj
-}
+// function hasFillBlankAnswers(_obj: unknown): boolean {
+//   return false
+// }
 
 /**
- * 检查对象是否有 tableCellAnswers 字段
+ * 检查对象是否有 tableCellAnswers 字段（已内联使用）
  */
-function hasTableCellAnswers(obj: unknown): obj is DataCollectionDetail | DataCollectionDetail1 {
-  return typeof obj === 'object' && obj !== null && 'tableCellAnswers' in obj
-}
+// function hasTableCellAnswers(_obj: unknown): boolean {
+//   return false
+// }
 
 /**
  * 将 FillBlankAnswer 数组转换为 Record
@@ -129,7 +129,10 @@ export function dataCollectionToFormData(detail?: DataCollectionDetail | DataCol
   // 处理关键数据字段
   // 优先使用 fillBlankAnswers（已完成的提交），否则从 remark 解析
   let dataFields: Record<string, string> = {}
-  if (hasFillBlankAnswers(detail) && Array.isArray(detail.fillBlankAnswers)) {
+
+  // 使用类型守卫检查是否有 fillBlankAnswers 字段
+  const hasFillBlank = detail && 'fillBlankAnswers' in detail && Array.isArray(detail.fillBlankAnswers)
+  if (hasFillBlank) {
     dataFields = fillBlankAnswersToRecord(detail.fillBlankAnswers)
   }
 
@@ -151,7 +154,10 @@ export function dataCollectionToFormData(detail?: DataCollectionDetail | DataCol
 
   // 处理表格数据
   let tableData = { rowHeaders: [] as string[], columnHeaders: [] as string[], answers: {} as Record<string, string> }
-  if (hasTableCellAnswers(detail) && Array.isArray(detail.tableCellAnswers)) {
+
+  // 使用类型守卫检查是否有 tableCellAnswers 字段
+  const hasTableCell = detail && 'tableCellAnswers' in detail && Array.isArray(detail.tableCellAnswers)
+  if (hasTableCell) {
     const answers = tableCellAnswersToRecord(detail.tableCellAnswers)
     tableData = parseTableConfig(answers)
   }

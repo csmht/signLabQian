@@ -2,15 +2,15 @@ import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 
 /**
  * 提交状态常量
- * 对应 API 注释：draft-草稿，submitted-已提交，graded-已批改
+ * API 定义：0-未评分，1-教师人工评分，2-系统自动评分
  */
 export const SUBMISSION_STATUS = {
-  /** 草稿 */
-  DRAFT: 0,
-  /** 已提交 */
-  SUBMITTED: 1,
-  /** 已批改 */
-  GRADED: 2,
+  /** 未评分 */
+  NOT_GRADED: 0,
+  /** 教师人工评分 */
+  TEACHER_GRADED: 1,
+  /** 系统自动评分 */
+  SYSTEM_GRADED: 2,
 } as const
 
 /**
@@ -22,9 +22,9 @@ export type SubmissionStatus = typeof SUBMISSION_STATUS[keyof typeof SUBMISSION_
  * 提交状态文本映射
  */
 export const SUBMISSION_STATUS_TEXT: Record<SubmissionStatus, string> = {
-  [SUBMISSION_STATUS.DRAFT]: '草稿',
-  [SUBMISSION_STATUS.SUBMITTED]: '已提交',
-  [SUBMISSION_STATUS.GRADED]: '已批改',
+  [SUBMISSION_STATUS.NOT_GRADED]: '未评分',
+  [SUBMISSION_STATUS.TEACHER_GRADED]: '人工评分',
+  [SUBMISSION_STATUS.SYSTEM_GRADED]: '系统评分',
 }
 
 /**
@@ -34,15 +34,15 @@ export const SUBMISSION_STATUS_SEVERITY: Record<
   SubmissionStatus,
   'success' | 'info' | 'warning' | 'danger'
 > = {
-  [SUBMISSION_STATUS.DRAFT]: 'info',
-  [SUBMISSION_STATUS.SUBMITTED]: 'warning',
-  [SUBMISSION_STATUS.GRADED]: 'success',
+  [SUBMISSION_STATUS.NOT_GRADED]: 'info',
+  [SUBMISSION_STATUS.TEACHER_GRADED]: 'info',
+  [SUBMISSION_STATUS.SYSTEM_GRADED]: 'success',
 }
 
 /**
  * 从 API 类型派生的提交状态
  */
-export type SubmissionStatusFromAPI = StudentProcedureSubmissionResponse['submissionStatus']
+export type SubmissionStatusFromAPI = StudentProcedureSubmissionResponse['isGraded']
 
 /**
  * 步骤状态常量

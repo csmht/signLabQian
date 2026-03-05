@@ -48,8 +48,8 @@
             <template #title>
               <div class="flex items-center justify-between">
                 <span>步骤 {{ submission.number || '-' }}</span>
-                <Tag :value="getSubmissionStatusText(submission.submissionStatus)"
-                  :severity="getSubmissionStatusSeverity(submission.submissionStatus)" />
+                <Tag :value="getSubmissionStatusText(submission.isGraded)"
+                  :severity="getSubmissionStatusSeverity(submission.isGraded)" />
               </div>
             </template>
             <template #subtitle>
@@ -58,7 +58,7 @@
               </div>
             </template>
             <template #content>
-              <div v-if="submission.submissionStatus === SUBMISSION_STATUS.GRADED"
+              <div v-if="submission.isGraded !== undefined && submission.isGraded !== SUBMISSION_STATUS.NOT_GRADED"
                 class="flex items-center justify-between">
                 <div>
                   <p class="text-sm text-slate-600">{{ SCORE_DISPLAY }}: {{ submission.score }}</p>

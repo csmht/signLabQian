@@ -52,8 +52,8 @@
               <div class="flex items-center justify-between">
                 <span class="truncate">{{ getProcedureTypeText(submission.procedureId) }}</span>
                 <Tag
-                  :value="getSubmissionStatusText(submission.submissionStatus)"
-                  :severity="getSubmissionStatusSeverity(submission.submissionStatus)"
+                  :value="getSubmissionStatusText(submission.isGraded)"
+                  :severity="getSubmissionStatusSeverity(submission.isGraded)"
                   class="ml-2 shrink-0"
                 />
               </div>
@@ -65,7 +65,7 @@
             </template>
             <template #content>
               <div
-                v-if="submission.submissionStatus === SUBMISSION_STATUS.GRADED"
+                v-if="submission.isGraded !== undefined && submission.isGraded !== SUBMISSION_STATUS.NOT_GRADED"
                 class="flex items-center justify-between"
               >
                 <div>

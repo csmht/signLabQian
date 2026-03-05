@@ -49,8 +49,8 @@
               </p>
             </div>
             <Tag
-              :value="getSubmissionStatusText(submission.submissionStatus)"
-              :severity="getSubmissionStatusSeverity(submission.submissionStatus)"
+              :value="getSubmissionStatusText(submission.isGraded)"
+              :severity="getSubmissionStatusSeverity(submission.isGraded)"
             />
           </div>
         </div>
