@@ -104,12 +104,16 @@ const handleRefresh = async () => {
       classExperimentId: props.classExperimentId,
     })
     const key = response.data?.data?.fileKey
+    const seconds = response.data?.data?.seconds
     if (key) {
       qrCodeValue.value = generateQrCodeUrl(key)
       toast.success('二维码已刷新')
     }
-    // 重置倒计时
-    countdown.value = 8
+    // 使用 API 返回的 seconds 字段设置刷新间隔
+    if (seconds && seconds > 0) {
+      refreshInterval.value = seconds * 1000
+      countdown.value = seconds
+    }
   } finally {
     isRefreshing.value = false
   }
@@ -120,14 +124,19 @@ watch(dialogVisible, async (newValue) => {
   if (newValue && props.classExperimentId) {
     qrCodeValue.value = ''
     isRefreshing.value = true
-    countdown.value = 8
     try {
       const response = await publishMutation.mutateAsync({
         classExperimentId: props.classExperimentId,
       })
       const key = response.data?.data?.fileKey
+      const seconds = response.data?.data?.seconds
       if (key) {
         qrCodeValue.value = generateQrCodeUrl(key)
+      }
+      // 使用 API 返回的 seconds 字段设置刷新间隔
+      if (seconds && seconds > 0) {
+        refreshInterval.value = seconds * 1000
+        countdown.value = seconds
       }
     } finally {
       isRefreshing.value = false
@@ -141,17 +150,17 @@ watch(dialogVisible, async (newValue) => {
       clearInterval(countdownTimer)
     }
 
-    // 每 8 秒自动刷新二维码
+    // 根据 API 返回的 seconds 自动刷新二维码
     refreshTimer = setInterval(() => {
       handleRefresh()
-    }, 8000)
+    }, refreshInterval.value)
 
     // 每秒更新倒计时
     countdownTimer = setInterval(() => {
       if (countdown.value > 1) {
         countdown.value--
       } else {
-        countdown.value = 8
+        countdown.value = Math.floor(refreshInterval.value / 1000)
       }
     }, 1000)
   } else {
