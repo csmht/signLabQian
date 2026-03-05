@@ -14,6 +14,7 @@ export { useQueryStudentProcedureCompletion } from './useQueryStudentProcedureCo
 export { useQueryStudentVideoProcedureCompleted } from './useQueryStudentVideoProcedureCompleted'
 export { useQueryStudentDataCollectionProcedureCompleted } from './useQueryStudentDataCollectionProcedureCompleted'
 export { useQueryStudentTopicProcedureCompleted } from './useQueryStudentTopicProcedureCompleted'
+export { useCreateClassroomQuiz, useStartClassroomQuiz, useEndClassroomQuiz, useQueryClassroomQuizStatistics, useQueryStudentQuizDetail, useQueryClassroomQuizHistory } from './useClassroomQuiz'
 export type { ProcedureType, ProcedureStatus } from './useQueryStudentProcedureDetail'
 export type { StudentSummary } from './useStudentList'
 export type { StatisticsData } from './useQueryStatistics'

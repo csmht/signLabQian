@@ -16,6 +16,7 @@
       <Tab value="procedures">步骤列表</Tab>
       <Tab value="extensions">延长记录</Tab>
       <Tab value="statistics">步骤统计</Tab>
+      <Tab value="quiz">课堂小测</Tab>
     </TabList>
     <TabPanels>
       <!-- 签到管理 -->
@@ -48,6 +49,11 @@
       <TabPanel value="statistics" lazy>
         <StatisticsTab v-if="classCode && experimentIdForStats" :class-code="classCode" :experiment-id="experimentIdForStats" :enable="true" />
       </TabPanel>
+
+      <!-- 课堂小测 -->
+      <TabPanel value="quiz" lazy>
+        <ClassroomQuizTab v-if="classExperimentId" :class-experiment-id="classExperimentId" />
+      </TabPanel>
     </TabPanels>
   </Tabs>
 </template>
@@ -60,6 +66,7 @@ import GradingTab from '@/features/teacher/class-experiment/components/GradingTa
 import ProcedureListTab from '@/features/teacher/class-experiment/components/ProcedureListTab.vue'
 import ExtensionRecordsTab from '@/features/teacher/class-experiment/components/ExtensionRecordsTab.vue'
 import StatisticsTab from '@/features/teacher/class-experiment/components/StatisticsTab.vue'
+import ClassroomQuizTab from '@/features/teacher/class-experiment/components/ClassroomQuizTab.vue'
 
 const route = useRoute()
 

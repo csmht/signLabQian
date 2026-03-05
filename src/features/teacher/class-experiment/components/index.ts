@@ -12,3 +12,8 @@ export { default as GradingTab } from './GradingTab.vue'
 export { default as ProcedureListTab } from './ProcedureListTab.vue'
 export { default as ExtensionRecordsTab } from './ExtensionRecordsTab.vue'
 export { default as StatisticsTab } from './StatisticsTab.vue'
+
+// 课堂小测组件
+export { default as ClassroomQuizTab } from './ClassroomQuizTab.vue'
+export { default as CreateClassroomQuizDialog } from './CreateClassroomQuizDialog.vue'
+export { default as ClassroomQuizStatisticsDialog } from './ClassroomQuizStatisticsDialog.vue'
