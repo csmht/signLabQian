@@ -3,17 +3,17 @@
  */
 
 import {
-  getApiTeacherStudentsStudentusernameProceduresVideoProcedureidCompleted,
-  getApiTeacherStudentsStudentusernameProceduresVideoProcedureidUncompleted,
-  getApiTeacherStudentsStudentusernameProceduresDataCollectionProcedureidCompleted,
-  getApiTeacherStudentsStudentusernameProceduresDataCollectionProcedureidUncompleted,
-  getApiTeacherStudentsStudentusernameProceduresTopicProcedureidCompleted,
-  getApiTeacherStudentsStudentusernameProceduresTopicProcedureidUncompleted,
-  getApiTeacherStudentsStudentusernameProceduresTimedQuizProcedureidCompleted,
-  getApiTeacherStudentsStudentusernameProceduresTimedQuizProcedureidUncompleted,
-  getApiTeacherStudentsStudentusernameProceduresProcedureid,
-  getApiTeacherStudentsStudentusernameProceduresProcedureidUncompleted,
-  getApiTeacherStudentsStudentusernameProceduresProcedureidCompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresVideoByProcedureIdCompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresVideoByProcedureIdUncompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresDataCollectionByProcedureIdCompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresDataCollectionByProcedureIdUncompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresTopicByProcedureIdCompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresTopicByProcedureIdUncompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresTimedQuizByProcedureIdCompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresTimedQuizByProcedureIdUncompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresByProcedureId,
+  getApiTeacherStudentsByStudentUsernameProceduresByProcedureIdUncompleted,
+  getApiTeacherStudentsByStudentUsernameProceduresByProcedureIdCompleted,
 } from '@/core/api/generated'
 import { type Ref, unref, computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -39,14 +39,14 @@ export function useQueryStudentProcedureDetail(
     queryFn: () => {
       // 根据步骤类型和状态调用不同的 API
       const apiMap = {
-        'video-completed': getApiTeacherStudentsStudentusernameProceduresVideoProcedureidCompleted,
-        'video-uncompleted': getApiTeacherStudentsStudentusernameProceduresVideoProcedureidUncompleted,
-        'data-collection-completed': getApiTeacherStudentsStudentusernameProceduresDataCollectionProcedureidCompleted,
-        'data-collection-uncompleted': getApiTeacherStudentsStudentusernameProceduresDataCollectionProcedureidUncompleted,
-        'topic-completed': getApiTeacherStudentsStudentusernameProceduresTopicProcedureidCompleted,
-        'topic-uncompleted': getApiTeacherStudentsStudentusernameProceduresTopicProcedureidUncompleted,
-        'timed-quiz-completed': getApiTeacherStudentsStudentusernameProceduresTimedQuizProcedureidCompleted,
-        'timed-quiz-uncompleted': getApiTeacherStudentsStudentusernameProceduresTimedQuizProcedureidUncompleted,
+        'video-completed': getApiTeacherStudentsByStudentUsernameProceduresVideoByProcedureIdCompleted,
+        'video-uncompleted': getApiTeacherStudentsByStudentUsernameProceduresVideoByProcedureIdUncompleted,
+        'data-collection-completed': getApiTeacherStudentsByStudentUsernameProceduresDataCollectionByProcedureIdCompleted,
+        'data-collection-uncompleted': getApiTeacherStudentsByStudentUsernameProceduresDataCollectionByProcedureIdUncompleted,
+        'topic-completed': getApiTeacherStudentsByStudentUsernameProceduresTopicByProcedureIdCompleted,
+        'topic-uncompleted': getApiTeacherStudentsByStudentUsernameProceduresTopicByProcedureIdUncompleted,
+        'timed-quiz-completed': getApiTeacherStudentsByStudentUsernameProceduresTimedQuizByProcedureIdCompleted,
+        'timed-quiz-uncompleted': getApiTeacherStudentsByStudentUsernameProceduresTimedQuizByProcedureIdUncompleted,
       }
 
 
@@ -87,7 +87,7 @@ export function useQueryStudentProcedureCompletionDetail(
       unref(classCode),
     ]),
     queryFn: () =>
-      getApiTeacherStudentsStudentusernameProceduresProcedureid({
+      getApiTeacherStudentsByStudentUsernameProceduresByProcedureId({
         path: {
           studentUsername: unref(studentUsername)!,
           procedureId: unref(procedureId)!,
@@ -130,7 +130,7 @@ export function useQueryStudentProcedureUncompleted(
       unref(experimentId),
     ]),
     queryFn: () =>
-      getApiTeacherStudentsStudentusernameProceduresProcedureidUncompleted({
+      getApiTeacherStudentsByStudentUsernameProceduresByProcedureIdUncompleted({
         path: {
           studentUsername: unref(studentUsername)!,
           procedureId: unref(procedureId)!,
@@ -177,7 +177,7 @@ export function useQueryStudentProcedureCompleted(
       unref(experimentId),
     ]),
     queryFn: () =>
-      getApiTeacherStudentsStudentusernameProceduresProcedureidCompleted({
+      getApiTeacherStudentsByStudentUsernameProceduresByProcedureIdCompleted({
         path: {
           studentUsername: unref(studentUsername)!,
           procedureId: unref(procedureId)!,

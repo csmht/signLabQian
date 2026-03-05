@@ -1,6 +1,6 @@
 import {
-  postApiTeacherClassClasscodeBindStudents,
-  postApiTeacherClassClasscodeUnbindStudents,
+  postApiTeacherClassByClassCodeBindStudents,
+  postApiTeacherClassByClassCodeUnbindStudents,
 } from "@/core/api/generated";
 import type { GetFirstParamsType } from "@/core/utils/typeUtils";
 import { useMutation } from "@tanstack/vue-query";
@@ -9,9 +9,9 @@ import client from "@/core/api/config";
 export function useBindStudents() {
   return useMutation({
     mutationFn: async (
-      params: GetFirstParamsType<typeof postApiTeacherClassClasscodeBindStudents>,
+      params: GetFirstParamsType<typeof postApiTeacherClassByClassCodeBindStudents>,
     ) => {
-      const response = await postApiTeacherClassClasscodeBindStudents({
+      const response = await postApiTeacherClassByClassCodeBindStudents({
         ...params,
         client,
       });
@@ -23,9 +23,9 @@ export function useBindStudents() {
 export function useUnbindStudents() {
   return useMutation({
     mutationFn: async (
-      params: GetFirstParamsType<typeof postApiTeacherClassClasscodeUnbindStudents>,
+      params: GetFirstParamsType<typeof postApiTeacherClassByClassCodeUnbindStudents>,
     ) => {
-      const response = await postApiTeacherClassClasscodeUnbindStudents({
+      const response = await postApiTeacherClassByClassCodeUnbindStudents({
         ...params,
         client,
       });

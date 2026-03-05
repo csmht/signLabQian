@@ -72,7 +72,7 @@ import { useQueryCourseAll } from '@/features/teacher/course'
 import { useQueryExperimentAll } from '@/features/teacher/experiment'
 import { useBindExperiment } from '@/features/teacher/class'
 import { formatDateTime, formatTimeShort } from '@/features/shared/utils/formatters'
-import type { BatchBindClassesToExperimentRequest, Course, Class, Experiment } from '@/core/api/generated'
+import type { BatchBindClassesToExperimentRequest } from '@/core/api/generated'
 
 interface Props {
   initialClassCodes?: string[]
@@ -96,7 +96,7 @@ const experimentQuery = useQueryExperimentAll()
 // 选项数据
 const courseOptions = computed(() => {
   const courses = courseQuery.query.data.value?.records || []
-  return courses.map((c: Course) => ({
+  return courses.map((c) => ({
     label: `${c.courseName} (${c.courseId})`,
     value: c.courseId,
   }))
@@ -104,7 +104,7 @@ const courseOptions = computed(() => {
 
 const classOptions = computed(() => {
   const classes = classQuery.query.data.value?.records || []
-  return classes.map((c: Class) => ({
+  return classes.map((c) => ({
     label: `${c.className} (${c.classCode})`,
     value: c.classCode,
   }))
@@ -112,7 +112,7 @@ const classOptions = computed(() => {
 
 const experimentOptions = computed(() => {
   const experiments = experimentQuery.data.value || []
-  return experiments.map((e: Experiment) => ({
+  return experiments.map((e) => ({
     label: e.experimentName || '',
     value: String(e.id!),
     courseId: e.courseId,

@@ -42,7 +42,7 @@
           >
             <div>
               <p class="text-sm font-medium text-gray-900">
-                {{ submission.submissionType }}
+                步骤 {{ submission.number }}
               </p>
               <p class="text-xs text-gray-500">
                 {{ formatDateTime(submission.submissionTime) }}
@@ -61,7 +61,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ProcedureSubmissionResponse } from '@/core/api/generated'
 import { useQueryProcedureSubmissions } from '../hooks'
 import { useQueryCourseExperiments } from '@/features/student/courses/hooks'
 import { useQueryAttendanceRecords } from '@/features/student/attendance/hooks'
@@ -77,15 +76,14 @@ import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/features
  * Props 类型 - 从 API 类型派生
  */
 interface Props {
-  courseId: ProcedureSubmissionResponse['courseId']
-  experimentId: ProcedureSubmissionResponse['experimentId']
+  courseId: string
+  experimentId?: number
 }
 
 const props = defineProps<Props>()
 
 // 获取提交数据（使用过滤参数）
 const { submissions } = useQueryProcedureSubmissions({
-  courseId: computed(() => props.courseId),
   experimentId: computed(() => props.experimentId),
 })
 
@@ -98,7 +96,7 @@ const { experiments: courseExperiments } = useQueryCourseExperiments(
 const experimentName = computed(() => {
   if (!courseExperiments.value) return undefined
   const experiment = courseExperiments.value.find(
-    (exp) => String(exp.experimentId) === props.experimentId
+    (exp) => String(exp.experimentId) === String(props.experimentId)
   )
   return experiment?.experimentName
 })
@@ -140,7 +138,7 @@ const { records } = useQueryAttendanceRecords()
 const attendanceHistory = computed(() => {
   if (!records.value) return []
   return records.value.filter(
-    (r) => r.courseId === props.courseId && r.experimentId === props.experimentId
+    (r) => r.courseId === props.courseId && String(r.experimentId) === String(props.experimentId)
   )
 })
 

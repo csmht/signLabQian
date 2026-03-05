@@ -3,7 +3,7 @@
  */
 
 import { type Ref, unref, computed } from "vue";
-import { getApiTeacherProcedureSubmissionsCourseCourseid } from "@/core/api/generated";
+import { getApiTeacherProcedureSubmissionsCourseByCourseId } from "@/core/api/generated";
 import { useQuery } from "@tanstack/vue-query";
 import client from "@/core/api/config";
 
@@ -23,7 +23,7 @@ export function useQueryStudentSubmissions(
   return useQuery({
     queryKey: computed(() => ["student-submissions", unref(courseId), unref(options?.experimentId)]),
     queryFn: () =>
-      getApiTeacherProcedureSubmissionsCourseCourseid({
+      getApiTeacherProcedureSubmissionsCourseByCourseId({
         path: { courseId: unref(courseId)! },
         query: options?.experimentId ? { experimentId: String(unref(options.experimentId)) } : {},
         client,

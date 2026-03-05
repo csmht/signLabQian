@@ -15,23 +15,19 @@
           <div class="flex items-start justify-between">
             <div class="flex-1">
               <div class="flex items-center gap-2 mb-2">
-                <Tag
-                  :value="submission.submissionType"
-                  :severity="getSubmissionTypeSeverity(submission.submissionType || '')"
-                />
-                <span v-if="submission.courseId" class="text-xs text-gray-400">
-                  {{ submission.courseId }}
+                <span class="text-sm text-gray-600">
+                  实验 ID: {{ submission.experimentId }}
                 </span>
               </div>
-              <p v-if="submission.fileName" class="text-sm text-gray-900">
-                {{ submission.fileName }}
+              <p class="text-sm text-gray-900">
+                学生：{{ submission.studentName }}
               </p>
               <div class="flex items-center gap-3 mt-2">
-                <span v-if="submission.fileSize" class="text-xs text-gray-500">
-                  {{ formatFileSize(submission.fileSize) }}
-                </span>
-                <span class="text-xs text-gray-400">
+                <span class="text-xs text-gray-500">
                   {{ formatDateTime(submission.submissionTime) }}
+                </span>
+                <span class="text-xs text-gray-500">
+                  状态：{{ getSubmissionStatusText(submission.submissionStatus) }}
                 </span>
               </div>
             </div>
@@ -50,9 +46,18 @@
 
 <script setup lang="ts">
 import { useQueryProcedureSubmissions } from '../hooks'
-import { formatDateTime, formatFileSize } from '@/features/shared/utils/formatters'
-import { getSubmissionTypeSeverity } from '../utils'
-import type { ProcedureSubmissionResponse } from '@/core/api/generated'
+import { formatDateTime } from '@/features/shared/utils/formatters'
+import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
+
+const getSubmissionStatusText = (status?: number) => {
+  if (status === undefined) return '-'
+  const statusMap: Record<number, string> = {
+    0: '未评分',
+    1: '人工评分',
+    2: '系统评分',
+  }
+  return statusMap[status] || '-'
+}
 
 interface Emits {
   (e: 'select', submissionId: number): void
@@ -62,7 +67,7 @@ const emit = defineEmits<Emits>()
 
 const { submissions, query } = useQueryProcedureSubmissions()
 
-function handleSelect(submission: ProcedureSubmissionResponse) {
+function handleSelect(submission: StudentProcedureSubmissionResponse) {
   if (!submission.id) return
   emit('select', submission.id)
 }

@@ -1,5 +1,5 @@
 import {
-  postApiStudentProcedureSubmissionsVideoProcedureidViewed,
+  postApiStudentProcedureSubmissionsVideoByProcedureIdViewed,
   postApiStudentProcedureSubmissionsTopicComplete,
   postApiStudentProcedureSubmissionsDataCollectionComplete,
 } from "@/core/api/generated";
@@ -17,7 +17,7 @@ export function useMarkVideoViewed() {
       procedureId: number;
       classCode: NonNullable<ClassCode>;
     }) =>
-      postApiStudentProcedureSubmissionsVideoProcedureidViewed({
+      postApiStudentProcedureSubmissionsVideoByProcedureIdViewed({
         path: { procedureId: params.procedureId },
         query: { classCode: params.classCode },
         client,

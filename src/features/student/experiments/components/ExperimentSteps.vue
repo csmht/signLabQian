@@ -80,7 +80,7 @@ import { getStepStatus } from '@/features/student/experiments/utils/stepStatus'
 
 interface Props {
   courseId: string
-  experimentId: string
+  experimentId?: number | string
   classCode: string
   // 基准时间（班级实验开始时间）
   baseTime?: Date | string

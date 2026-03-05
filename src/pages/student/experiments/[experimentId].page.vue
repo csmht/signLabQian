@@ -4,14 +4,14 @@
       <!-- 概览卡片（包含签到状态） -->
       <ExperimentOverview
         :course-id="courseId"
-        :experiment-id="String(experimentId)"
+        :experiment-id="Number(experimentId)"
       />
 
       <!-- 实验步骤列表 -->
       <ExperimentSteps
         v-if="currentClassCode"
         :course-id="courseId"
-        :experiment-id="String(experimentId)"
+        :experiment-id="experimentId"
         :class-code="currentClassCode"
       />
       <div v-else class="text-center py-12">

@@ -5,15 +5,16 @@ import {
 } from '@/core/api/generated'
 import client from '@/core/api/config'
 import { useQuery } from '@tanstack/vue-query'
+import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 
 /**
  * 查询实验步骤提交列表的参数
  */
 export interface UseQueryProcedureSubmissionsParams {
-  /** 课程ID（可选，用于过滤） */
+  /** 课程 ID（可选，用于过滤） */
   courseId?: string | Ref<string | undefined>
-  /** 实验ID（可选，用于过滤） */
-  experimentId?: string | Ref<string | undefined>
+  /** 实验 ID（可选，用于过滤） */
+  experimentId?: number | Ref<number | undefined>
 }
 
 /**
@@ -32,7 +33,7 @@ export function useQueryProcedureSubmissions(params?: UseQueryProcedureSubmissio
         client,
       }),
     select: (response) => {
-      const allSubmissions = response.data?.data ?? []
+      const allSubmissions: StudentProcedureSubmissionResponse[] = response.data?.data ?? []
 
       // 如果提供了过滤参数，在前端过滤
       if (params?.courseId || params?.experimentId) {
@@ -40,7 +41,7 @@ export function useQueryProcedureSubmissions(params?: UseQueryProcedureSubmissio
         const experimentId = unref(params?.experimentId)
 
         return allSubmissions.filter((submission) => {
-          if (courseId && submission.courseId !== courseId) return false
+          if (courseId && submission.studentUsername !== courseId) return false
           if (experimentId && submission.experimentId !== experimentId) return false
           return true
         })

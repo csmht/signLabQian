@@ -1,5 +1,5 @@
 import { type Ref, unref, computed } from 'vue'
-import { getApiStudentExperimentsExperimentid } from '@/core/api/generated'
+import { getApiStudentExperimentsByExperimentId } from '@/core/api/generated'
 import client from '@/core/api/config'
 import { useQuery } from '@tanstack/vue-query'
 import type { StudentExperimentDetailResponse } from '@/core/api/generated'
@@ -14,7 +14,7 @@ export function useQueryStudentExperimentDetail(
   const query = useQuery({
     queryKey: computed(() => ['student-experiment-detail', unref(experimentId), unref(classCode)]),
     queryFn: () =>
-      getApiStudentExperimentsExperimentid({
+      getApiStudentExperimentsByExperimentId({
         path: { experimentId: unref(experimentId) },
         query: { classCode: unref(classCode) },
         client,

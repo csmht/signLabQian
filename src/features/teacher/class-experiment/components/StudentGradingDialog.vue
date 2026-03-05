@@ -162,12 +162,16 @@ const openGradeDialog = (submission: ProcedureSubmissionResponse) => {
   const studentUsername = submission.studentUsername || selectedStudent.value.studentUsername
   if (!studentUsername) return
 
+  // 根据 submissionType 获取步骤类型
+  const procedureType = submission.submissionType === '视频观看' ? 1 : submission.submissionType === '数据收集' ? 2 : 3
+
   gradeDialogRef.value?.open({
     procedureId: submission.id!,
     studentUsername: studentUsername,
     classCode: classCodeRef.value,
     courseId: courseId.value,
     experimentId: experimentId.value,
+    procedureType,
     score: submission.score ?? null,
     teacherComment: submission.teacherComment ?? null,
   })
@@ -175,7 +179,19 @@ const openGradeDialog = (submission: ProcedureSubmissionResponse) => {
 
 // ==================== 查看详情 ====================
 const viewSubmissionDetail = (submission: ProcedureSubmissionResponse) => {
-  detailDialogRef.value?.open(submission.id!)
+  if (!submission.id || !submission.studentUsername || !classCodeRef.value || !courseId.value || !experimentId.value) return
+
+  // 根据 submissionType 获取步骤类型
+  const procedureType = submission.submissionType === '视频观看' ? 1 : submission.submissionType === '数据收集' ? 2 : 3
+
+  detailDialogRef.value?.open({
+    procedureId: submission.id,
+    studentUsername: submission.studentUsername,
+    classCode: classCodeRef.value,
+    courseId: courseId.value,
+    experimentId: experimentId.value,
+    procedureType,
+  })
 }
 
 // ==================== 监听对话框关闭，重置选中状态 ====================

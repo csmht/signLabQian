@@ -55,14 +55,14 @@ interface TableDataRemarkConfig {
 /**
  * 检查对象是否有 fillBlankAnswers 字段
  */
-function hasFillBlankAnswers(obj: unknown): obj is DataCollectionDetail2 {
+function hasFillBlankAnswers(obj: unknown): obj is DataCollectionDetail | DataCollectionDetail1 {
   return typeof obj === 'object' && obj !== null && 'fillBlankAnswers' in obj
 }
 
 /**
  * 检查对象是否有 tableCellAnswers 字段
  */
-function hasTableCellAnswers(obj: unknown): obj is DataCollectionDetail2 {
+function hasTableCellAnswers(obj: unknown): obj is DataCollectionDetail | DataCollectionDetail1 {
   return typeof obj === 'object' && obj !== null && 'tableCellAnswers' in obj
 }
 
@@ -113,7 +113,7 @@ export function recordToTableCellAnswers(record: Record<string, string>): TableC
 }
 
 /**
- * 从 DataCollectionDetail 或 DataCollectionDetail2 转换为表单数据
+ * 从 DataCollectionDetail 或 DataCollectionDetail1 转换为表单数据
  *
  * 学生端 API 返回的 detail 只有 remark 字段（包含 JSON 配置）
  * 已完成的提交会有 fillBlankAnswers/tableCellAnswers 字段
@@ -129,7 +129,7 @@ export function dataCollectionToFormData(detail?: DataCollectionDetail | DataCol
   // 处理关键数据字段
   // 优先使用 fillBlankAnswers（已完成的提交），否则从 remark 解析
   let dataFields: Record<string, string> = {}
-  if (hasFillBlankAnswers(detail) && detail.fillBlankAnswers) {
+  if (hasFillBlankAnswers(detail) && Array.isArray(detail.fillBlankAnswers)) {
     dataFields = fillBlankAnswersToRecord(detail.fillBlankAnswers)
   }
 
@@ -151,7 +151,7 @@ export function dataCollectionToFormData(detail?: DataCollectionDetail | DataCol
 
   // 处理表格数据
   let tableData = { rowHeaders: [] as string[], columnHeaders: [] as string[], answers: {} as Record<string, string> }
-  if (hasTableCellAnswers(detail) && detail.tableCellAnswers) {
+  if (hasTableCellAnswers(detail) && Array.isArray(detail.tableCellAnswers)) {
     const answers = tableCellAnswersToRecord(detail.tableCellAnswers)
     tableData = parseTableConfig(answers)
   }

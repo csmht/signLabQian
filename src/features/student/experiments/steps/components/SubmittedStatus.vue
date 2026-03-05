@@ -190,17 +190,42 @@ const props = defineProps<Props>()
 const submittedData = computed(() => {
   const detail = props.dataCollectionDetail
 
+  // 类型守卫：检查是否有 fillBlankAnswers 字段
+  const hasFillBlankAnswers = (
+    d: typeof detail
+  ): d is Extract<typeof d, { fillBlankAnswers?: unknown }> => {
+    return d !== undefined && d !== null && 'fillBlankAnswers' in d
+  }
+
+  // 类型守卫：检查是否有 photos 字段
+  const hasPhotos = (
+    d: typeof detail
+  ): d is Extract<typeof d, { photos?: unknown }> => {
+    return d !== undefined && d !== null && 'photos' in d
+  }
+
+  // 类型守卫：检查是否有 documents 字段
+  const hasDocuments = (
+    d: typeof detail
+  ): d is Extract<typeof d, { documents?: unknown }> => {
+    return d !== undefined && d !== null && 'documents' in d
+  }
+
   // 提取填空答案（新 API 返回 FillBlankAnswer[]）
-  const fillBlankAnswers = fillBlankAnswersToRecord(detail?.fillBlankAnswers)
+  const fillBlankAnswers = fillBlankAnswersToRecord(
+    hasFillBlankAnswers(detail) ? detail?.fillBlankAnswers : undefined
+  )
 
   // 提取表格答案（新 API 返回 TableCellAnswer[]）
-  const tableCellAnswers = tableCellAnswersToRecord(detail?.tableCellAnswers)
+  const tableCellAnswers = tableCellAnswersToRecord(
+    hasFillBlankAnswers(detail) ? detail?.tableCellAnswers : undefined
+  )
 
   return {
     fillBlankAnswers,
     tableCellAnswers,
-    photos: detail?.photos ?? [],
-    documents: detail?.documents ?? [],
+    photos: hasPhotos(detail) ? detail?.photos ?? [] : [],
+    documents: hasDocuments(detail) ? detail?.documents ?? [] : [],
   }
 })
 

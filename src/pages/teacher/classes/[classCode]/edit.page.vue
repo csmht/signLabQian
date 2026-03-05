@@ -32,7 +32,7 @@
                 <div class="mb-4 flex items-center justify-between gap-4">
                   <InputText
                     v-model="searchKeyword"
-                    placeholder="搜索学生姓名或学号"
+                    placeholder="搜索姓名或学号"
                     class="flex-1"
                     @keyup.enter="handleSearch"
                   />
@@ -176,7 +176,7 @@ import { useUnbindExperiment } from '@/features/teacher/class/hooks/useMutateCla
 import { useUpdateClass } from '@/features/teacher/class/hooks/useMutateClass'
 import { useGlobalTabManager } from '@/features/teacher/composables/useTabManager'
 import { formatDateTime } from '@/features/shared/utils/formatters'
-import type { StudentClassRelation, ExperimentDetailItem } from '@/core/api/generated'
+import type { ExperimentDetailItem, StudentClassRelationsResponse } from '@/core/api/generated'
 import BindClassExperimentDialog from '@/features/teacher/class-experiment/components/BindClassExperimentDialog.vue'
 
 const router = useRouter()
@@ -313,7 +313,7 @@ const handleAddStudents = async () => {
 }
 
 // 移除学生
-const confirmRemoveStudent = (student: StudentClassRelation) => {
+const confirmRemoveStudent = (student: StudentClassRelationsResponse) => {
   confirm.require({
     message: `确定要将学生"${student.studentUsername}"移出班级吗？`,
     header: '移除确认',
@@ -325,7 +325,7 @@ const confirmRemoveStudent = (student: StudentClassRelation) => {
   })
 }
 
-const handleRemoveStudent = async (student: StudentClassRelation) => {
+const handleRemoveStudent = async (student: StudentClassRelationsResponse) => {
   await unbindStudentsMutation.mutateAsync({
     path: { classCode: classCode.value },
     body: [student.studentUsername!],

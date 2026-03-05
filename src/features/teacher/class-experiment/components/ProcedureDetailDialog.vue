@@ -1,54 +1,28 @@
 <template>
-  <Dialog v-model:visible="visible" header="提交详情" :modal="true" :style="{ maxWidth: '100vw' }">
+  <Dialog v-model:visible="visible" header="步骤详情" :modal="true" :style="{ maxWidth: '100vw' }">
     <div v-if="isLoading" class="text-center py-8">
       <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
       <p class="mt-2">加载中...</p>
     </div>
-    <div v-else-if="detail" class="space-y-4">
-      <!-- 基本信息 -->
-      <Card>
-        <template #title>基本信息</template>
-        <template #content>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <p class="text-sm text-slate-600">学生姓名</p>
-              <p class="font-medium">{{ detail.studentName || '-' }}</p>
-            </div>
-            <div>
-              <p class="text-sm text-slate-600">学生用户名</p>
-              <p class="font-medium">{{ detail.studentUsername || '-' }}</p>
-            </div>
-            <div>
-              <p class="text-sm text-slate-600">提交类型</p>
-              <p class="font-medium">{{ detail.submissionType || '-' }}</p>
-            </div>
-            <div>
-              <p class="text-sm text-slate-600">提交时间</p>
-              <p class="font-medium">{{ formatDateTime(detail.submissionTime) }}</p>
-            </div>
-            <div v-if="detail.score !== undefined">
-              <p class="text-sm text-slate-600">得分</p>
-              <p class="font-medium">{{ detail.score }}</p>
-            </div>
-            <div v-if="detail.teacherComment">
-              <p class="text-sm text-slate-600">教师评语</p>
-              <p class="font-medium">{{ detail.teacherComment }}</p>
-            </div>
-            <div v-if="detail.fileName">
-              <p class="text-sm text-slate-600">文件名</p>
-              <p class="font-medium">{{ detail.fileName }}</p>
-            </div>
-            <div v-if="detail.fileSize">
-              <p class="text-sm text-slate-600">文件大小</p>
-              <p class="font-medium">{{ formatFileSize(detail.fileSize) }}</p>
-            </div>
-          </div>
-        </template>
-      </Card>
 
-      <!-- TODO: 根据实际返回的数据结构添加更多详情 -->
-      <!-- 比如：视频观看时长、数据收集附件、题库答题情况等 -->
-    </div>
+    <!-- 视频步骤详情 -->
+    <VideoProcedureDetail
+      v-else-if="procedureType === 1 && videoData"
+      :data="videoData"
+    />
+
+    <!-- 数据收集步骤详情 -->
+    <DataCollectionProcedureDetail
+      v-else-if="procedureType === 2 && dataCollectionData"
+      :data="dataCollectionData"
+    />
+
+    <!-- 题库步骤详情 -->
+    <TopicProcedureDetail
+      v-else-if="procedureType === 3 && topicData"
+      :data="topicData"
+    />
+
     <div v-else class="text-center text-slate-500 py-8">
       <p>暂无详情</p>
     </div>
@@ -61,37 +35,93 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useQuerySubmissionDetail } from '../hooks'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import {
+  useQueryStudentVideoProcedureCompleted,
+  useQueryStudentDataCollectionProcedureCompleted,
+  useQueryStudentTopicProcedureCompleted,
+} from '../hooks'
+import VideoProcedureDetail from './VideoProcedureDetail.vue'
+import DataCollectionProcedureDetail from './DataCollectionProcedureDetail.vue'
+import TopicProcedureDetail from './TopicProcedureDetail.vue'
 
 // ==================== 对话框状态 ====================
 const visible = ref(false)
-const submissionId = ref<number>(0)
+const procedureId = ref<number>(0)
+const studentUsername = ref<string>('')
+const courseId = ref<string>('')
+const experimentId = ref<number>(0)
+const procedureType = ref<number>(0)
 
-function open(id: number) {
-  submissionId.value = id
+interface OpenParams {
+  procedureId: number
+  studentUsername: string
+  classCode: string
+  courseId: string
+  experimentId: number
+  procedureType: number
+}
+
+function open(params: OpenParams) {
+  procedureId.value = params.procedureId
+  studentUsername.value = params.studentUsername
+  courseId.value = params.courseId
+  experimentId.value = params.experimentId
+  procedureType.value = params.procedureType
   visible.value = true
 }
 
-// ==================== 查询提交详情 ====================
-const { data: detail, isLoading, refetch } = useQuerySubmissionDetail(submissionId, {
-  enable: computed(() => (visible.value && !!submissionId.value))
+// ==================== 查询步骤详情 ====================
+// 视频步骤查询
+const videoQuery = useQueryStudentVideoProcedureCompleted(
+  computed(() => studentUsername.value),
+  computed(() => procedureId.value),
+  computed(() => courseId.value),
+  computed(() => experimentId.value),
+  {
+    enable: computed(() => visible.value && procedureType.value === 1),
+  }
+)
+
+// 数据收集步骤查询
+const dataCollectionQuery = useQueryStudentDataCollectionProcedureCompleted(
+  computed(() => studentUsername.value),
+  computed(() => procedureId.value),
+  computed(() => courseId.value),
+  computed(() => experimentId.value),
+  {
+    enable: computed(() => visible.value && procedureType.value === 2),
+  }
+)
+
+// 题库步骤查询
+const topicQuery = useQueryStudentTopicProcedureCompleted(
+  computed(() => studentUsername.value),
+  computed(() => procedureId.value),
+  computed(() => courseId.value),
+  computed(() => experimentId.value),
+  {
+    enable: computed(() => visible.value && procedureType.value === 3),
+  }
+)
+
+const videoData = computed(() => videoQuery.data.value)
+const dataCollectionData = computed(() => dataCollectionQuery.data.value)
+const topicData = computed(() => topicQuery.data.value)
+const isLoading = computed(() => {
+  if (procedureType.value === 1) return videoQuery.isLoading.value
+  if (procedureType.value === 2) return dataCollectionQuery.isLoading.value
+  if (procedureType.value === 3) return topicQuery.isLoading.value
+  return false
 })
 
 // ==================== 监听对话框打开，重新获取数据 ====================
 watch(visible, (newVal) => {
   if (newVal) {
-    refetch()
+    if (procedureType.value === 1) videoQuery.refetch()
+    if (procedureType.value === 2) dataCollectionQuery.refetch()
+    if (procedureType.value === 3) topicQuery.refetch()
   }
 })
 
 defineExpose({ open })
-
-// ==================== 工具函数 ====================
-const formatFileSize = (bytes?: number): string => {
-  if (!bytes) return '-'
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-}
 </script>

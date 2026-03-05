@@ -103,9 +103,6 @@ export function useQueryStudentProcedureSubmissions(experimentId?: Ref<number | 
   return useQuery({
     queryKey: ['student-procedure-submissions', experimentId],
     queryFn: () => getApiStudentProcedureSubmissions({
-      query: experimentId?.value
-        ? { experimentId: String(experimentId.value) }
-        : undefined,
       client,
     }),
     select: (res) => res.data?.data ?? [],

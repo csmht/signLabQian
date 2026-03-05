@@ -1,5 +1,5 @@
 import { type Ref, unref, computed } from 'vue'
-import { getApiStudentGrades, getApiStudentGradesGradeid } from '@/core/api/generated'
+import { getApiStudentGrades, getApiStudentGradesByGradeId } from '@/core/api/generated'
 import client from '@/core/api/config'
 import { useQuery } from '@tanstack/vue-query'
 
@@ -29,7 +29,7 @@ export function useQueryGradeDetail(gradeId: Ref<number>) {
   const query = useQuery({
     queryKey: computed(() => ['student-grade-detail', unref(gradeId)]),
     queryFn: () =>
-      getApiStudentGradesGradeid({
+      getApiStudentGradesByGradeId({
         path: { gradeId: unref(gradeId) },
         client,
       }),

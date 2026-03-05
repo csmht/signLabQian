@@ -8,8 +8,8 @@ import {
   getApiTeacherProceduresExtensions,
   postApiTeacherProceduresExtensions,
   postApiTeacherProceduresExtensionsByExperiment,
-  putApiTeacherProceduresExtensionsId,
-  deleteApiTeacherProceduresExtensionsId,
+  putApiTeacherProceduresExtensionsById,
+  deleteApiTeacherProceduresExtensionsById,
 } from '@/core/api/generated'
 import client from '@/core/api/config'
 import type {
@@ -106,7 +106,7 @@ export function useUpdateExtension() {
 
   return useMutation({
     mutationFn: (params: { id: number; extendedMinutes: number }) => {
-      return putApiTeacherProceduresExtensionsId({
+      return putApiTeacherProceduresExtensionsById({
         client,
         path: { id: params.id },
         query: { extendedMinutes: params.extendedMinutes },
@@ -128,7 +128,7 @@ export function useDeleteExtension() {
 
   return useMutation({
     mutationFn: (id: number) => {
-      return deleteApiTeacherProceduresExtensionsId({
+      return deleteApiTeacherProceduresExtensionsById({
         client,
         path: { id },
       })

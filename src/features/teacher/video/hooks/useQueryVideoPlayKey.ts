@@ -1,5 +1,5 @@
 import { type Ref, unref, computed } from "vue"
-import { getApiResourceVideoKeyVideoid } from "@/core/api/generated"
+import { getApiResourceVideoKeyByVideoId } from "@/core/api/generated"
 import client from "@/core/api/config"
 import { useQuery } from "@tanstack/vue-query"
 
@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/vue-query"
 export function useQueryVideoPlayKey(videoId: Ref<number | undefined>) {
   return useQuery({
     queryKey: computed(() => ["video-play-key", unref(videoId)]),
-    queryFn: ()=>getApiResourceVideoKeyVideoid({
+    queryFn: ()=>getApiResourceVideoKeyByVideoId({
       client,
       path:{
         videoId:unref(videoId)!

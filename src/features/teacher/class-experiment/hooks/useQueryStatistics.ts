@@ -3,7 +3,7 @@
  */
 
 import { type Ref, unref, computed } from 'vue'
-import { getApiTeacherStudentsClassesClasscodeExperimentsExperimentidStatistics } from '@/core/api/generated'
+import { getApiTeacherStudentsClassesByClassCodeExperimentsByExperimentIdStatistics } from '@/core/api/generated'
 import type { ClassExperimentStatisticsResponse } from '@/core/api/generated'
 import { useQuery } from '@tanstack/vue-query'
 import client from '@/core/api/config'
@@ -19,7 +19,7 @@ export function useQueryStatistics(
   return useQuery({
     queryKey: computed(() => ['class-experiment-statistics', unref(classCode), unref(experimentId)]),
     queryFn: () =>
-      getApiTeacherStudentsClassesClasscodeExperimentsExperimentidStatistics({
+      getApiTeacherStudentsClassesByClassCodeExperimentsByExperimentIdStatistics({
         path: {
           classCode: unref(classCode)!,
           experimentId: unref(experimentId)!,

@@ -1,5 +1,5 @@
 import { type Ref, unref, computed, ref } from 'vue'
-import { postApiTeacherClassClasscodeStudents } from '@/core/api/generated'
+import { postApiTeacherClassByClassCodeStudents } from '@/core/api/generated'
 import { useQuery } from '@tanstack/vue-query'
 import client from '@/core/api/config'
 
@@ -27,7 +27,7 @@ export function useQueryStudentList(
       searchKeyword.value,
     ]),
     queryFn: () =>
-      postApiTeacherClassClasscodeStudents({
+      postApiTeacherClassByClassCodeStudents({
         path: { classCode: unref(classCode) },
         body: {
           current: current.value,

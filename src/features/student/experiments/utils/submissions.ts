@@ -1,4 +1,4 @@
-import type { ProcedureSubmissionResponse } from '@/core/api/generated'
+import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 import {
   SUBMISSION_STATUS_TEXT,
   SUBMISSION_STATUS_SEVERITY,
@@ -6,12 +6,12 @@ import {
 } from '../constants/status'
 
 /**
- * 获取提交状态文��
+ * 获取提交状态文本
  * @param status - 提交状态（从 API 派生）
  * @returns 状态文本
  */
 export function getSubmissionStatusText(
-  status?: ProcedureSubmissionResponse['submissionStatus']
+  status?: StudentProcedureSubmissionResponse['submissionStatus']
 ): string {
   if (status === undefined || status === null) {
     return SUBMISSION_STATUS_TEXT[SUBMISSION_STATUS.DRAFT]
@@ -25,7 +25,7 @@ export function getSubmissionStatusText(
  * @returns 状态严重程度
  */
 export function getSubmissionStatusSeverity(
-  status?: ProcedureSubmissionResponse['submissionStatus']
+  status?: StudentProcedureSubmissionResponse['submissionStatus']
 ): 'success' | 'info' | 'warning' | 'danger' {
   if (status === undefined || status === null) {
     return SUBMISSION_STATUS_SEVERITY[SUBMISSION_STATUS.DRAFT]
@@ -40,7 +40,7 @@ export function getSubmissionStatusSeverity(
  * @param status - 提交状态
  */
 export function isSubmissionGraded(
-  status: ProcedureSubmissionResponse['submissionStatus']
+  status: StudentProcedureSubmissionResponse['submissionStatus']
 ): boolean {
   return status === SUBMISSION_STATUS.GRADED
 }
@@ -51,7 +51,7 @@ export function isSubmissionGraded(
  * @returns 已完成数 / 总数
  */
 export function calculateProgress(
-  submissions: ProcedureSubmissionResponse[]
+  submissions: StudentProcedureSubmissionResponse[]
 ): { completed: number; total: number } {
   const total = submissions.length
   const completed = submissions.filter((s) => isSubmissionGraded(s.submissionStatus)).length
