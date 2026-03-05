@@ -7,7 +7,6 @@
       <i v-if="experimentName" class="pi pi-chevron-right text-sm text-slate-400"></i>
       <span>{{ className }}</span>
     </div>
-    <Button label="返回" icon="pi pi-arrow-left" severity="secondary" @click="handleBack" />
   </div>
 
   <Tabs v-model:value="activeTab">
@@ -21,33 +20,20 @@
     <TabPanels>
       <!-- 签到管理 -->
       <TabPanel value="attendance">
-        <AttendanceTab
-          v-if="experimentIdForQuery"
-          :class-code="classCode"
-          :experiment-id="experimentIdForQuery"
-          :enable="true"
-          :class-experiment-id="classExperimentId"
-        />
+        <AttendanceTab v-if="experimentIdForQuery" :class-code="classCode" :experiment-id="experimentIdForQuery"
+          :enable="true" :class-experiment-id="classExperimentId" />
       </TabPanel>
 
       <!-- 学生批改 -->
       <TabPanel value="grading">
-        <GradingTab
-          :class-code="classCode"
-          :course-id="courseId"
-          :experiment-id="experimentIdForStats"
-          :enable="true"
-        />
+        <GradingTab :class-code="classCode" :course-id="courseId" :experiment-id="experimentIdForStats"
+          :enable="true" />
       </TabPanel>
 
       <!-- 步骤列表 -->
       <TabPanel value="procedures">
-        <ProcedureListTab
-          :experiment-id="experimentIdForStats"
-          :experiment-start-time="experimentStartTime"
-          @one-click-extend="handleOneClickExtend"
-          @extend-procedure="handleExtendProcedure"
-        />
+        <ProcedureListTab :experiment-id="experimentIdForStats" :experiment-start-time="experimentStartTime"
+          @one-click-extend="handleOneClickExtend" @extend-procedure="handleExtendProcedure" />
       </TabPanel>
 
       <!-- 延长记录 -->
@@ -57,12 +43,8 @@
 
       <!-- 步骤统计 -->
       <TabPanel value="statistics">
-        <StatisticsTab
-          :class-code="classCode"
-          :experiment-id="experimentIdForStats"
-          :enable="true"
-          @extend-time="handleExtendTime"
-        />
+        <StatisticsTab :class-code="classCode" :experiment-id="experimentIdForStats" :enable="true"
+          @extend-time="handleExtendTime" />
       </TabPanel>
     </TabPanels>
   </Tabs>
@@ -76,14 +58,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import Button from 'primevue/button'
-import Tabs from 'primevue/tabs'
-import TabList from 'primevue/tablist'
-import Tab from 'primevue/tab'
-import TabPanels from 'primevue/tabpanels'
-import TabPanel from 'primevue/tabpanel'
-import ConfirmDialog from 'primevue/confirmdialog'
+import { useRoute } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import type { TeacherProcedureDetailResponse, StudentCompletionInfo } from '@/core/api/generated'
 import { useQueryClassExperimentDetail } from '@/features/teacher/class/hooks/useQueryClassExperimentDetail'
@@ -95,7 +70,6 @@ import ProcedureListTab from '@/features/teacher/class-experiment/components/Pro
 import ExtensionRecordsTab from '@/features/teacher/class-experiment/components/ExtensionRecordsTab.vue'
 import StatisticsTab from '@/features/teacher/class-experiment/components/StatisticsTab.vue'
 
-const router = useRouter()
 const route = useRoute()
 const toast = useToast()
 
@@ -242,7 +216,5 @@ const handleExtendTime = (students: StudentCompletionInfo[]) => {
   extendTimeDialogRef.value?.open(studentsList, experimentIdForStats.value!, procedureList, experimentStartTime.value)
 }
 
-const handleBack = () => {
-  router.back()
-}
+
 </script>
