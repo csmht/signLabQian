@@ -1,18 +1,21 @@
 <template>
+  <!-- 筛选 -->
+  <Card class="mb-4">
+    <template #content>
+      <div class="flex flex-wrap gap-4 items-center">
+        <!-- 课程筛选 -->
+        <div class="flex-1 min-w-50">
+          <Select v-model="query.courseId" :options="courseOptions" option-label="label" option-value="value"
+            placeholder="筛选课程" class="w-full" show-clear />
+        </div>
+      </div>
+    </template>
+  </Card>
   <Card>
     <template #content>
-      <DataTable
-        v-model:selection="props.query.experiments"
-        :value="internalExperiments"
-        :loading="internalLoading"
-        selection-mode="multiple"
-        :paginator="true"
-        :rows="props.query.size.value"
-        :total-records="internalTotal"
-        :rows-per-page-options="[10, 20, 50]"
-        :pt="{ header: { class: 'px-0!' } }"
-        @page="onPageChange"
-      >
+      <DataTable v-model:selection="query.experiments" :value="internalExperiments" :loading="internalLoading"
+        selection-mode="multiple" :paginator="true" :rows="query.size.value" :total-records="query.total.value"
+        :rows-per-page-options="[10, 20, 50]" :pt="{ header: { class: 'px-0!' } }" @page="onPageChange">
         <template #header>
           <slot name="header" />
         </template>
@@ -25,9 +28,10 @@
         <Column key="actions" header="操作">
           <template #body="slotProps">
             <div class="flex gap-2">
-              <Button icon="pi-pencil" outlined size="small" @click="navigateToExperimentEdit(router, slotProps.data)" />
-              <Button icon="pi pi-trash" outlined severity="danger" size="small"
-                @click="handleDelete(slotProps.data)" :loading="deleteMutation.isPending.value" />
+              <Button icon="pi-pencil" outlined size="small"
+                @click="navigateToExperimentEdit(router, slotProps.data)" />
+              <Button icon="pi pi-trash" outlined severity="danger" size="small" @click="handleDelete(slotProps.data)"
+                :loading="deleteMutation.isPending.value" />
             </div>
           </template>
         </Column>
@@ -37,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import {  computed } from 'vue'
+import { computed } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
 import { useQueryExperimentPage } from '../hooks/useQueryExperiment'
 import { useDeleteExperiment } from '../hooks/useMutateExperimentDelete'
@@ -47,37 +51,45 @@ import { useRouter } from 'vue-router'
 import {
   navigateToExperimentEdit,
 } from '@/features/teacher/experiment'
-interface Props {
- query: ReturnType<typeof useQueryExperimentPage>
-}
+import { useQueryCourseAll } from '../../course'
+
 const router = useRouter()
 
 
-const props = defineProps<Props>()
+const { query: courseQuery } = useQueryCourseAll()
+
+// 课程选项
+const courseOptions = computed(() => {
+  const courses = courseQuery.data.value?.records || []
+  return courses.map((c) => ({
+    label: c.courseName || '',
+    value: c.courseId || '',
+  }))
+})
 
 
 // 表格内部调用 mutation
 const deleteMutation = useDeleteExperiment()
 const confirm = useConfirm()
 
+const query = useQueryExperimentPage({
+  current: 1,
+  size: 10,
+})
 
 const internalExperiments = computed(() => {
-  return props.query.experiments.value || []
+  return query.experiments.value || []
 })
 
 const internalLoading = computed(() => {
-  return props.query.isLoading.value
+  return query.isLoading.value
 })
 
-const internalTotal = computed(() => {
-
-  return props.query.data.value?.total || 0
-})
 
 // 分页处理
 const onPageChange = (event: DataTablePageEvent) => {
-    props.query.current.value = event.page + 1
-    props.query.size.value = event.rows
+  query.current.value = event.page + 1
+  query.size.value = event.rows
 }
 
 // 删除处理
@@ -96,7 +108,7 @@ const handleDelete = (experiment: ExperimentResponse) => {
       await deleteMutation.mutateAsync({
         path: { experimentId },
       })
-      props.query.refetch()
+      query.refetch()
     },
   })
 }
