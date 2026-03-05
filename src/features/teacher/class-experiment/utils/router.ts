@@ -12,7 +12,7 @@ export function navigateToClassExperimentDetail(
   router: Router,
   experiment: ClassExperimentDetailResponse,
 ) {
-  const { classCode, classExperimentId, experimentId, className, courseName, experimentName } = experiment
+  const { classCode, classExperimentId, experimentId, className, courseName, experimentName, courseId } = experiment
 
   if (!classCode || !classExperimentId) return
 
@@ -21,6 +21,7 @@ export function navigateToClassExperimentDetail(
     query: {
       tabbarName: `${experimentName}:${className}` || '班级实验详情',
       experimentId: experimentId?.toString(),
+      courseId: courseId || '',
       className: className || '',
       courseName: courseName || '',
       experimentName: experimentName || '',

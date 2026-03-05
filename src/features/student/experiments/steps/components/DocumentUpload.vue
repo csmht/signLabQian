@@ -59,7 +59,12 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { FILE_UPLOAD_LIMITS, ERROR_MESSAGES } from '@/features/student/experiments/constants'
-import { formatFileSize } from '@/features/shared/utils/formatters'
+const formatFileSize = (bytes: number): string => {
+  if (!bytes) return '-'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
 
 interface Props {
   required?: boolean

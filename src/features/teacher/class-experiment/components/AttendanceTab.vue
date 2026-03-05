@@ -16,7 +16,7 @@
           <Column key="className" field="className" header="班级" />
           <Column key="attendanceTime" header="签到时间">
             <template #body="slotProps">
-              {{ formatDateTime(slotProps.data.attendanceTime) }}
+              {{ dayjs(slotProps.data.attendanceTime).format('YYYY/MM/DD HH:mm') }}
             </template>
           </Column>
           <Column key="attendanceStatus" header="签到状态">
@@ -53,7 +53,7 @@
           <Column key="className" field="className" header="班级" />
           <Column key="attendanceTime" header="签到时间">
             <template #body="slotProps">
-              {{ formatDateTime(slotProps.data.attendanceTime) }}
+              {{ dayjs(slotProps.data.attendanceTime).format('YYYY/MM/DD HH:mm') }}
             </template>
           </Column>
           <Column key="attendanceStatus" header="签到状态">
@@ -115,7 +115,7 @@ import type { StudentAttendanceInfo, AttendanceListResponse } from '@/core/api/g
 import { useQueryAttendanceList } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
 import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attendance/hooks/useMutateAttendanceUpdate'
 import { ATTENDANCE_STATUS, ATTENDANCE_STATUS_OPTIONS } from '@/features/teacher/experiment/attendance/constants'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 
 interface Props {
   classCode: string

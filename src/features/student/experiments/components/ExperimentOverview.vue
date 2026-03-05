@@ -45,7 +45,7 @@
                 步骤 {{ submission.number }}
               </p>
               <p class="text-xs text-gray-500">
-                {{ formatDateTime(submission.submissionTime) }}
+                {{ dayjs(submission.submissionTime).format('YYYY/MM/DD HH:mm') }}
               </p>
             </div>
             <Tag
@@ -65,7 +65,6 @@ import { useQueryProcedureSubmissions } from '../hooks'
 import { useQueryCourseExperiments } from '@/features/student/courses/hooks'
 import { useQueryAttendanceRecords } from '@/features/student/attendance/hooks'
 import dayjs from 'dayjs'
-import { formatDateTime } from '@/features/shared/utils/formatters'
 import {
   getSubmissionStatusText,
   getSubmissionStatusSeverity,

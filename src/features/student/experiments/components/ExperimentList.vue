@@ -24,7 +24,7 @@
               </p>
               <div class="flex items-center gap-3 mt-2">
                 <span class="text-xs text-gray-500">
-                  {{ formatDateTime(submission.submissionTime) }}
+                  {{ dayjs(submission.submissionTime).format('YYYY/MM/DD HH:mm') }}
                 </span>
                 <span class="text-xs text-gray-500">
                   状态：{{ getSubmissionStatusText(submission.submissionStatus) }}
@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import { useQueryProcedureSubmissions } from '../hooks'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 
 const getSubmissionStatusText = (status?: number) => {

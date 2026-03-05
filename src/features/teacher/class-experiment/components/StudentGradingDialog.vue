@@ -47,14 +47,14 @@
             class="cursor-pointer transition-shadow hover:shadow-md" @click="viewSubmissionDetail(submission)">
             <template #title>
               <div class="flex items-center justify-between">
-                <span>{{ submission.submissionType || DEFAULT_SUBMISSION_TITLE }}</span>
+                <span>步骤 {{ submission.number || '-' }}</span>
                 <Tag :value="getSubmissionStatusText(submission.submissionStatus)"
                   :severity="getSubmissionStatusSeverity(submission.submissionStatus)" />
               </div>
             </template>
             <template #subtitle>
               <div class="text-sm text-slate-600">
-                <p>{{ SUBMIT_TIME_LABEL }}: {{ formatDateTime(submission.submissionTime) }}</p>
+                <p>{{ SUBMIT_TIME_LABEL }}: {{ dayjs(submission.submissionTime).format('YYYY/MM/DD HH:mm') }}</p>
               </div>
             </template>
             <template #content>
@@ -88,10 +88,10 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import type { ExperimentInfo } from '@/core/api/generated'
-import type { ProcedureSubmissionResponse } from '@/core/api/generated'
+import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 import { useQueryStudentSubmissions, useStudentList } from '../hooks'
 import type { StudentSummary } from '../hooks'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import { getSubmissionStatusText, getSubmissionStatusSeverity } from '../utils'
 import {
   SUBMISSION_STATUS,
@@ -100,7 +100,6 @@ import {
   NO_STUDENT_SELECTED_MESSAGE,
   LOADING_STUDENT_MESSAGE,
   NO_STUDENT_SUBMISSION_MESSAGE,
-  DEFAULT_SUBMISSION_TITLE,
   SUBMIT_TIME_LABEL,
   SCORE_DISPLAY,
   COMMENT_DISPLAY,
@@ -129,10 +128,11 @@ function open(options: OpenOptions) {
 defineExpose({ open })
 
 // ==================== 数据查询 ====================
+const classCode = computed(() => classCodeRef.value)
 const courseId = computed(() => classExperiment.value?.courseId)
 const experimentId = computed(() => classExperiment.value?.experimentId ? Number(classExperiment.value.experimentId) : undefined)
-const students = useQueryStudentSubmissions(courseId, {
-  enable: computed(() => !!courseId.value),
+const students = useQueryStudentSubmissions(classCode, {
+  enable: computed(() => !!classCode.value),
   experimentId,
 })
 const gradeDialogRef = ref<InstanceType<typeof GradeDialog>>()
@@ -149,24 +149,24 @@ const selectStudent = (student: StudentSummary) => {
 }
 
 // ==================== 选中学生的提交记录 ====================
-const selectedStudentSubmissions = computed<ProcedureSubmissionResponse[]>(() => {
+const selectedStudentSubmissions = computed<StudentProcedureSubmissionResponse[]>(() => {
   if (!selectedStudent.value) return []
   const submissions = students.data.value || []
-  return submissions.filter((s: ProcedureSubmissionResponse) => s.studentUsername === selectedStudent.value?.studentUsername)
+  return submissions.filter((s: StudentProcedureSubmissionResponse) => s.studentUsername === selectedStudent.value?.studentUsername)
 })
 
 // ==================== 批改对话框 ====================
-const openGradeDialog = (submission: ProcedureSubmissionResponse) => {
-  if (!selectedStudent.value || !classCodeRef.value || !courseId.value || !experimentId.value) return
+const openGradeDialog = (submission: StudentProcedureSubmissionResponse) => {
+  if (!submission.procedureId || !selectedStudent.value || !classCodeRef.value || !courseId.value || !experimentId.value) return
 
   const studentUsername = submission.studentUsername || selectedStudent.value.studentUsername
   if (!studentUsername) return
 
-  // 根据 submissionType 获取步骤类型
-  const procedureType = submission.submissionType === '视频观看' ? 1 : submission.submissionType === '数据收集' ? 2 : 3
+  // 默认使用类型 1（视频），后续可以从统计数据获取
+  const procedureType = 1
 
   gradeDialogRef.value?.open({
-    procedureId: submission.id!,
+    procedureId: submission.procedureId,
     studentUsername: studentUsername,
     classCode: classCodeRef.value,
     courseId: courseId.value,
@@ -178,14 +178,14 @@ const openGradeDialog = (submission: ProcedureSubmissionResponse) => {
 }
 
 // ==================== 查看详情 ====================
-const viewSubmissionDetail = (submission: ProcedureSubmissionResponse) => {
-  if (!submission.id || !submission.studentUsername || !classCodeRef.value || !courseId.value || !experimentId.value) return
+const viewSubmissionDetail = (submission: StudentProcedureSubmissionResponse) => {
+  if (!submission.procedureId || !submission.studentUsername || !classCodeRef.value || !courseId.value || !experimentId.value) return
 
-  // 根据 submissionType 获取步骤类型
-  const procedureType = submission.submissionType === '视频观看' ? 1 : submission.submissionType === '数据收集' ? 2 : 3
+  // 默认使用类型 1（视频），后续可以从统计数据获取
+  const procedureType = 1
 
   detailDialogRef.value?.open({
-    procedureId: submission.id,
+    procedureId: submission.procedureId,
     studentUsername: submission.studentUsername,
     classCode: classCodeRef.value,
     courseId: courseId.value,

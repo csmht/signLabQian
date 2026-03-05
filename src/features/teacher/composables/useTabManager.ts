@@ -186,6 +186,10 @@ export function useTabManager() {
         if (nextTab) {
           switchTab(nextTab.key)
         }
+      } else {
+        // 最后一个标签页被关闭，跳转到概览页面
+        activeTab.value = ''
+        router.push('/teacher/overview/')
       }
     }
   }
@@ -271,8 +275,9 @@ export function useTabManager() {
         return
       }
 
-      // 如果路径在侧边栏菜单中，不添加到 tabbar
+      // 如果路径在侧边栏菜单中，不添加到 tabbar，并清除焦点
       if (isSidebarPath(newPath)) {
+        activeTab.value = ''
         return
       }
 

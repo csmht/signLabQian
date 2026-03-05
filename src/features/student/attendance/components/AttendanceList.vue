@@ -22,7 +22,7 @@
               <div class="flex items-center gap-3 mt-2">
                 <span class="text-xs text-gray-500">
                   <i class="pi pi-clock mr-1" />
-                  {{ formatDateTime(record.attendanceTime) }}
+                  {{ dayjs(record.attendanceTime).format('YYYY/MM/DD HH:mm') }}
                 </span>
               </div>
             </div>
@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 import { useQueryAttendanceRecords } from '../hooks'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 
 const { records, query } = useQueryAttendanceRecords()
 </script>

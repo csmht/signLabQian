@@ -9,7 +9,7 @@
             <i class="pi pi-check-circle text-2xl mr-3" />
             <div>
               <p class="text-base font-medium">已提交</p>
-              <p v-if="data.submissionTime" class="text-xs text-slate-500">{{ formatDateTime(data.submissionTime) }}</p>
+              <p v-if="data.submissionTime" class="text-xs text-slate-500">{{ dayjs(data.submissionTime).format('YYYY/MM/DD HH:mm') }}</p>
             </div>
           </div>
 
@@ -138,7 +138,7 @@
               <i class="pi pi-file-pdf text-blue-500 text-xl" />
               <div class="flex-1">
                 <p class="text-sm font-medium text-slate-700">{{ doc.originalFileName }}</p>
-                <p class="text-xs text-slate-500">{{ formatFileSize(doc.fileSize) }}</p>
+                <p class="text-xs text-slate-500">{{ doc.fileSize ? `${(doc.fileSize / 1024).toFixed(2)} KB` : '-' }}</p>
               </div>
               <i class="pi pi-download text-slate-400" />
             </a>
@@ -162,7 +162,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StudentDataCollectionProcedureDetailResponse } from '@/core/api/generated'
-import { formatDateTime, formatFileSize } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import { DATA_COLLECTION_TYPE } from '@/features/teacher/experiment/procedure/constants'
 import { DATA_COLLECTION_TYPE_LABELS } from '@/features/student/experiments/constants'
 import { parseTableConfig, fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/features/student/experiments/utils/dataCollection'

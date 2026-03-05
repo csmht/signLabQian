@@ -20,7 +20,7 @@
             </div>
             <div>
               <label class="text-sm text-gray-500">提交时间</label>
-              <p class="font-medium">{{ formatDateTime(submission?.submissionTime) }}</p>
+              <p class="font-medium">{{ dayjs(submission?.submissionTime).format('YYYY/MM/DD HH:mm') }}</p>
             </div>
             <div>
               <label class="text-sm text-gray-500">提交状态</label>
@@ -54,7 +54,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useQueryProcedureSubmissions } from '../hooks'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 
 const getSubmissionStatusText = (status?: number) => {

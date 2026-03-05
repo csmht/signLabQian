@@ -9,7 +9,7 @@
             <i class="pi pi-check-circle text-2xl mr-3" />
             <div>
               <p class="text-base font-medium">已提交</p>
-              <p class="text-xs text-slate-500">{{ formatDateTime(submissionTime) }}</p>
+              <p class="text-xs text-slate-500">{{ dayjs(submissionTime).format('YYYY/MM/DD HH:mm') }}</p>
             </div>
           </div>
 
@@ -171,7 +171,7 @@
 import { computed } from 'vue'
 import { DATA_COLLECTION_TYPE } from '@/features/teacher/experiment/procedure/constants'
 import { DATA_COLLECTION_TYPE_LABELS } from '@/features/student/experiments/constants'
-import { formatDateTime, formatFileSize } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import { parseTableConfig, fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/features/student/experiments/utils/dataCollection'
 import type { DataCollectionDetail, DataCollectionDetail2 } from '@/core/api/generated'
 import { baseURL } from '@/core/api/config'
@@ -185,6 +185,13 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+
+const formatFileSize = (bytes?: number): string => {
+  if (!bytes) return '-'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
 
 // 提交的数据
 const submittedData = computed(() => {

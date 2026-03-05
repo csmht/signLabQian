@@ -19,7 +19,7 @@
             </div>
             <div>
               <label class="text-sm text-slate-600">截止时间</label>
-              <p class="font-semibold">{{ formatDateTime(experiment.endTime) }}</p>
+              <p class="font-semibold">{{ dayjs(experiment.endTime).format('YYYY/MM/DD HH:mm') }}</p>
             </div>
           </div>
         </template>
@@ -37,7 +37,7 @@
 <script setup lang="ts">
 import type { ExperimentResponse } from '@/core/api/generated'
 import ProcedureList from '@/features/teacher/experiment/procedure/components/ProcedureList.vue'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 
 interface Props {
   experiment?: ExperimentResponse

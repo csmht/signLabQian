@@ -69,7 +69,7 @@
           原截止时间
         </label>
         <div class="rounded border border-slate-200 bg-slate-50 p-2 text-sm text-slate-600">
-          {{ formatDateTime(originalDeadline.toISOString()) }}
+          {{ dayjs(originalDeadline).format('YYYY/MM/DD HH:mm') }}
           <span v-if="isOneClickMode" class="ml-2 text-xs text-slate-400">(最后一个步骤)</span>
         </div>
       </div>
@@ -121,7 +121,7 @@ import Select from 'primevue/select'
 import DatePicker from 'primevue/datepicker'
 import { useBatchExtendByProcedure, useBatchExtendByExperiment } from '@/features/teacher/experiment/procedure/hooks'
 import { toast } from '@/core/utils/toast'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 
 interface StudentInfo {
   studentUsername: string

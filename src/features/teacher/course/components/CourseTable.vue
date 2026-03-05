@@ -21,7 +21,7 @@
         <Column key="teacherUsername" field="teacherUsername" header="教师名称" />
         <Column key="createTime" field="createTime" header="创建时间">
           <template #body="slotProps">
-            {{ formatDateTime(slotProps.data.createTime) }}
+            {{ dayjs(slotProps.data.createTime).format('YYYY/MM/DD HH:mm') }}
           </template>
         </Column>
         <Column key="actions" header="操作">
@@ -45,7 +45,7 @@ import { useConfirm } from 'primevue/useconfirm'
 import type { DataTablePageEvent } from 'primevue/datatable'
 import type { CourseResponse } from '@/core/api/generated'
 import { useQueryCoursePage, useDeleteCourse, navigateToCourseDetail, navigateToCourseCreate } from '../index'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 
 const router = useRouter()
 

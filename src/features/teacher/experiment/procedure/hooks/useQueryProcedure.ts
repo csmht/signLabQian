@@ -8,13 +8,17 @@ import client from "@/core/api/config";
  */
 export function useQueryProceduresByExperiment(
   experimentId: Ref<number | undefined>,
-  options?: { enabled?: Ref<boolean> },
+  options?: {
+    enabled?: Ref<boolean>
+    classExperimentId?: Ref<number | undefined>
+  },
 ) {
   return useQuery({
-    queryKey: computed(() => ["procedures", "experiment", unref(experimentId)]),
+    queryKey: computed(() => ["procedures", "experiment", unref(experimentId), unref(options?.classExperimentId)]),
     queryFn: () =>
       getApiTeacherProceduresExperimentByExperimentId({
         path: { experimentId: unref(experimentId)! },
+        query: options?.classExperimentId ? { classExperimentId: unref(options.classExperimentId) } : {},
         client,
       }),
     select: (res) => res.data?.data,

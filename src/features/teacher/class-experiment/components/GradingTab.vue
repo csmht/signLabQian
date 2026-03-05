@@ -50,17 +50,17 @@
           >
             <template #title>
               <div class="flex items-center justify-between">
-                <span class="truncate">{{ submission.submissionType || DEFAULT_SUBMISSION_TITLE }}</span>
+                <span class="truncate">{{ getProcedureTypeText(submission.procedureId) }}</span>
                 <Tag
                   :value="getSubmissionStatusText(submission.submissionStatus)"
                   :severity="getSubmissionStatusSeverity(submission.submissionStatus)"
-                  class="ml-2 flex-shrink-0"
+                  class="ml-2 shrink-0"
                 />
               </div>
             </template>
             <template #subtitle>
               <div class="text-sm text-slate-600">
-                <p>{{ SUBMIT_TIME_LABEL }}: {{ formatDateTime(submission.submissionTime) }}</p>
+                <p>{{ SUBMIT_TIME_LABEL }}: {{ dayjs(submission.submissionTime).format('YYYY/MM/DD HH:mm') }}</p>
               </div>
             </template>
             <template #content>
@@ -105,17 +105,8 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import Card from 'primevue/card'
-import Badge from 'primevue/badge'
-import Tag from 'primevue/tag'
-import Button from 'primevue/button'
-import ProgressSpinner from 'primevue/progressspinner'
-import Accordion from 'primevue/accordion'
-import AccordionPanel from 'primevue/accordionpanel'
-import AccordionHeader from 'primevue/accordionheader'
-import AccordionContent from 'primevue/accordioncontent'
-import { formatDateTime } from '@/features/shared/utils/formatters'
-import type { ProcedureSubmissionResponse } from '@/core/api/generated'
+import dayjs from 'dayjs'
+import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 import { useQueryStudentSubmissions } from '@/features/teacher/class-experiment/hooks'
 import { getSubmissionStatusText, getSubmissionStatusSeverity } from '@/features/teacher/class-experiment/utils/submission'
 import { SUBMISSION_STATUS } from '@/features/teacher/class-experiment/constants/submission'
@@ -149,6 +140,30 @@ const statisticsQuery = useQueryStatistics(
 
 const statisticsData = computed(() => statisticsQuery.data.value)
 
+// 步骤类型映射（从统计数据获取）
+const procedureTypeMap = computed(() => {
+  const map = new Map<number, number>()
+  const procedures = statisticsData.value?.procedureStatistics || []
+  for (const p of procedures) {
+    if (p.id !== undefined && p.type !== undefined) {
+      map.set(p.id, p.type)
+    }
+  }
+  return map
+})
+
+// 获取步骤类型文本
+const getProcedureTypeText = (procedureId?: number) => {
+  if (!procedureId) return DEFAULT_SUBMISSION_TITLE
+  const type = procedureTypeMap.value.get(procedureId)
+  switch (type) {
+    case 1: return '视频观看'
+    case 2: return '数据收集'
+    case 3: return '题库答题'
+    default: return DEFAULT_SUBMISSION_TITLE
+  }
+}
+
 // 学生列表 - 从统计数据获取
 const studentsList = computed(() => {
   const completions = statisticsData.value?.studentCompletions || []
@@ -159,9 +174,9 @@ const studentsList = computed(() => {
   }))
 })
 
-// 查询学生提交 - 使用 bulk 查询
-const studentSubmissions = useQueryStudentSubmissions(computed(() => props.courseId), {
-  enable: computed(() => props.enable && !!props.courseId),
+// 查询学生提交 - 使用 classCode 查询
+const studentSubmissions = useQueryStudentSubmissions(computed(() => props.classCode), {
+  enable: computed(() => props.enable && !!props.classCode),
   experimentId: computed(() => props.experimentId),
 })
 
@@ -176,37 +191,37 @@ const getStudentCompletion = (studentUsername: string) => {
 // 获取学生提交数据 - 直接从 studentSubmissions 过滤
 const getStudentSubmissionsData = (studentUsername: string) => {
   const submissions = studentSubmissions.data.value || []
-  return submissions.filter((s: ProcedureSubmissionResponse) => s.studentUsername === studentUsername)
+  return submissions.filter((s: StudentProcedureSubmissionResponse) => s.studentUsername === studentUsername)
 }
 
 // 批改对话框和详情对话框
 const gradeDialogRef = ref<InstanceType<typeof GradeDialog>>()
 const detailDialogRef = ref<InstanceType<typeof ProcedureDetailDialog>>()
 
-const handleOpenGrade = (submission: ProcedureSubmissionResponse) => {
-  if (!submission.studentUsername || !props.classCode || !props.courseId || !props.experimentId) return
+const handleOpenGrade = (submission: StudentProcedureSubmissionResponse) => {
+  if (!submission.procedureId || !submission.studentUsername || !props.classCode || !props.courseId || !props.experimentId) return
 
-  const procedureType = submission.submissionType === '观看视频' ? 1 : submission.submissionType === '数据收集' ? 2 : 3
+  const procedureType = procedureTypeMap.value.get(submission.procedureId) || 1
 
   gradeDialogRef.value?.open({
-    procedureId: submission.id!,
+    procedureId: submission.procedureId,
     studentUsername: submission.studentUsername,
     classCode: props.classCode,
     courseId: props.courseId,
     experimentId: props.experimentId,
     procedureType,
     score: submission.score ?? null,
-    teacherComment: 'teacherComment' in submission ? submission.teacherComment ?? null : null,
+    teacherComment: submission.teacherComment ?? null,
   })
 }
 
-const handleViewDetail = (submission: ProcedureSubmissionResponse) => {
-  if (!submission.id || !submission.studentUsername || !props.classCode || !props.courseId || !props.experimentId) return
+const handleViewDetail = (submission: StudentProcedureSubmissionResponse) => {
+  if (!submission.procedureId || !submission.studentUsername || !props.classCode || !props.courseId || !props.experimentId) return
 
-  const procedureType = submission.submissionType === '视频观看' ? 1 : submission.submissionType === '数据收集' ? 2 : 3
+  const procedureType = procedureTypeMap.value.get(submission.procedureId) || 1
 
   detailDialogRef.value?.open({
-    procedureId: submission.id,
+    procedureId: submission.procedureId,
     studentUsername: submission.studentUsername,
     classCode: props.classCode,
     courseId: props.courseId,

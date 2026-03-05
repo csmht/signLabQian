@@ -53,7 +53,7 @@
             </div>
             <div>
               <label class="text-sm text-gray-500">打分时间</label>
-              <p class="font-medium">{{ formatDateTime(grade.gradeTime) }}</p>
+              <p class="font-medium">{{ dayjs(grade.gradeTime).format('YYYY/MM/DD HH:mm') }}</p>
             </div>
             <div>
               <label class="text-sm text-gray-500">审核状态</label>
@@ -89,7 +89,7 @@
 
 <script setup lang="ts">
 import { useQueryGradeDetail } from '../hooks'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import {
   getGradeSeverity,
   getGradeLevel,

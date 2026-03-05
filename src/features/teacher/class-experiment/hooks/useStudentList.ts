@@ -1,12 +1,12 @@
 import { type Ref } from 'vue'
-import type { ProcedureSubmissionResponse } from '@/core/api/generated'
+import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 import { useGroupByAggregate } from '@/features/shared/hooks'
 
 /**
  * 学生汇总信息（前端计算字段）
- * 基于 API 类型 ProcedureSubmissionResponse 派生
+ * 基于 API 类型 StudentProcedureSubmissionResponse 派生
  */
-export type StudentSummary = Pick<ProcedureSubmissionResponse, 'studentUsername' | 'studentName'> & {
+export type StudentSummary = Pick<StudentProcedureSubmissionResponse, 'studentUsername' | 'studentName'> & {
   submissionCount: number
 }
 
@@ -18,11 +18,11 @@ export type StudentSummary = Pick<ProcedureSubmissionResponse, 'studentUsername'
  *
  * @example
  * ```ts
- * const students = useQueryStudentSubmissions(courseId)
+ * const students = useQueryStudentSubmissions(classCode)
  * const studentsList = useStudentList(students.data)
  * ```
  */
-export function useStudentList(submissions: Ref<ProcedureSubmissionResponse[] | undefined>) {
+export function useStudentList(submissions: Ref<StudentProcedureSubmissionResponse[] | undefined>) {
   return useGroupByAggregate(submissions, {
     keySelector: (item) => item.studentUsername ?? undefined,
     seed: (key, item) => ({

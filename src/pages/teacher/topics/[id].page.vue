@@ -211,8 +211,8 @@
         <!-- 创建信息 -->
         <div v-if="topic" class="flex items-center gap-4 text-sm text-slate-500 pt-4 mt-4 border-t">
           <span>创建者: {{ topic.createdBy || "-" }}</span>
-          <span>创建时间: {{ formatDateTime(topic.createdTime) }}</span>
-          <span v-if="topic.updatedTime">更新时间: {{ formatDateTime(topic.updatedTime) }}</span>
+          <span>创建时间: {{ dayjs(topic.createdTime).format('YYYY/MM/DD HH:mm') }}</span>
+          <span v-if="topic.updatedTime">更新时间: {{ dayjs(topic.updatedTime).format('YYYY/MM/DD HH:mm') }}</span>
         </div>
       </template>
     </Card>
@@ -239,7 +239,7 @@ import {
   useUpdateTopic,
 } from "@/features/teacher/topic/hooks"
 import { toast } from "@/core/utils/toast"
-import { formatDateTime } from "@/features/shared/utils"
+import dayjs from "dayjs"
 import TopicChoiceInput from "@/features/teacher/topic/components/TopicChoiceInput.vue"
 import TopicAnswerInput from "@/features/teacher/topic/components/TopicAnswerInput.vue"
 

@@ -128,7 +128,7 @@
           </Column>
           <Column field="lastSubmissionTime" header="最后提交时间" sortable>
             <template #body="slotProps">
-              {{ formatDateTime(slotProps.data.lastSubmissionTime) }}
+              {{ dayjs(slotProps.data.lastSubmissionTime).format('YYYY/MM/DD HH:mm') }}
             </template>
           </Column>
         </DataTable>
@@ -150,10 +150,11 @@ import Button from 'primevue/button'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import ProgressSpinner from 'primevue/progressspinner'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import type { StudentCompletionInfo } from '@/core/api/generated'
 import { useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
 import { getProcedureTypeText, formatCompletionRate } from '@/features/teacher/class-experiment/utils/statistics'
+import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 
 interface Props {
   classCode: string
@@ -163,8 +164,21 @@ interface Props {
 
 const props = defineProps<Props>()
 
+interface ExtendTimeEmitData {
+  students: StudentCompletionInfo[]
+  experimentStartTime: string
+  procedureList: Array<{
+    id: number
+    number: number
+    type: number
+    remark?: string
+    offsetMinutes?: number
+    durationMinutes?: number
+  }>
+}
+
 const emit = defineEmits<{
-  extendTime: [students: StudentCompletionInfo[]]
+  extendTime: [data: ExtendTimeEmitData]
 }>()
 
 const statisticsQuery = useQueryStatistics(
@@ -173,7 +187,21 @@ const statisticsQuery = useQueryStatistics(
   { enable: computed(() => props.enable) }
 )
 
+const proceduresQuery = useQueryProceduresByExperiment(computed(() => props.experimentId))
+
 const statisticsData = computed(() => statisticsQuery.data.value)
+
+const proceduresList = computed(() => {
+  const data = proceduresQuery.data.value
+  if (!data) return []
+  return Array.isArray(data) ? data : []
+})
+
+// 实验开始时间
+const experimentStartTime = computed(() => {
+  const procedures = proceduresList.value
+  return procedures[0]?.startTime || null
+})
 
 const selectedStudentsForExtend = ref<StudentCompletionInfo[]>([])
 
@@ -190,7 +218,24 @@ const calculateProgressPercentage = (progress?: string): number => {
   return Number.parseFloat(progress.replace('%', '') || '0')
 }
 
+// 格式化步骤列表用于延长功能
+const formatProcedureListForExtend = () => {
+  return proceduresList.value.map((p) => ({
+    id: p.id!,
+    number: p.number!,
+    type: p.type!,
+    remark: p.remark ?? undefined,
+    offsetMinutes: p.offsetMinutes ?? undefined,
+    durationMinutes: p.durationMinutes ?? undefined,
+  }))
+}
+
 const handleExtendTime = () => {
-  emit('extendTime', selectedStudentsForExtend.value)
+  if (!experimentStartTime.value) return
+  emit('extendTime', {
+    students: selectedStudentsForExtend.value,
+    experimentStartTime: experimentStartTime.value,
+    procedureList: formatProcedureListForExtend(),
+  })
 }
 </script>

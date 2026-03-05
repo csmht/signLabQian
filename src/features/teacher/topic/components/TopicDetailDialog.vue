@@ -52,8 +52,8 @@
       <!-- 创建信息 -->
       <div class="flex items-center gap-4 text-sm text-slate-500 pt-4 border-t">
         <span>创建者: {{ topic.createdBy || "-" }}</span>
-        <span>创建时间: {{ formatDateTime(topic.createdTime) }}</span>
-        <span v-if="topic.updatedTime">更新时间: {{ formatDateTime(topic.updatedTime) }}</span>
+        <span>创建时间: {{ dayjs(topic.createdTime).format('YYYY/MM/DD HH:mm') }}</span>
+        <span v-if="topic.updatedTime">更新时间: {{ dayjs(topic.updatedTime).format('YYYY/MM/DD HH:mm') }}</span>
       </div>
     </div>
 
@@ -69,7 +69,7 @@ import { ref } from "vue"
 import type { TopicDetailResponse } from "@/core/api/generated"
 import { getTopicTypeName, getTopicTypeSeverity, CHOICE_LABEL_START_CHAR_CODE } from "@/features/teacher/topic/constants"
 import { formatCorrectAnswer } from "@/features/teacher/topic/utils/formatters"
-import { formatDateTime } from "@/features/shared/utils"
+import dayjs from 'dayjs'
 
 // ✅ 状态封装在组件内部
 const visible = ref(false)

@@ -19,7 +19,7 @@
           </div>
           <div v-if="'submissionTime' in data && data.submissionTime">
             <p class="text-sm text-slate-600">提交时间</p>
-            <p class="font-medium">{{ formatDateTime(data.submissionTime) }}</p>
+            <p class="font-medium">{{ dayjs(data.submissionTime).format('YYYY/MM/DD HH:mm') }}</p>
           </div>
           <div v-if="data.score !== undefined">
             <p class="text-sm text-slate-600">得分</p>
@@ -62,7 +62,7 @@
 
 <script setup lang="ts">
 import type { StudentVideoProcedureDetailResponse } from '@/core/api/generated'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 
 interface Props {
   data: StudentVideoProcedureDetailResponse

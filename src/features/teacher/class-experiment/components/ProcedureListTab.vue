@@ -55,7 +55,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 import { getProcedureTypeText } from '@/features/teacher/class-experiment/utils/statistics'
@@ -94,7 +94,7 @@ const calculateProcedureDeadline = (procedure: TeacherProcedureDetailResponse) =
 // 格式化截止时间
 const formatDeadline = (deadline: Date | null) => {
   if (!deadline) return '-'
-  return formatDateTime(deadline.toISOString())
+  return dayjs(deadline).format('YYYY/MM/DD HH:mm')
 }
 
 const handleOneClickExtend = () => {

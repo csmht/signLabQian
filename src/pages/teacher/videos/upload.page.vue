@@ -45,7 +45,7 @@
           </Column>
           <Column header="上传时间">
             <template #body="slotProps">
-              {{ formatDateTime(slotProps.data.uploadTime) }}
+              {{ dayjs(slotProps.data.uploadTime).format('YYYY/MM/DD HH:mm') }}
             </template>
           </Column>
           <Column header="操作">
@@ -75,7 +75,7 @@ import Popover from 'primevue/popover'
 import VideoUploadForm from '@/features/teacher/video/components/VideoUploadForm.vue'
 import { useQueryVideoPage, useDeleteVideo } from '@/features/teacher/video/hooks'
 import { formatDuration, formatFileSize, truncateFileName } from '@/features/teacher/video/utils/formatters'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import type { VideoUploadResponse } from '@/core/api/generated'
 import type { DataTablePageEvent } from 'primevue/datatable'
 

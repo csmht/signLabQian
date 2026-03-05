@@ -71,7 +71,7 @@ import { useQueryClassAll } from '@/features/teacher/class'
 import { useQueryCourseAll } from '@/features/teacher/course'
 import { useQueryExperimentAll } from '@/features/teacher/experiment'
 import { useBindExperiment } from '@/features/teacher/class'
-import { formatDateTime, formatTimeShort } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import type { BatchBindClassesToExperimentRequest } from '@/core/api/generated'
 
 interface Props {
@@ -145,7 +145,7 @@ const submitformData = computed((): BatchBindClassesToExperimentRequest => ({
   experimentId: formData.experimentId,
   classCodes: formData.classCodes,
   courseTime: formData.startTime && formData.endTime
-    ? `${formatDateTime(formData.startTime)} - ${formatTimeShort(formData.endTime)}`
+    ? `${dayjs(formData.startTime).format('YYYY/MM/DD HH:mm')} - ${dayjs(formData.endTime).format('HH:mm')}`
     : undefined,
   startTime: formData.startTime?.toISOString(),
   endTime: formData.endTime?.toISOString(),

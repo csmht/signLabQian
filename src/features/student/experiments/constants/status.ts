@@ -1,4 +1,4 @@
-import type { ProcedureSubmissionResponse } from '@/core/api/generated'
+import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 
 /**
  * 提交状态常量
@@ -42,7 +42,7 @@ export const SUBMISSION_STATUS_SEVERITY: Record<
 /**
  * 从 API 类型派生的提交状态
  */
-export type SubmissionStatusFromAPI = ProcedureSubmissionResponse['submissionStatus']
+export type SubmissionStatusFromAPI = StudentProcedureSubmissionResponse['submissionStatus']
 
 /**
  * 步骤状态常量

@@ -53,7 +53,7 @@
                   <Column key="studentName" field="studentName" header="姓名" />
                   <Column key="bindTime" field="bindTime" header="绑定时间">
                     <template #body="slotProps">
-                      {{ formatDateTime(slotProps.data.bindTime) }}
+                      {{ dayjs(slotProps.data.bindTime).format('YYYY/MM/DD HH:mm') }}
                     </template>
                   </Column>
                   <Column key="actions" header="操作">
@@ -115,7 +115,7 @@
                           <template #body="slotProps">
                             <div class="flex gap-2">
                               <Button label="查看" outlined size="small"
-                                @click="navigateToExperimentDetail(slotProps.data, courseGroup.courseInfo?.courseName)" />
+                                @click="navigateToExperimentDetail(slotProps.data, courseGroup.courseId, courseGroup.courseInfo?.courseName)" />
                               <Button icon="pi pi-trash" outlined severity="danger" size="small" v-tooltip.top="'删除'"
                                 @click="handleDeleteExperiment(slotProps.data)" :loading="deleteExperimentMutation.isPending.value" />
                             </div>
@@ -175,7 +175,7 @@ import { useQueryClassExperimentsGroupedByCourse, toCourseGroups } from '@/featu
 import { useUnbindExperiment } from '@/features/teacher/class/hooks/useMutateClassExperiment'
 import { useUpdateClass } from '@/features/teacher/class/hooks/useMutateClass'
 import { useGlobalTabManager } from '@/features/teacher/composables/useTabManager'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import type { ExperimentDetailItem, StudentClassRelationsResponse } from '@/core/api/generated'
 import BindClassExperimentDialog from '@/features/teacher/class-experiment/components/BindClassExperimentDialog.vue'
 
@@ -390,13 +390,13 @@ const openBindExperimentDialog = () => {
 }
 
 // 跳转到实验详情页面
-const navigateToExperimentDetail = (experiment: ExperimentDetailItem, courseName?: string) => {
+const navigateToExperimentDetail = (experiment: ExperimentDetailItem, courseId: string, courseName?: string) => {
   router.push({
     path: `/teacher/classes/${classCode.value}/experiments/${experiment.classExperimentId}/detail`,
     query: {
       tabbarName: experiment.experimentName || '实验详情',
-      experimentName: experiment.experimentName || '实验详情',
       experimentId: experiment.experimentId,
+      courseId: courseId,
       courseName: courseName || undefined,
       className: pageTitle.value,
     },

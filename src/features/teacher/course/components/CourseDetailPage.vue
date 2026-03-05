@@ -50,12 +50,12 @@
                   </Column>
                   <Column field="createdTime" header="创建时间">
                     <template #body="slotProps">
-                      {{ formatDateTime(slotProps.data.createdTime) }}
+                      {{ dayjs(slotProps.data.createdTime).format('YYYY/MM/DD HH:mm') }}
                     </template>
                   </Column>
                   <Column field="endTime" header="截止时间">
                     <template #body="slotProps">
-                      {{ formatDateTime(slotProps.data.endTime) }}
+                      {{ dayjs(slotProps.data.endTime).format('YYYY/MM/DD HH:mm') }}
                     </template>
                   </Column>
                 </DataTable>
@@ -79,12 +79,12 @@
                   <Column field="experimentLocation" header="实验地点" />
                   <Column field="startTime" header="开始时间">
                     <template #body="slotProps">
-                      {{ formatDateTime(slotProps.data.startTime) }}
+                      {{ dayjs(slotProps.data.startTime).format('YYYY/MM/DD HH:mm') }}
                     </template>
                   </Column>
                   <Column field="endTime" header="结束时间">
                     <template #body="slotProps">
-                      {{ formatDateTime(slotProps.data.endTime) }}
+                      {{ dayjs(slotProps.data.endTime).format('YYYY/MM/DD HH:mm') }}
                     </template>
                   </Column>
                   <Column field="teacherName" header="授课教师" />
@@ -116,7 +116,7 @@ import { useToast } from 'primevue/usetoast'
 import Card from 'primevue/card'
 import { useQueryCourseExperimentList, useQueryCourseClassExperiments, useUpdateCourse } from '../hooks'
 import { useGlobalTabManager } from '@/features/teacher/composables/useTabManager'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import type { ClassExperimentDetailResponse } from '@/core/api/generated'
 
 const router = useRouter()
@@ -228,6 +228,7 @@ const handleViewClassExperiment = (classExperiment: ClassExperimentDetailRespons
     query: {
       tabbarName: classExperiment.experimentName || '实验详情',
       courseName: formData.courseName,
+      courseId: courseId.value,
       experimentName: classExperiment.experimentName || '',
       className: classExperiment.className || '',
       experimentId: classExperiment.experimentId,

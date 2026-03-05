@@ -23,7 +23,7 @@
       </div>
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1">上传时间</label>
-        <p class="text-sm text-slate-900">{{ formatDateTime(video.uploadTime) }}</p>
+        <p class="text-sm text-slate-900">{{ dayjs(video.uploadTime).format('YYYY/MM/DD HH:mm') }}</p>
       </div>
       <div>
         <label class="block text-sm font-medium text-slate-700 mb-1">存储路径</label>
@@ -38,7 +38,7 @@
 
 <script setup lang="ts">
 import { formatDuration } from '../utils/formatters'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import type { VideoUploadResponse } from '@/core/api/generated'
 import VideoPlayer from './VideoPlayer.vue'
 

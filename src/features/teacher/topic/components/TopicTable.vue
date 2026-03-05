@@ -70,7 +70,7 @@
 
         <Column field="createdTime" header="创建时间" sortable >
           <template #body="{ data }">
-            {{ formatDateTime(data.createdTime) }}
+            {{ dayjs(data.createdTime).format('YYYY/MM/DD HH:mm') }}
           </template>
         </Column>
 
@@ -94,7 +94,7 @@ import { useConfirm } from "primevue/useconfirm"
 import type { TopicDetailResponse, TopicQueryRequest } from "@/core/api/generated"
 import { getTopicTypeName, getTopicTypeSeverity } from "@/features/teacher/topic/constants"
 import { formatChoices } from "@/features/teacher/topic/utils/formatters"
-import { formatDateTime } from "@/features/shared/utils"
+import dayjs from 'dayjs'
 import { getTagSeverity } from "@/features/teacher/topic/utils/tagHelpers"
 import { useQueryTopicPage, useDeleteTopic } from "@/features/teacher/topic/hooks"
 

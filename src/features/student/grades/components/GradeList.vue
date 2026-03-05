@@ -37,7 +37,7 @@
                   {{ grade.teacherName }}
                 </span>
                 <span class="text-xs text-gray-400">
-                  {{ formatDateTime(grade.gradeTime) }}
+                  {{ dayjs(grade.gradeTime).format('YYYY/MM/DD HH:mm') }}
                 </span>
               </div>
             </div>
@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 import { useQueryGrades } from '../hooks'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import {
   getGradeSeverity,
   getGradeLevel,

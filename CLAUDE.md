@@ -199,6 +199,54 @@ export type CourseInfo = {
 ❌ **禁止使用 `<style>` 标签**
 ✅ 只使用 TailwindCSS 和 PrimeVue 样式属性
 
+### 日期时间格式化（CRITICAL）
+
+❌ **禁止使用自定义格式化函数**（如 `formatDateTime`、`formatDate` 等）
+✅ **直接在组件中使用 `dayjs` 进行日期格式化**
+
+**原因**：
+- 避免导入链冗余，简化代码
+- 格式化逻辑简单，无需额外封装
+- 统一使用 `dayjs` 便于维护和插件扩展
+
+**使用示例**：
+```vue
+<template>
+  <div>
+    <!-- 完整日期时间 -->
+    <span>{{ dayjs(record.createdTime).format('YYYY/MM/DD HH:mm') }}</span>
+
+    <!-- 仅日期 -->
+    <span>{{ dayjs(record.date).format('YYYY/MM/DD') }}</span>
+
+    <!-- 仅时间 -->
+    <span>{{ dayjs(record.time).format('HH:mm') }}</span>
+
+    <!-- 相对时间 -->
+    <span>{{ dayjs(record.deadline).fromNow() }}</span>
+
+    <!-- 空值处理 -->
+    <span>{{ record.endTime ? dayjs(record.endTime).format('YYYY/MM/DD HH:mm') : '-' }}</span>
+  </div>
+</template>
+
+<script setup lang="ts">
+import dayjs from 'dayjs'
+import 'dayjs/locale/zh-cn' // 可选：中文 locale
+
+// 可选：使用相对时间插件
+import relativeTime from 'dayjs/plugin/relativeTime'
+dayjs.extend(relativeTime)
+</script>
+```
+
+**常用格式**：
+- `YYYY/MM/DD HH:mm` - 完整日期时间
+- `YYYY/MM/DD` - 仅日期
+- `HH:mm` - 仅时间
+- `YYYY年M月D日` - 中文日期
+- `fromNow()` - 相对时间（如 "3 小时前"）
+
 ### Vue 组件（CRITICAL）
 
 **双向绑定使用 `defineModel()`**
@@ -288,3 +336,73 @@ Page 层（只做组装）
 2. 创建 Feature Hooks（使用 API，传入 client）
 3. 创建 Feature 组件（使用 defineModel、PrimeVue、TailwindCSS）
 4. 创建 Page 组件（只做组装，不写业务逻辑）
+
+### 路由导航规范（CRITICAL）
+
+**所有通往详情页的路由跳转都必须封装成函数，放在对应 feature 的 `utils/router.ts` 中**
+
+**原因**：
+- 详情页通常需要通过 query 参数传递额外数据（如名称、标签页标题等）
+- 统一封装便于维护和修改
+- 避免在多个组件中重复相同的跳转逻辑
+
+**目录结构**：
+```
+src/features/teacher/
+├── course/
+│   └── utils/
+│       └── router.ts    # navigateToCourseDetail, navigateToCourseCreate
+├── class/
+│   └── utils/
+│       └── router.ts    # navigateToClassEdit, navigateToClassCreate, ...
+├── experiment/
+│   └── utils/
+│       └── router.ts    # navigateToExperimentEdit, navigateToExperimentCreate
+└── class-experiment/
+    └── utils/
+        └── router.ts    # navigateToClassExperimentDetail
+```
+
+**函数命名规范**：
+- `navigateTo<Entity><Action>` 格式，如 `navigateToCourseDetail`
+- 第一个参数必须是 `router: Router`
+- 第二个参数为业务数据对象（如 `course: CourseResponse`）
+
+**实现示例**：
+```typescript
+// src/features/teacher/course/utils/router.ts
+import type { Router } from 'vue-router'
+import type { CourseResponse } from '@/core/api/generated'
+
+export function navigateToCourseDetail(
+  router: Router,
+  course: CourseResponse,
+) {
+  if (!course.courseId) return
+
+  router.push({
+    path: `/teacher/courses/${course.courseId}/detail`,
+    query: {
+      tabbarName: course.courseName || '课程详情',
+      courseName: course.courseName || '',
+      courseId: course.id?.toString(),
+    },
+  })
+}
+```
+
+**使用示例**：
+```typescript
+// src/pages/teacher/overview/index.page.vue
+import { navigateToCourseDetail } from '@/features/teacher/course'
+
+const router = useRouter()
+const handleViewCourse = (course: CourseResponse) => {
+  navigateToCourseDetail(router, course)
+}
+```
+
+**query 参数规范**：
+- `tabbarName`：标签页标题（用于 Tab 管理器）
+- 实体名称字段（如 `courseName`、`experimentName`、`className`）
+- 实体 ID 字段（如 `courseId`、`experimentId`）

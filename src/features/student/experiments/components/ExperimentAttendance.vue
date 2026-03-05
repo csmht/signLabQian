@@ -12,7 +12,7 @@
             {{ statusText }}
           </p>
           <p v-if="attendanceTime" class="text-sm text-gray-500 mt-1">
-            签到时间：{{ formatDateTime(attendanceTime) }}
+            签到时间：{{ dayjs(attendanceTime).format('YYYY/MM/DD HH:mm') }}
           </p>
         </div>
 
@@ -75,7 +75,7 @@
             class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0"
           >
             <span class="text-sm text-gray-900">
-              {{ formatDateTime(record.attendanceTime) }}
+              {{ dayjs(record.attendanceTime).format('YYYY/MM/DD HH:mm') }}
             </span>
             <Tag
               :value="getAttendanceStatusText(record.attendanceStatus)"
@@ -92,7 +92,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useQueryAttendanceRecords } from '@/features/student/attendance/hooks'
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/features/student/attendance/constants'
 
 interface Props {

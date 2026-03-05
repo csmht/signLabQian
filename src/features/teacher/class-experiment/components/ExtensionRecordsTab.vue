@@ -51,6 +51,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import dayjs from 'dayjs'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
@@ -61,27 +62,33 @@ import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import type { StudentProcedureExtension } from '@/core/api/generated'
 import { useQueryExtensions, useDeleteExtension } from '@/features/teacher/experiment/procedure/hooks'
+import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 
 interface Props {
-  proceduresList: Array<{ id?: number; number?: number; remark?: string }>
+  experimentId?: number
+  classExperimentId?: number
 }
 
 const props = defineProps<Props>()
 
-const emit = defineEmits<{
-  delete: [extension: StudentProcedureExtension]
-}>()
-
 const confirm = useConfirm()
 const toast = useToast()
 
+// 查询延长记录
 const extensionsQuery = useQueryExtensions(computed(() => ({})))
 const deleteExtensionMutation = useDeleteExtension()
+
+// 查询步骤列表用于过滤延长记录（传入 classExperimentId 获取时间配置）
+const proceduresQuery = useQueryProceduresByExperiment(
+  computed(() => props.experimentId),
+  { classExperimentId: computed(() => props.classExperimentId) }
+)
 
 const extensionsList = computed(() => {
   const data = extensionsQuery.data.value
   if (!data) return []
-  const procedureIds = props.proceduresList.map((p) => p.id)
+  const procedures = proceduresQuery.data.value || []
+  const procedureIds = procedures.map((p) => p.id)
   const records = Array.isArray(data.records) ? data.records : (Array.isArray(data) ? data : [])
   return records.filter((r: StudentProcedureExtension) => procedureIds.includes(r.experimentalProcedureId))
 })
@@ -89,7 +96,8 @@ const extensionsList = computed(() => {
 // 根据步骤 ID 获取步骤标签
 const getProcedureLabel = (procedureId: number | undefined) => {
   if (!procedureId) return '-'
-  const procedure = props.proceduresList.find((p) => p.id === procedureId)
+  const procedures = proceduresQuery.data.value || []
+  const procedure = procedures.find((p) => p.id === procedureId)
   if (!procedure) return `步骤 ${procedureId}`
   return `步骤 ${procedure.number}${procedure.remark ? ` - ${procedure.remark}` : ''}`
 }
@@ -97,16 +105,21 @@ const getProcedureLabel = (procedureId: number | undefined) => {
 // 根据步骤 ID 获取步骤序号
 const getProcedureNumber = (procedureId: number | undefined) => {
   if (!procedureId) return 0
-  const procedure = props.proceduresList.find((p) => p.id === procedureId)
+  const procedures = proceduresQuery.data.value || []
+  const procedure = procedures.find((p) => p.id === procedureId)
   return procedure?.number ?? 0
 }
 
-// 获取延长记录的截止时间
+// 获取延长记录的新截止时间
 const getExtensionDeadline = (extension: StudentProcedureExtension) => {
-  const procedure = props.proceduresList.find((p) => p.id === extension.experimentalProcedureId)
-  if (!procedure) return '-'
-  // 简化处理，直接显示延长时间
-  return `延长 ${extension.extendedMinutes} 分钟`
+  const procedures = proceduresQuery.data.value || []
+  const procedure = procedures.find((p) => p.id === extension.experimentalProcedureId)
+  if (!procedure?.endTime) return '-'
+  if (!extension.extendedMinutes) return procedure.endTime
+
+  // 计算新截止时间 = 原截止时间 + 延长时间（分钟）
+  const newDeadline = dayjs(procedure.endTime).add(extension.extendedMinutes, 'minute')
+  return newDeadline.format('YYYY/MM/DD HH:mm')
 }
 
 // 确认删除延长记录
