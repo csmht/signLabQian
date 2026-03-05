@@ -115,8 +115,7 @@
     <!-- 发布签到对话框 -->
     <PublishAttendanceDialog
       v-model="publishDialogVisible"
-      :class-code="props.classCode"
-      :experiment-id="props.classExperimentId"
+      :class-experiment-id="props.classExperimentId"
     />
   </div>
 </template>

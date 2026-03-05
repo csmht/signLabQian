@@ -19,7 +19,7 @@
             @click="handleRefresh"
           />
           <span class="text-xs text-slate-500">
-            {{ isRefreshing ? '刷新中...' : '刷新二维码' }}
+            {{ isRefreshing ? '刷新中...' : `刷新二维码 (${countdown}s)` }}
           </span>
         </div>
       </div>
@@ -58,7 +58,10 @@ const props = defineProps<Props>()
 const dialogVisible = defineModel<boolean>()
 const qrCodeValue = ref<string>('')
 const isRefreshing = ref(false)
+const countdown = ref(8)
+const refreshInterval = ref(8000)
 let refreshTimer: ReturnType<typeof setInterval> | null = null
+let countdownTimer: ReturnType<typeof setInterval> | null = null
 
 const publishMutation = useMutation({
   mutationFn: ({ classExperimentId }: { classExperimentId: number }) =>
@@ -70,8 +73,14 @@ const publishMutation = useMutation({
     }),
   onSuccess: (response) => {
     const key = response.data?.data?.fileKey
+    const seconds = response.data?.data?.seconds
     if (key) {
       toast.success('签到二维码已生成')
+    }
+    // 使用 API 返回的 seconds 字段设置刷新间隔
+    if (seconds && seconds > 0) {
+      refreshInterval.value = seconds * 1000
+      countdown.value = seconds
     }
   },
   onError: () => {
@@ -99,6 +108,8 @@ const handleRefresh = async () => {
       qrCodeValue.value = generateQrCodeUrl(key)
       toast.success('二维码已刷新')
     }
+    // 重置倒计时
+    countdown.value = 8
   } finally {
     isRefreshing.value = false
   }
@@ -109,6 +120,7 @@ watch(dialogVisible, async (newValue) => {
   if (newValue && props.classExperimentId) {
     qrCodeValue.value = ''
     isRefreshing.value = true
+    countdown.value = 8
     try {
       const response = await publishMutation.mutateAsync({
         classExperimentId: props.classExperimentId,
@@ -121,15 +133,36 @@ watch(dialogVisible, async (newValue) => {
       isRefreshing.value = false
     }
 
+    // 清除之前的定时器
+    if (refreshTimer) {
+      clearInterval(refreshTimer)
+    }
+    if (countdownTimer) {
+      clearInterval(countdownTimer)
+    }
+
     // 每 8 秒自动刷新二维码
     refreshTimer = setInterval(() => {
       handleRefresh()
     }, 8000)
+
+    // 每秒更新倒计时
+    countdownTimer = setInterval(() => {
+      if (countdown.value > 1) {
+        countdown.value--
+      } else {
+        countdown.value = 8
+      }
+    }, 1000)
   } else {
     // 关闭对话框时清除定时器
     if (refreshTimer) {
       clearInterval(refreshTimer)
       refreshTimer = null
+    }
+    if (countdownTimer) {
+      clearInterval(countdownTimer)
+      countdownTimer = null
     }
   }
 })
@@ -138,6 +171,9 @@ watch(dialogVisible, async (newValue) => {
 onUnmounted(() => {
   if (refreshTimer) {
     clearInterval(refreshTimer)
+  }
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
   }
 })
 
