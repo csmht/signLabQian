@@ -7,9 +7,21 @@
     :closable="false"
   >
     <div class="flex flex-col items-center gap-4">
-      <div v-if="qrCodeUrl" class="flex flex-col items-center gap-2">
-        <img :src="qrCodeUrl" alt="签到二维码" class="w-48 h-48" />
+      <div v-if="qrCodeValue" class="flex flex-col items-center gap-2">
+        <QrcodeVue :value="qrCodeValue" :size="200" level="H" />
         <p class="text-sm text-slate-600">请学生扫描二维码进行签到</p>
+        <div class="flex items-center gap-2">
+          <Button
+            icon="pi pi-refresh"
+            text
+            size="small"
+            :disabled="isRefreshing"
+            @click="handleRefresh"
+          />
+          <span class="text-xs text-slate-500">
+            {{ isRefreshing ? '刷新中...' : '刷新二维码' }}
+          </span>
+        </div>
       </div>
       <div v-else class="flex items-center gap-2 text-slate-500">
         <i class="pi pi-spinner pi-spin"></i>
@@ -28,30 +40,31 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onUnmounted } from 'vue'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
+import QrcodeVue from 'qrcode.vue'
 import { useMutation } from '@tanstack/vue-query'
-import { getApiQrTeacherByClassExperiment } from '@/core/api/generated'
+import { getApiQrTeacher } from '@/core/api/generated'
 import client from '@/core/api/config'
 import { toast } from '@/core/utils/toast'
 
 interface Props {
-  classCode: string
-  experimentId: number
+  classExperimentId: number
 }
 
 const props = defineProps<Props>()
 
 const dialogVisible = defineModel<boolean>()
-const qrCodeUrl = ref<string>('')
+const qrCodeValue = ref<string>('')
+const isRefreshing = ref(false)
+let refreshTimer: ReturnType<typeof setInterval> | null = null
 
 const publishMutation = useMutation({
-  mutationFn: ({ classCode, experimentId }: { classCode: string; experimentId: number }) =>
-    getApiQrTeacherByClassExperiment({
+  mutationFn: ({ classExperimentId }: { classExperimentId: number }) =>
+    getApiQrTeacher({
       query: {
-        classCode,
-        experimentId,
+        classExperimentId,
       },
       client,
     }),
@@ -66,20 +79,65 @@ const publishMutation = useMutation({
   },
 })
 
-// 监听对话框打开，自动发布签到
-watch(dialogVisible, async (newValue) => {
-  if (newValue && props.classCode && props.experimentId) {
-    qrCodeUrl.value = ''
+// 生成二维码 URL
+const generateQrCodeUrl = (key: string) => {
+  const baseUrl = window.location.origin
+  return `${baseUrl+import.meta.env.VITE_PREFIX_PATH}/student/attendance/scan?key=${encodeURIComponent(key)}`
+}
+
+// 刷新二维码
+const handleRefresh = async () => {
+  if (isRefreshing.value || !props.classExperimentId) return
+
+  isRefreshing.value = true
+  try {
     const response = await publishMutation.mutateAsync({
-      classCode: props.classCode,
-      experimentId: props.experimentId,
+      classExperimentId: props.classExperimentId,
     })
     const key = response.data?.data?.fileKey
     if (key) {
-      // 生成学生端扫码跳转的 URL
-      const baseUrl = window.location.origin
-      qrCodeUrl.value = `${baseUrl}/student/attendance/scan?key=${encodeURIComponent(key)}`
+      qrCodeValue.value = generateQrCodeUrl(key)
+      toast.success('二维码已刷新')
     }
+  } finally {
+    isRefreshing.value = false
+  }
+}
+
+// 监听对话框打开，自动发布签到并启动自动刷新
+watch(dialogVisible, async (newValue) => {
+  if (newValue && props.classExperimentId) {
+    qrCodeValue.value = ''
+    isRefreshing.value = true
+    try {
+      const response = await publishMutation.mutateAsync({
+        classExperimentId: props.classExperimentId,
+      })
+      const key = response.data?.data?.fileKey
+      if (key) {
+        qrCodeValue.value = generateQrCodeUrl(key)
+      }
+    } finally {
+      isRefreshing.value = false
+    }
+
+    // 每 8 秒自动刷新二维码
+    refreshTimer = setInterval(() => {
+      handleRefresh()
+    }, 8000)
+  } else {
+    // 关闭对话框时清除定时器
+    if (refreshTimer) {
+      clearInterval(refreshTimer)
+      refreshTimer = null
+    }
+  }
+})
+
+// 组件卸载时清除定时器
+onUnmounted(() => {
+  if (refreshTimer) {
+    clearInterval(refreshTimer)
   }
 })
 
