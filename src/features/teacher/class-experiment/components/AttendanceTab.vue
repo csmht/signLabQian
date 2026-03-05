@@ -73,7 +73,7 @@
           <Column key="studentName" field="studentName" header="姓名" />
           <Column key="studentUsername" field="studentUsername" header="学号" />
           <Column key="attendanceStatus" header="签到状态">
-            <template #body="slotProps">
+            <template>
               <span>未签到</span>
             </template>
           </Column>
@@ -107,11 +107,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import Card from 'primevue/card'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
-import Select from 'primevue/select'
-import Button from 'primevue/button'
 import type { StudentAttendanceInfo, AttendanceListResponse } from '@/core/api/generated'
 import { useQueryAttendanceList } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
 import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attendance/hooks/useMutateAttendanceUpdate'
@@ -146,15 +141,6 @@ const handlePublishAttendance = () => {
   publishDialogVisible.value = true
 }
 
-const handleUpdateStatus = (student: StudentAttendanceInfo, status: number) => {
-  if (!student.studentUsername) return
-
-  updateMutation.mutate({
-    classExperimentId: props.classExperimentId,
-    studentUsername: student.studentUsername,
-    attendanceStatus: status,
-  })
-}
 
 const handleMakeupAttendance = (student: StudentAttendanceInfo) => {
   if (!student.studentUsername) return
