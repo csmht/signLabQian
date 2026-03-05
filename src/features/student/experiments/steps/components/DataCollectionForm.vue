@@ -41,6 +41,15 @@
           :column-headers="tableData.columnHeaders"
         />
 
+        <!-- 仅上传类型：显示提示信息 -->
+        <div
+          v-else-if="dataCollectionType === DATA_COLLECTION_TYPE.UPLOAD_ONLY"
+          class="text-center py-8 bg-blue-50 rounded border border-blue-200"
+        >
+          <i class="pi pi-upload text-blue-400 text-3xl mb-2" />
+          <p class="text-sm text-blue-700">请上传照片或文档</p>
+        </div>
+
         <!-- 空状态 -->
         <div v-else class="text-center py-8 bg-gray-50 rounded border border-gray-200">
           <i class="pi pi-inbox text-gray-400 text-3xl mb-2" />
@@ -164,6 +173,14 @@ const isFormValid = computed(() => {
   // 文档验证
   if (needDoc.value && !formData.value.document) {
     return false
+  }
+
+  // 仅上传类型：必须上传照片或文档
+  if (dataCollectionType.value === DATA_COLLECTION_TYPE.UPLOAD_ONLY) {
+    if (!formData.value.photo && !formData.value.document) {
+      return false
+    }
+    return true
   }
 
   // 关键数据：至少填写一个字段

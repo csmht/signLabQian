@@ -10,6 +10,7 @@ import { DATA_COLLECTION_TYPE } from '@/features/teacher/experiment/procedure/co
 export const DATA_COLLECTION_TYPE_LABELS = {
   [DATA_COLLECTION_TYPE.KEY_DATA]: '关键数据',
   [DATA_COLLECTION_TYPE.TABLE_DATA]: '表格数据',
+  [DATA_COLLECTION_TYPE.UPLOAD_ONLY]: '仅上传图片/文档',
 } as const
 
 /**

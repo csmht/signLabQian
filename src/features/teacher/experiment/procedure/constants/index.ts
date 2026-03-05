@@ -20,6 +20,7 @@ export const PROCEDURE_TYPE = {
 export const DATA_COLLECTION_TYPE = {
   KEY_DATA: 1,
   TABLE_DATA: 2,
+  UPLOAD_ONLY: 3,
 } as const
 
 /**
@@ -64,6 +65,11 @@ export const DATA_COLLECTION_TYPE_OPTIONS = [
     label: '表格数据',
     value: DATA_COLLECTION_TYPE.TABLE_DATA,
     description: '采集表格形式数据，教师人工判分',
+  },
+  {
+    label: '仅上传图片/文档',
+    value: DATA_COLLECTION_TYPE.UPLOAD_ONLY,
+    description: '只要求学生上传图片或文档，无需填写数据',
   },
 ]
 

@@ -161,6 +161,7 @@ const getDataCollectionTypeText = (type: number | undefined) => {
   const typeMap: Record<number, string> = {
     1: '关键数据',
     2: '表格数据',
+    3: '仅上传图片/文档',
   }
   return typeMap[type || 1] || '未知'
 }

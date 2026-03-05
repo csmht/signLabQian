@@ -26,7 +26,7 @@ export type ProcedureType = 1 | 2 | 3 // 1-观看视频，2-数据收集，3-题
 /**
  * 数据类型枚举（用于数据采集步骤）
  */
-export type DataCollectionDataType = 1 | 2 // 1-关键数据，2-表格数据
+export type DataCollectionDataType = 1 | 2 | 3 // 1-关键数据，2-表格数据，3-仅上传
 
 /**
  * 视频步骤表单类型

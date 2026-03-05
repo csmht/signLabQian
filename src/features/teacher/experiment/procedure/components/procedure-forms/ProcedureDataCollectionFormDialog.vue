@@ -233,6 +233,27 @@ const handleSubmit = async () => {
     return
   }
 
+  // 如果未勾选需要上传图片或文档，且数据类型不是仅上传，则必须填写数据收集字段
+  const needUpload = formData.value.needPhoto || formData.value.needDoc
+  const isUploadOnly = formData.value.dataType === 3 // UPLOAD_ONLY
+
+  // 数据类型为仅上传时，必须勾选上传图片或文档
+  if (isUploadOnly && !needUpload) {
+    toast.add({ severity: 'warn', summary: '提示', detail: '请选择要求学生提交照片或文档', life: 3000 })
+    return
+  }
+
+  if (!needUpload && !isUploadOnly) {
+    if (formData.value.dataType === 1 && !formData.value.dataFieldsJson.trim()) {
+      toast.add({ severity: 'warn', summary: '提示', detail: '请输入关键数据字段', life: 3000 })
+      return
+    }
+    if (formData.value.dataType === 2 && (!formData.value.tableRowHeadersStr.trim() || !formData.value.tableColumnHeadersStr.trim())) {
+      toast.add({ severity: 'warn', summary: '提示', detail: '请输入表格行列头', life: 3000 })
+      return
+    }
+  }
+
   const body: Record<string, unknown> = {
     remark: formData.value.remark,
     proportion: formData.value.proportion,
