@@ -30,16 +30,7 @@
           </Column>
           <Column key="attendanceStatus" header="签到状态">
             <template #body="slotProps">
-              <Select
-                :model-value="slotProps.data.attendanceStatus"
-                :options="ATTENDANCE_STATUS_OPTIONS"
-                option-label="label"
-                option-value="value"
-                placeholder="选择状态"
-                class="w-full"
-                @update:model-value="(value) => handleUpdateStatus(slotProps.data, value)"
-                :loading="updateMutation.isPending.value"
-              />
+              <span>{{ getAttendanceStatusLabel(slotProps.data.attendanceStatus) }}</span>
             </template>
           </Column>
         </DataTable>
@@ -67,16 +58,7 @@
           </Column>
           <Column key="attendanceStatus" header="签到状态">
             <template #body="slotProps">
-              <Select
-                :model-value="slotProps.data.attendanceStatus"
-                :options="ATTENDANCE_STATUS_OPTIONS"
-                option-label="label"
-                option-value="value"
-                placeholder="选择状态"
-                class="w-full"
-                @update:model-value="(value) => handleUpdateStatus(slotProps.data, value)"
-                :loading="updateMutation.isPending.value"
-              />
+              <span>{{ getAttendanceStatusLabel(slotProps.data.attendanceStatus) }}</span>
             </template>
           </Column>
         </DataTable>
@@ -92,14 +74,17 @@
           <Column key="studentUsername" field="studentUsername" header="学号" />
           <Column key="attendanceStatus" header="签到状态">
             <template #body="slotProps">
-              <Select
-                :model-value="ATTENDANCE_STATUS.ABSENT"
-                :options="ATTENDANCE_STATUS_OPTIONS"
-                option-label="label"
-                option-value="value"
-                placeholder="选择状态"
-                class="w-full"
-                @update:model-value="(value) => handleUpdateStatus(slotProps.data, value)"
+              <span>未签到</span>
+            </template>
+          </Column>
+          <Column key="action" header="操作">
+            <template #body="slotProps">
+              <Button
+                label="补签"
+                icon="pi pi-check"
+                severity="success"
+                size="small"
+                @click="handleMakeupAttendance(slotProps.data)"
                 :loading="updateMutation.isPending.value"
               />
             </template>
@@ -169,5 +154,20 @@ const handleUpdateStatus = (student: StudentAttendanceInfo, status: number) => {
     studentUsername: student.studentUsername,
     attendanceStatus: status,
   })
+}
+
+const handleMakeupAttendance = (student: StudentAttendanceInfo) => {
+  if (!student.studentUsername) return
+
+  updateMutation.mutate({
+    classExperimentId: props.classExperimentId,
+    studentUsername: student.studentUsername,
+    attendanceStatus: ATTENDANCE_STATUS.MAKEUP,
+  })
+}
+
+const getAttendanceStatusLabel = (status: number | undefined): string => {
+  const option = ATTENDANCE_STATUS_OPTIONS.find((opt) => opt.value === status)
+  return option?.label || '-'
 }
 </script>
