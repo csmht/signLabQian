@@ -73,7 +73,7 @@
           <Column key="studentName" field="studentName" header="姓名" />
           <Column key="studentUsername" field="studentUsername" header="学号" />
           <Column key="attendanceStatus" header="签到状态">
-            <template>
+            <template #body>
               <span>未签到</span>
             </template>
           </Column>
