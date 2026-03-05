@@ -51,9 +51,6 @@
 
   <!-- 延长时间对话框 -->
   <ExtendTimeDialog ref="extendTimeDialogRef" />
-
-  <!-- 确认对话框 -->
-  <ConfirmDialog />
 </template>
 
 <script setup lang="ts">
