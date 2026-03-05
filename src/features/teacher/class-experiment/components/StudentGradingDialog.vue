@@ -113,9 +113,16 @@ import GradeDialog from './GradeDialog.vue'
 // ==================== 对话框状态 ====================
 const visible = ref(false)
 const classExperiment = ref<ExperimentInfo>()
+const classCodeRef = ref<string>('')
 
-function open(options: { classExperiment: ExperimentInfo }) {
+interface OpenOptions {
+  classExperiment: ExperimentInfo
+  classCode: string
+}
+
+function open(options: OpenOptions) {
   classExperiment.value = options.classExperiment
+  classCodeRef.value = options.classCode
   visible.value = true
 }
 
@@ -123,7 +130,11 @@ defineExpose({ open })
 
 // ==================== 数据查询 ====================
 const courseId = computed(() => classExperiment.value?.courseId)
-const students = useQueryStudentSubmissions(courseId)
+const experimentId = computed(() => classExperiment.value?.experimentId ? Number(classExperiment.value.experimentId) : undefined)
+const students = useQueryStudentSubmissions(courseId, {
+  enable: computed(() => !!courseId.value),
+  experimentId,
+})
 const gradeDialogRef = ref<InstanceType<typeof GradeDialog>>()
 const detailDialogRef = ref<InstanceType<typeof ProcedureDetailDialog>>()
 
@@ -146,7 +157,20 @@ const selectedStudentSubmissions = computed<ProcedureSubmissionResponse[]>(() =>
 
 // ==================== 批改对话框 ====================
 const openGradeDialog = (submission: ProcedureSubmissionResponse) => {
-  gradeDialogRef.value?.open(submission)
+  if (!selectedStudent.value || !classCodeRef.value || !courseId.value || !experimentId.value) return
+
+  const studentUsername = submission.studentUsername || selectedStudent.value.studentUsername
+  if (!studentUsername) return
+
+  gradeDialogRef.value?.open({
+    procedureId: submission.id!,
+    studentUsername: studentUsername,
+    classCode: classCodeRef.value,
+    courseId: courseId.value,
+    experimentId: experimentId.value,
+    score: submission.score ?? null,
+    teacherComment: submission.teacherComment ?? null,
+  })
 }
 
 // ==================== 查看详情 ====================

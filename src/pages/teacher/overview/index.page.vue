@@ -14,7 +14,6 @@
         <div class="flex flex-col gap-6">
           <!-- 班级实验概览 -->
           <ClassExperimentOverview />
-
         </div>
       </template>
     </Card>

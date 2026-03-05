@@ -192,7 +192,7 @@
                   <div v-if="!selectedStudent" class="text-center text-slate-500">
                     <p>{{ NO_STUDENT_SELECTED_MESSAGE }}</p>
                   </div>
-                  <div v-else-if="studentSubmissions.isLoading.value" class="text-center text-slate-500">
+                  <div v-else-if="selectedStudentCompletion.isLoading.value" class="text-center text-slate-500">
                     <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
                     <p class="mt-2">{{ LOADING_STUDENT_MESSAGE }}</p>
                   </div>
@@ -227,7 +227,7 @@
                         >
                           <div>
                             <p class="text-sm text-slate-600">{{ SCORE_DISPLAY }}: {{ submission.score }}</p>
-                            <p v-if="submission.teacherComment" class="mt-1 text-sm text-slate-600">
+                            <p v-if="'teacherComment' in submission && submission.teacherComment" class="mt-1 text-sm text-slate-600">
                               {{ COMMENT_DISPLAY }}: {{ submission.teacherComment }}
                             </p>
                           </div>
@@ -531,7 +531,7 @@ import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attend
 import { ATTENDANCE_STATUS, ATTENDANCE_STATUS_OPTIONS } from '@/features/teacher/experiment/attendance/constants'
 import { formatDateTime } from '@/features/shared/utils/formatters'
 import { useQueryClassExperimentDetail } from '@/features/teacher/class/hooks/useQueryClassExperimentDetail'
-import { useQueryStudentSubmissions, useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
+import { useQueryStudentSubmissions, useQueryStatistics, useQueryStudentProcedureCompletion } from '@/features/teacher/class-experiment/hooks'
 import type { StudentSummary } from '@/features/teacher/class-experiment/hooks/useStudentList'
 import { getSubmissionStatusText, getSubmissionStatusSeverity } from '@/features/teacher/class-experiment/utils/submission'
 import { getProcedureTypeText, formatCompletionRate } from '@/features/teacher/class-experiment/utils/statistics'
@@ -776,9 +776,35 @@ const selectStudent = (student: StudentSummary) => {
   selectedStudent.value = student
 }
 
-// 选中学生的提交记录
+// 查询选中学生的步骤完成情况（使用新的 API）
+const selectedStudentCompletion = useQueryStudentProcedureCompletion(
+  computed(() => selectedStudent.value?.studentUsername),
+  experimentIdForStats,
+  classCode,
+  {
+    enable: computed(() => Boolean(selectedStudent.value?.studentUsername)),
+  },
+)
+
+// 选中学生的步骤提交记录
 const selectedStudentSubmissions = computed(() => {
   if (!selectedStudent.value) return []
+  // 优先使用新的 API 数据（学生步骤完成情况）
+  const completion = selectedStudentCompletion.data.value
+  if (completion?.procedures) {
+    return completion.procedures
+      .filter((p) => p.isCompleted && p.submissionTime)
+      .map((p) => ({
+        id: p.id,
+        submissionType: getProcedureTypeText(p.type),
+        submissionStatus: SUBMISSION_STATUS.GRADED,
+        submissionTime: p.submissionTime,
+        score: p.score,
+        studentUsername: selectedStudent.value!.studentUsername,
+        studentName: selectedStudent.value!.studentName,
+      }))
+  }
+  // 回退到旧的 submissions API
   const submissions = studentSubmissions.data.value || []
   return submissions.filter((s: ProcedureSubmissionResponse) => s.studentUsername === selectedStudent.value?.studentUsername)
 })
@@ -797,11 +823,32 @@ const detailDialogRef = ref<InstanceType<typeof ProcedureDetailDialog>>()
 const extendTimeDialogRef = ref<InstanceType<typeof ExtendTimeDialog>>()
 
 const openGradeDialog = (submission: ProcedureSubmissionResponse) => {
-  gradeDialogRef.value?.open(submission)
+  // 从选中的学生获取 classCode 和 studentUsername
+  if (!selectedStudent.value || !classCode.value || !courseId.value || !experimentIdForStats.value) return
+
+  // 从 selectedStudentSubmissions 中找到对应的 procedureId
+  const submissions = selectedStudentSubmissions.value
+  const submissionData = submissions.find(s => s.id === submission.id)
+  if (!submissionData) return
+
+  const studentUsername = selectedStudent.value.studentUsername
+  if (!studentUsername) return
+
+  gradeDialogRef.value?.open({
+    procedureId: submissionData.id!,
+    studentUsername: studentUsername,
+    classCode: classCode.value,
+    courseId: courseId.value,
+    experimentId: experimentIdForStats.value,
+    score: submissionData.score ?? null,
+    teacherComment: 'teacherComment' in submissionData ? submissionData.teacherComment ?? null : null,
+  })
 }
 
 const viewSubmissionDetail = (submission: ProcedureSubmissionResponse) => {
-  detailDialogRef.value?.open(submission.id!)
+  if (submission.id) {
+    detailDialogRef.value?.open(submission.id)
+  }
 }
 
 // 延长时间相关
@@ -971,11 +1018,11 @@ const calculateProgressPercentage = (progress?: string): number => {
   if (!progress) return 0
   const match = progress.match(/(\d+)\/(\d+)/)
   if (match) {
-    const completed = parseInt(match[1], 10)
-    const total = parseInt(match[2], 10)
+    const completed = Number.parseInt(match[1] ?? '0', 10)
+    const total = Number.parseInt(match[2] ?? '0', 10)
     if (total === 0) return 0
     return (completed / total) * 100
   }
-  return parseFloat(progress.replace('%', '') || '0')
+  return Number.parseFloat(progress.replace('%', '') || '0')
 }
 </script>
