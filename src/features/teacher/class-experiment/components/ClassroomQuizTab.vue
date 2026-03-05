@@ -105,7 +105,6 @@
           <img :src="qrCodeUrl" alt="二维码" class="mx-auto max-w-xs" />
         </div>
         <p class="text-sm text-slate-600">请学生使用微信扫码参与小测</p>
-        <p v-if="qrSeconds" class="mt-2 text-xs text-slate-500">二维码有效期：{{ qrSeconds }} 秒</p>
       </div>
       <div class="mt-4 flex justify-end">
         <Button label="关闭" outlined @click="qrDialogVisible = false" />
@@ -185,33 +184,15 @@ const handleViewStatistics = (quiz: ClassroomQuiz) => {
 // 生成二维码
 const qrDialogVisible = ref(false)
 const qrCodeUrl = ref<string>()
-const qrSeconds = ref<number>()
 
 const handleGenerateQR = async (quiz: ClassroomQuiz) => {
-  if (!quiz.classExperimentId) return
+  if (!quiz.id) return
 
   try {
-    // 获取签到二维码（需要 classCode 和 experimentId）
-    // 注意：这里使用 quiz 关联的班级实验 ID，实际使用时需要从父组件获取 classCode 和 experimentId
-    toast.add({ severity: 'info', summary: '提示', detail: '二维码功能待集成到具体实验环境', life: 3000 })
-
-    // TODO: 需要从父组件传入 classCode 和 experimentId
-    // const response = await getApiQrTeacherByClassExperiment({
-    //   query: {
-    //     classCode: props.classCode,
-    //     experimentId: props.experimentId,
-    //   },
-    //   client,
-    // })
-    //
-    // const qrData = response.data?.data
-    // if (qrData?.fileKey) {
-    //   // 构建二维码 URL（指向学生端答题页面）
-    //   const baseURL = import.meta.env.VITE_APP_BASE_URL || window.location.origin
-    //   qrCodeUrl.value = `${baseURL}/student/classroom-quiz?classExperimentId=${quiz.classExperimentId}`
-    //   qrSeconds.value = qrData.seconds || 300
-    //   qrDialogVisible.value = true
-    // }
+    // 构建二维码 URL（直接使用 quizId）
+    const baseURL = import.meta.env.VITE_APP_BASE_URL || window.location.origin
+    qrCodeUrl.value = `${baseURL}/student/classroom-quiz?quizId=${quiz.id}`
+    qrDialogVisible.value = true
   } catch (error) {
     toast.add({ severity: 'error', summary: '错误', detail: '生成二维码失败', life: 3000 })
   }

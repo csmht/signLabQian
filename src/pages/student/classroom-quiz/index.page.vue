@@ -84,28 +84,41 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import ProgressSpinner from 'primevue/progressspinner'
 import { useToast } from 'primevue/usetoast'
-import { useQueryCurrentQuiz, useSubmitQuiz } from '@/features/student/experiments/hooks'
+import { useQueryCurrentQuiz, useSubmitQuiz, useQueryQuizDetail } from '@/features/student/experiments/hooks'
 import ClassroomQuizView from '@/features/student/experiments/components/ClassroomQuizView.vue'
 import ClassroomQuizResult from '@/features/student/experiments/components/ClassroomQuizResult.vue'
 
 const route = useRoute()
 const toast = useToast()
 
-// 从路由参数获取 classExperimentId
+// 从路由参数获取 classExperimentId 或 quizId
 const classExperimentId = computed(() => {
-  const id = route.query.classExperimentId as string
+  const id = route.query.classExperimentId as string | undefined
+  return id ? Number(id) : undefined
+})
+
+const quizId = computed(() => {
+  const id = route.query.quizId as string | undefined
   return id ? Number(id) : undefined
 })
 
 // 班级代码（从 localStorage 或其他地方获取）
 const classCode = ref('') // TODO: 从用户信息中获取
 
-// 查询当前小测
-const quizQuery = useQueryCurrentQuiz(classExperimentId, {
-  enable: computed(() => !!classExperimentId.value)
+// 根据参数决定使用哪个查询
+// 优先使用 quizId（扫码进入），其次使用 classExperimentId
+const useQuizIdMode = computed(() => !!quizId.value)
+
+const quizQueryByClassExperimentId = useQueryCurrentQuiz(classExperimentId, {
+  enable: computed(() => !!classExperimentId.value && !useQuizIdMode.value)
 })
 
-const quizData = computed(() => quizQuery.data.value)
+const quizQueryByQuizId = useQueryQuizDetail(quizId, {
+  enable: computed(() => useQuizIdMode.value)
+})
+
+const quizQuery = computed(() => useQuizIdMode.value ? quizQueryByQuizId : quizQueryByClassExperimentId)
+const quizData = computed(() => quizQuery.value.data.value)
 
 // 提交答案
 const submitMutation = useSubmitQuiz()
@@ -123,7 +136,11 @@ const handleSubmitQuiz = async (answers: { topicId?: number; answer?: string }[]
   })
 
   // 刷新数据
-  quizQuery.refetch()
+  if (useQuizIdMode.value) {
+    quizQueryByQuizId.refetch()
+  } else {
+    quizQueryByClassExperimentId.refetch()
+  }
 }
 
 const showResult = ref(false)
