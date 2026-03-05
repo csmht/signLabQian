@@ -22,7 +22,7 @@
             <div class="flex items-center gap-2">
               <Tag :value="attendanceStatusText" :severity="attendanceSeverity" />
               <span v-if="attendanceTime" class="text-xs text-gray-400">
-                {{ formatTime(attendanceTime) }}
+                {{ dayjs(attendanceTime).format('HH:mm') }}
               </span>
             </div>
           </div>
@@ -64,7 +64,8 @@ import { computed } from 'vue'
 import { useQueryProcedureSubmissions } from '../hooks'
 import { useQueryCourseExperiments } from '@/features/student/courses/hooks'
 import { useQueryAttendanceRecords } from '@/features/student/attendance/hooks'
-import { formatDateTime, formatTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
+import { formatDateTime } from '@/features/shared/utils/formatters'
 import {
   getSubmissionStatusText,
   getSubmissionStatusSeverity,

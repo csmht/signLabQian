@@ -4,6 +4,7 @@
  * 用于计算实验步骤的开始时间、结束时间和可用状态
  */
 
+import dayjs from 'dayjs'
 import { TIME_UNITS } from '../constants'
 
 /**
@@ -152,15 +153,7 @@ export class ProcedureTimeCalculator {
    * @returns 格式化后的字符串，如 "2024-01-01 10:00 - 2024-01-01 11:00"
    */
   static formatTimeWindow(timeWindow: ProcedureTimeWindow): string {
-    const format = (date: Date) => {
-      const year = date.getFullYear()
-      const month = String(date.getMonth() + 1).padStart(2, '0')
-      const day = String(date.getDate()).padStart(2, '0')
-      const hours = String(date.getHours()).padStart(2, '0')
-      const minutes = String(date.getMinutes()).padStart(2, '0')
-      return `${year}-${month}-${day} ${hours}:${minutes}`
-    }
-
+    const format = (date: Date) => dayjs(date).format('YYYY-MM-DD HH:mm')
     return `${format(timeWindow.startTime)} - ${format(timeWindow.endTime)}`
   }
 

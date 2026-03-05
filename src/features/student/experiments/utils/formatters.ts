@@ -2,8 +2,8 @@
  * 实验相关格式化函数
  */
 
+import dayjs from 'dayjs'
 import { stepTimeValidation, type StepTimeConfig } from './validators'
-import { formatTime } from '@/features/shared/utils/formatters'
 
 /**
  * 获取提交类型对应的标签颜色
@@ -36,5 +36,5 @@ export function getTimeWindowText(
   const validation = stepTimeValidation(step, baseTime)
   if (!validation) return ''
 
-  return `${formatTime(validation.startTime)} - ${formatTime(validation.endTime)}`
+  return `${dayjs(validation.startTime).format('HH:mm')} - ${dayjs(validation.endTime).format('HH:mm')}`
 }

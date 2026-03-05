@@ -2,7 +2,7 @@
  * 课程相关格式化函数
  */
 
-import { formatDateTime } from '@/features/shared/utils/formatters'
+import dayjs from 'dayjs'
 
 /**
  * 格式化日期时间范围，包含状态判断
@@ -13,21 +13,21 @@ import { formatDateTime } from '@/features/shared/utils/formatters'
 export function formatDateTimeRange(start?: string, end?: string): string {
   if (!start || !end) return ''
 
-  const startDate = new Date(start)
-  const endDate = new Date(end)
-  const now = new Date()
+  const startDate = dayjs(start)
+  const endDate = dayjs(end)
+  const now = dayjs()
 
   // 判断课程状态
   let status = ''
-  if (now < startDate) {
+  if (now.isBefore(startDate)) {
     status = '未开始'
-  } else if (now > endDate) {
+  } else if (now.isAfter(endDate)) {
     status = '已结束'
   } else {
     status = '进行中'
   }
 
-  const dateStr = formatDateTime(start).split(' ')[0] // 只取日期部分
+  const dateStr = startDate.format('YYYY/MM/DD')
   return `${dateStr} ${status}`
 }
 
