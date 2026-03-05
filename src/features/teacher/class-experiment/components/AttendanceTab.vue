@@ -1,5 +1,14 @@
 <template>
   <div v-if="attendanceData" class="space-y-4">
+    <!-- 发布签到按钮 -->
+    <div class="flex justify-end">
+      <Button
+        label="发布签到"
+        icon="pi pi-qrcode"
+        @click="handlePublishAttendance"
+      />
+    </div>
+
     <!-- 签到列表 -->
     <Card v-if="attendanceData.normalAttendanceList?.length">
       <template #title>本班签到列表</template>
@@ -102,19 +111,28 @@
     <div v-if="!attendanceList.isLoading.value && !attendanceData?.normalAttendanceList?.length && !attendanceData?.crossClassAttendanceList?.length && !attendanceData?.notAttendanceList?.length" class="text-center p-8 text-slate-500">
       暂无签到数据
     </div>
+
+    <!-- 发布签到对话框 -->
+    <PublishAttendanceDialog
+      v-model="publishDialogVisible"
+      :class-code="props.classCode"
+      :experiment-id="props.classExperimentId"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import Card from 'primevue/card'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Select from 'primevue/select'
+import Button from 'primevue/button'
 import type { StudentAttendanceInfo, AttendanceListResponse } from '@/core/api/generated'
 import { useQueryAttendanceList } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
 import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attendance/hooks/useMutateAttendanceUpdate'
 import { ATTENDANCE_STATUS, ATTENDANCE_STATUS_OPTIONS } from '@/features/teacher/experiment/attendance/constants'
+import PublishAttendanceDialog from '@/features/teacher/class-experiment/components/PublishAttendanceDialog.vue'
 import dayjs from 'dayjs'
 
 interface Props {
@@ -125,6 +143,8 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+
+const publishDialogVisible = ref(false)
 
 const attendanceList = useQueryAttendanceList({
   classCode: computed(() => props.classCode),
@@ -137,6 +157,10 @@ const updateMutation = useUpdateAttendanceSuccess()
 const attendanceData = computed((): AttendanceListResponse | null => {
   return attendanceList.data.value || null
 })
+
+const handlePublishAttendance = () => {
+  publishDialogVisible.value = true
+}
 
 const handleUpdateStatus = (student: StudentAttendanceInfo, status: number) => {
   if (!student.studentUsername) return
