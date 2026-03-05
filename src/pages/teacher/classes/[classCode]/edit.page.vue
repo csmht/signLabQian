@@ -156,8 +156,6 @@
         <!-- 绑定实验对话框 -->
         <BindClassExperimentDialog ref="bindExperimentDialogRef" />
 
-        <!-- 确认对话框 -->
-        <ConfirmDialog />
       </template>
     </Card>
   </div>
