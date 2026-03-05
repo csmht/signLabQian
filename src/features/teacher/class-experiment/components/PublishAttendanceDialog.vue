@@ -91,7 +91,7 @@ const publishMutation = useMutation({
 // 生成二维码 URL
 const generateQrCodeUrl = (key: string) => {
   const baseUrl = window.location.origin
-  return `${baseUrl+import.meta.env.VITE_PREFIX_PATH}/student/attendance/scan?key=${encodeURIComponent(key)}`
+  return `${baseUrl+import.meta.env.VITE_PREFIX_PATH==='/'?'':import.meta.env.VITE_PREFIX_PATH}/student/attendance/scan?key=${encodeURIComponent(key)}`
 }
 
 // 刷新二维码
