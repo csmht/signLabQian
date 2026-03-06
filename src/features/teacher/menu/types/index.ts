@@ -249,10 +249,9 @@ export const MENU_ITEMS: TeacherMenuItem[] = Object.entries(ROUTE_META)
       '/teacher/overview/',
       '/teacher/courses/',
       '/teacher/classes/',
-      '/teacher/experiments/',
-      '/teacher/class-experiments/',
       '/teacher/videos/',
       '/teacher/topics/',
+      '/teacher/experiments/',
     ]
     return order.indexOf(a.path) - order.indexOf(b.path)
   })
