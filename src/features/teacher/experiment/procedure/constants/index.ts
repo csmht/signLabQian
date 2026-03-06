@@ -81,9 +81,9 @@ export const DEFAULT_VALUES = {
   MIN_PROPORTION: 0,
   MAX_PROPORTION: 100,
   /** 步骤开始时间偏移量(分钟) */
-  OFFSET_MINUTES: 0,
+  OFFSET_MINUTES: -365*24*60,//1年前
   /** 步骤持续时间(分钟) */
-  DURATION_MINUTES: 60,
+  DURATION_MINUTES: 2*60*24*365,//2年
   /** 限时答题时间限制(分钟) */
   QUIZ_TIME_LIMIT: 30,
 } as const

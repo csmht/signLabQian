@@ -33,7 +33,6 @@
             <h3 class="mb-3 text-base font-semibold text-slate-900">实验步骤</h3>
             <ProcedureList
               :experiment-id="experimentId"
-              @refresh="handleRefresh"
             />
           </section>
         </div>
@@ -116,11 +115,6 @@ async function handleUpdateExperiment() {
   } finally {
     isSubmitting.value = false
   }
-}
-
-// 刷新步骤列表
-function handleRefresh() {
-  // ProcedureList 内部会自动刷新
 }
 
 // 返回

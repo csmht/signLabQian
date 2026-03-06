@@ -1,9 +1,17 @@
 <template>
   <div class="space-y-3 border-t border-slate-200 pt-3">
     <div class="text-sm font-medium text-slate-700">时间配置</div>
-
+    <!-- 默认配置:时间偏移-1年,持续时间2年 -->
     <!-- 开始时间偏移量 -->
-    <div>
+    <div class="flex gap-2">
+      <RadioButtonGroup name="时间配置" class="flex flex-wrap gap-4" v-model="timeConfig">
+        <div class="flex items-center gap-2" v-for="_,configKey in TIME_CONFIGS">
+          <RadioButton :inputId="configKey" :value="configKey" />
+          <label :for="configKey">{{ configKey }}</label>
+        </div>
+      </RadioButtonGroup>
+    </div>
+    <template v-if="TIME_CONFIGS[timeConfig].show">
       <label class="mb-2 block text-sm font-medium text-slate-700">
         开始时间偏移
       </label>
@@ -21,10 +29,8 @@
           {{ offsetDescription }}
         </p>
       </div>
-    </div>
 
-    <!-- 持续时间 -->
-    <div>
+      <!-- 持续时间 -->
       <label class="mb-2 block text-sm font-medium text-slate-700">
         持续时间 <span class="text-red-500">*</span>
       </label>
@@ -37,15 +43,16 @@
       <p class="mt-1 text-xs text-slate-500">
         {{ formatDurationDescription(durationMinutes) }}
       </p>
-    </div>
 
-    <!-- 预计时间窗口预览 -->
-    <div v-if="offsetMinutes !== null && durationMinutes !== null" class="bg-blue-50 p-3 rounded">
-      <p class="text-xs font-medium text-blue-900 mb-1">预计时间窗口：</p>
-      <p class="text-xs text-blue-700">
-        {{ timeWindowDescription }}
-      </p>
-    </div>
+      <!-- 预计时间窗口预览 -->
+      <div v-if="offsetMinutes !== null && durationMinutes !== null" class="bg-blue-50 p-3 rounded">
+        <p class="text-xs font-medium text-blue-900 mb-1">预计时间窗口：</p>
+        <p class="text-xs text-blue-700">
+          {{ timeWindowDescription }}
+        </p>
+      </div>
+    </template>
+
   </div>
 </template>
 
@@ -53,6 +60,22 @@
 import { ref, watch, computed } from 'vue'
 import { TIME_LIMITS, TIME_UNIT_OPTIONS, DEFAULT_TIME_UNIT, type TimeUnitUnit } from '../../constants'
 import { formatOffsetDescription, formatDurationDescription } from '@/features/teacher/experiment/utils'
+const TIME_CONFIGS = {
+  '不限制': {
+    offsetMinutes: -365 * 24 * 60,//1年前
+    durationMinutes: 2 * 60 * 24 * 365,//2年
+    show: false
+  },
+  '课前截止': {
+    offsetMinutes: -365 * 24 * 60,//1年前
+    durationMinutes: 365 * 24 * 60,//1年
+    show: false
+  },
+  '自定义': {
+    show: true
+  }
+} as const
+const timeConfig = ref<keyof typeof TIME_CONFIGS>('不限制')
 
 // 使用 defineModel 定义双向绑定的分钟数
 const offsetMinutes = defineModel<number>('offsetMinutes', { default: 0 })
