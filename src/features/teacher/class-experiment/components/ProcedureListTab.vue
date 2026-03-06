@@ -63,14 +63,19 @@ import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 import { getProcedureTypeText } from '@/features/teacher/class-experiment/utils/statistics'
 import ExtendTimeDialog from '@/features/teacher/class-experiment/components/ExtendTimeDialog.vue'
+import { useQueryStudentList } from '../../class/hooks/useQueryStudentList'
 
 interface Props {
-  experimentId?: number
-  classExperimentId?: number
+  experimentId: number
+  classExperimentId: number
+  classCode: string
 }
 
 const props = defineProps<Props>()
-
+const queryStudents = useQueryStudentList({
+  classCode: props.classCode,
+  pageable: false, // 获取全部学生列表用于延长时间时选择学生
+})
 const extendTimeDialogRef = ref<InstanceType<typeof ExtendTimeDialog>>()
 
 const proceduresQuery = useQueryProceduresByExperiment(computed(() => props.experimentId),{
@@ -82,8 +87,6 @@ const proceduresList = computed(() => {
   if (!data) return []
   return Array.isArray(data) ? data : []
 })
-
-
 
 // 计算步骤截止时间
 const calculateProcedureDeadline = (procedure: TeacherProcedureDetailResponse) => {
@@ -104,9 +107,9 @@ const formatDeadline = (deadline: Date | null) => {
 
 // 一键延长：打开对话框，不传 procedureId 表示一键延长所有步骤
 const handleOneClickExtend = () => {
-  if (!props.experimentId || !proceduresList.value[0]?.startTime) return
+  if (!props.experimentId || !proceduresList.value[0]?.startTime||!queryStudents.query.data.value?.records) return
   extendTimeDialogRef.value?.open(
-    [], // 空数组表示所有学生
+    queryStudents.query.data.value.records, 
     props.experimentId,
     proceduresList.value.map((p) => ({
       id: p.id!,
@@ -123,9 +126,9 @@ const handleOneClickExtend = () => {
 
 // 按步骤延长：打开对话框，传入 procedureId 表示按步骤延长
 const handleExtendProcedure = (procedure: TeacherProcedureDetailResponse) => {
-  if (!props.experimentId || !procedure.id || !procedure.startTime) return
+  if (!props.experimentId || !procedure.id || !procedure.startTime||!queryStudents.query.data.value?.records) return
   extendTimeDialogRef.value?.open(
-    [], // 空数组表示所有学生
+    queryStudents.query.data.value.records, 
     props.experimentId,
     proceduresList.value.map((p) => ({
       id: p.id!,

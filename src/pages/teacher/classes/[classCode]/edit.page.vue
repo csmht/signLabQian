@@ -188,7 +188,6 @@ function getClassCode(): string {
   return params.classCode || ''
 }
 
-const classCode = computed(getClassCode)
 
 // 从 query 获取标题参数
 const pageTitle = computed(() => {
@@ -242,7 +241,8 @@ const {
   total: studentTotal,
   isLoading: studentsLoading,
   query: studentQuery,
-} = useQueryStudentList(classCode, { current: 1, size: 10 })
+  classCode
+} = useQueryStudentList({ current: 1, size: 10 ,classCode:getClassCode()})
 
 // 添加学生相关
 const showAddStudentDialog = ref(false)

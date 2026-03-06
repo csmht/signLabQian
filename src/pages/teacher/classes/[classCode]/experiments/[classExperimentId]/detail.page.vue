@@ -34,7 +34,7 @@
       <!-- 步骤列表 -->
       <TabPanel value="procedures" lazy>
         <ProcedureListTab v-if="experimentIdForStats && activeTab === 'procedures'"
-          :experiment-id="experimentIdForStats" :class-experiment-id="classExperimentId" />
+          :experiment-id="experimentIdForStats" :class-experiment-id="classExperimentId" :class-code="classCode" />
       </TabPanel>
 
       <!-- 延长记录 -->

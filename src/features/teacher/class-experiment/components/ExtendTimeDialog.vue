@@ -122,11 +122,8 @@ import DatePicker from 'primevue/datepicker'
 import { useBatchExtendByProcedure, useBatchExtendByExperiment } from '@/features/teacher/experiment/procedure/hooks'
 import { toast } from '@/core/utils/toast'
 import dayjs from 'dayjs'
+import type { StudentClassRelationsResponse } from '@/core/api/generated'
 
-interface StudentInfo {
-  studentUsername: string
-  studentName: string
-}
 
 interface ProcedureInfo {
   id: number
@@ -141,14 +138,14 @@ const visible = ref(false)
 const experimentId = ref<number>()
 const experimentStartTime = ref<string>()
 const procedures = ref<ProcedureInfo[]>([])
-const availableStudents = ref<StudentInfo[]>([])
+const availableStudents = ref<StudentClassRelationsResponse[]>([])
 
 // 一键延长模式（按实验延长所有步骤）
 const isOneClickMode = ref(false)
 // 用户选择的步骤 ID
 const selectedProcedureId = ref<number | undefined>(undefined)
 // 用户选择的学生学号列表
-const selectedStudentUsernames = ref<string[]>([])
+const selectedStudentUsernames = ref<(string|undefined)[]>([])
 // 新截止时间
 const newDeadline = ref<Date | null>(null)
 
@@ -232,7 +229,7 @@ function updateOriginalDeadline() {
  * @param procedureId 预选的步骤 ID（如果传入，则为按步骤延长模式；否则为一键延长模式）
  */
 async function open(
-  students: StudentInfo[],
+  students: StudentClassRelationsResponse[],
   expId: number,
   procedureList: ProcedureInfo[],
   startTime: string,
@@ -282,7 +279,7 @@ async function handleExtend() {
       // 一键延长：按实验延长所有步骤
       await extendByExperiment.mutateAsync({
         experimentId: experimentId.value,
-        studentUsernames: selectedStudentUsernames.value,
+        studentUsernames: selectedStudentUsernames.value.filter((v): v is string => !!v),
         extendedMinutes: calculatedExtendedMinutes.value,
       })
     } else {
@@ -290,7 +287,7 @@ async function handleExtend() {
       if (selectedProcedureId.value === undefined) return
       await extendByProcedure.mutateAsync({
         experimentalProcedureId: selectedProcedureId.value,
-        studentUsernames: selectedStudentUsernames.value,
+        studentUsernames: selectedStudentUsernames.value.filter((v): v is string => !!v),
         extendedMinutes: calculatedExtendedMinutes.value,
       })
     }
