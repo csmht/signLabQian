@@ -47,10 +47,13 @@
       </Column>
     </DataTable>
   </div>
+
+  <!-- 延长时间对话框 -->
+  <ExtendTimeDialog ref="extendTimeDialogRef" />
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
@@ -59,20 +62,20 @@ import dayjs from 'dayjs'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 import { getProcedureTypeText } from '@/features/teacher/class-experiment/utils/statistics'
+import ExtendTimeDialog from '@/features/teacher/class-experiment/components/ExtendTimeDialog.vue'
 
 interface Props {
   experimentId?: number
-  experimentStartTime?: string
+  classExperimentId?: number
 }
 
 const props = defineProps<Props>()
 
-const emit = defineEmits<{
-  oneClickExtend: []
-  extendProcedure: [procedure: TeacherProcedureDetailResponse]
-}>()
+const extendTimeDialogRef = ref<InstanceType<typeof ExtendTimeDialog>>()
 
-const proceduresQuery = useQueryProceduresByExperiment(computed(() => props.experimentId))
+const proceduresQuery = useQueryProceduresByExperiment(computed(() => props.experimentId),{
+  classExperimentId: computed(() => props.classExperimentId), // 传入 classExperimentId 以获取教师视角的步骤详情
+})
 
 const proceduresList = computed(() => {
   const data = proceduresQuery.data.value
@@ -80,10 +83,12 @@ const proceduresList = computed(() => {
   return Array.isArray(data) ? data : []
 })
 
+
+
 // 计算步骤截止时间
 const calculateProcedureDeadline = (procedure: TeacherProcedureDetailResponse) => {
-  if (!props.experimentStartTime) return null
-  const start = new Date(props.experimentStartTime)
+  if (!procedure.startTime) return null
+  const start = new Date(procedure.startTime)
   const offsetMinutes = procedure.offsetMinutes || 0
   const durationMinutes = procedure.durationMinutes || 0
   const totalMinutes = offsetMinutes + durationMinutes
@@ -97,11 +102,41 @@ const formatDeadline = (deadline: Date | null) => {
   return dayjs(deadline).format('YYYY/MM/DD HH:mm')
 }
 
+// 一键延长：打开对话框，不传 procedureId 表示一键延长所有步骤
 const handleOneClickExtend = () => {
-  emit('oneClickExtend')
+  if (!props.experimentId || !proceduresList.value[0]?.startTime) return
+  extendTimeDialogRef.value?.open(
+    [], // 空数组表示所有学生
+    props.experimentId,
+    proceduresList.value.map((p) => ({
+      id: p.id!,
+      number: p.number!,
+      type: p.type!,
+      remark: p.remark ?? undefined,
+      offsetMinutes: p.offsetMinutes ?? undefined,
+      durationMinutes: p.durationMinutes ?? undefined,
+    })),
+    proceduresList.value[0]?.startTime, // 以第一个步骤的开始时间作为参考
+    undefined, // 不传 procedureId 表示一键延长模式
+  )
 }
 
+// 按步骤延长：打开对话框，传入 procedureId 表示按步骤延长
 const handleExtendProcedure = (procedure: TeacherProcedureDetailResponse) => {
-  emit('extendProcedure', procedure)
+  if (!props.experimentId || !procedure.id || !procedure.startTime) return
+  extendTimeDialogRef.value?.open(
+    [], // 空数组表示所有学生
+    props.experimentId,
+    proceduresList.value.map((p) => ({
+      id: p.id!,
+      number: p.number!,
+      type: p.type!,
+      remark: p.remark ?? undefined,
+      offsetMinutes: p.offsetMinutes ?? undefined,
+      durationMinutes: p.durationMinutes ?? undefined,
+    })),
+    procedure.startTime,
+    procedure.id, // 传入 procedureId 表示按步骤延长模式
+  )
 }
 </script>

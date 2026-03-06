@@ -44,20 +44,11 @@
       </Column>
     </DataTable>
   </div>
-
-  <!-- 确认对话框 -->
-  <ConfirmDialog />
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import dayjs from 'dayjs'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
-import Button from 'primevue/button'
-import Tag from 'primevue/tag'
-import ProgressSpinner from 'primevue/progressspinner'
-import ConfirmDialog from 'primevue/confirmdialog'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import type { StudentProcedureExtension } from '@/core/api/generated'

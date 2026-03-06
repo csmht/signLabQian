@@ -21,25 +21,25 @@
     <TabPanels>
       <!-- 签到管理 -->
       <TabPanel value="attendance" lazy>
-        <AttendanceTab v-if="classCode && experimentIdForQuery" :class-code="classCode" :experiment-id="experimentIdForQuery"
+        <AttendanceTab v-if="classCode && experimentIdForQuery && activeTab === 'attendance'" :class-code="classCode" :experiment-id="experimentIdForQuery"
           :enable="true" :class-experiment-id="classExperimentId" />
       </TabPanel>
 
       <!-- 学生批改 -->
       <TabPanel value="grading" lazy>
-        <GradingTab v-if="classCode && courseId && experimentIdForStats" :class-code="classCode" :course-id="courseId" :experiment-id="experimentIdForStats"
+        <GradingTab v-if="classCode && courseId && experimentIdForStats && activeTab === 'grading'" :class-code="classCode" :course-id="courseId" :experiment-id="experimentIdForStats"
           :enable="true" />
       </TabPanel>
 
       <!-- 步骤列表 -->
       <TabPanel value="procedures" lazy>
-        <ProcedureListTab v-if="experimentIdForStats" :experiment-id="experimentIdForStats" />
+        <ProcedureListTab v-if="experimentIdForStats && activeTab === 'procedures'" :experiment-id="experimentIdForStats" :class-experiment-id="classExperimentId" />
       </TabPanel>
 
       <!-- 延长记录 -->
       <TabPanel value="extensions" lazy>
         <ExtensionRecordsTab
-          v-if="experimentIdForStats"
+          v-if="experimentIdForStats && activeTab === 'extensions'"
           :experiment-id="experimentIdForStats"
           :class-experiment-id="classExperimentId"
         />
@@ -47,27 +47,44 @@
 
       <!-- 步骤统计 -->
       <TabPanel value="statistics" lazy>
-        <StatisticsTab v-if="classCode && experimentIdForStats" :class-code="classCode" :experiment-id="experimentIdForStats" :enable="true" />
+        <StatisticsTab v-if="classCode && experimentIdForStats && activeTab === 'statistics'" :class-code="classCode" :experiment-id="experimentIdForStats" :enable="true" />
       </TabPanel>
 
       <!-- 课堂小测 -->
       <TabPanel value="quiz" lazy>
-        <ClassroomQuizTab v-if="classExperimentId" :class-experiment-id="classExperimentId" />
+        <ClassroomQuizTab v-if="classExperimentId && activeTab === 'quiz'" :class-experiment-id="classExperimentId" />
       </TabPanel>
     </TabPanels>
   </Tabs>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
-import AttendanceTab from '@/features/teacher/class-experiment/components/AttendanceTab.vue'
-import GradingTab from '@/features/teacher/class-experiment/components/GradingTab.vue'
-import ProcedureListTab from '@/features/teacher/class-experiment/components/ProcedureListTab.vue'
-import ExtensionRecordsTab from '@/features/teacher/class-experiment/components/ExtensionRecordsTab.vue'
-import StatisticsTab from '@/features/teacher/class-experiment/components/StatisticsTab.vue'
-import ClassroomQuizTab from '@/features/teacher/class-experiment/components/ClassroomQuizTab.vue'
 
+const AttendanceTab = defineAsyncComponent(() =>
+  import('@/features/teacher/class-experiment/components/AttendanceTab.vue')
+)
+
+const GradingTab = defineAsyncComponent(() =>
+  import('@/features/teacher/class-experiment/components/GradingTab.vue')
+)
+
+const ProcedureListTab = defineAsyncComponent(() =>
+  import('@/features/teacher/class-experiment/components/ProcedureListTab.vue')
+)
+
+const ExtensionRecordsTab = defineAsyncComponent(() =>
+  import('@/features/teacher/class-experiment/components/ExtensionRecordsTab.vue')
+)
+
+const StatisticsTab = defineAsyncComponent(() =>
+  import('@/features/teacher/class-experiment/components/StatisticsTab.vue')
+)
+
+const ClassroomQuizTab = defineAsyncComponent(() =>
+  import('@/features/teacher/class-experiment/components/ClassroomQuizTab.vue')
+)
 const route = useRoute()
 
 // 类型守卫函数：安全访问 route params
