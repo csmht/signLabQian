@@ -61,7 +61,7 @@ const props = defineProps<Props>()
 const router = useRouter()
 
 function handleClick() {
-  navigateToClassExperimentDetail(router, props.experiment)
+  navigateToClassExperimentDetail(router, props.experiment,'attendance')
 }
 
 /**
