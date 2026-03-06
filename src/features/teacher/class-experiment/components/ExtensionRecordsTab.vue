@@ -18,11 +18,6 @@
           {{ getProcedureLabel(slotProps.data.experimentalProcedureId) }}
         </template>
       </Column>
-      <Column field="extendedMinutes" header="延长时间 (分钟)" sortable>
-        <template #body="slotProps">
-          <Tag :value="slotProps.data.extendedMinutes" severity="info" />
-        </template>
-      </Column>
       <Column header="新截止时间">
         <template #body="slotProps">
           {{ getExtensionDeadline(slotProps.data) }}
