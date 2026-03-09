@@ -55,5 +55,5 @@
 
 <script setup lang="ts">
 import MobileLayout from '@/features/student/components/MobileLayout.vue'
-import { APP_VERSION, CHANGELOG } from '@/constants'
+import { APP_VERSION, CHANGELOG } from '@/features/role'
 </script>
