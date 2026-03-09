@@ -210,6 +210,25 @@ const ROUTE_META: Partial<Record<TeacherRoutePath, RouteMeta>> = {
       },
     ],
   },
+  '/teacher/users/': {
+    name: 'users',
+    title: '用户管理',
+    icon: 'pi pi-users',
+    children: [
+      {
+        name: 'user-list',
+        title: '用户列表',
+        icon: 'pi pi-list',
+        path: '/teacher/users/',
+      },
+      {
+        name: 'user-import',
+        title: '批量导入',
+        icon: 'pi pi-upload',
+        path: '/teacher/users/import',
+      },
+    ],
+  },
 }
 
 // ============================================================================
