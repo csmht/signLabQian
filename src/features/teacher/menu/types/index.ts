@@ -271,6 +271,7 @@ export const MENU_ITEMS: TeacherMenuItem[] = Object.entries(ROUTE_META)
       '/teacher/videos/',
       '/teacher/topics/',
       '/teacher/experiments/',
+      '/teacher/users/',
     ]
     return order.indexOf(a.path) - order.indexOf(b.path)
   })
