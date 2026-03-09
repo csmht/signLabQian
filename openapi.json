@@ -13223,6 +13223,10 @@
             },
             "description": "题目ID列表（类型3、非随机模式时有效）"
           },
+          "topicTypes": {
+            "type": "string",
+            "description": "随机抽题题型"
+          },
           "topics": {
             "type": "array",
             "items": {

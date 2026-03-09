@@ -23,7 +23,7 @@
       <div class="grid grid-cols-3 gap-3">
         <div>
           <label class="mb-2 block text-sm font-medium text-slate-700">
-            学科标签 <span class="text-red-500">*</span>
+            学科标签 
           </label>
           <Select
             v-model="selectedSubjectTagId"
@@ -37,7 +37,7 @@
         </div>
         <div>
           <label class="mb-2 block text-sm font-medium text-slate-700">
-            难度标签 <span class="text-red-500">*</span>
+            难度标签 
           </label>
           <Select
             v-model="selectedDifficultyTagId"
@@ -51,7 +51,7 @@
         </div>
         <div>
           <label class="mb-2 block text-sm font-medium text-slate-700">
-            自定义标签 <span class="text-red-500">*</span>
+            自定义标签 
           </label>
           <Select
             v-model="selectedCustomTagId"
