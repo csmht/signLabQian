@@ -123,7 +123,6 @@ import { useToast } from 'primevue/usetoast'
 import { useCreateClassroomQuiz } from '../hooks/useClassroomQuiz'
 import { useQueryTags } from '@/features/teacher/topic/hooks'
 import { TAG_TYPE } from '@/features/teacher/topic/constants'
-import type { Tag } from '@/core/api/generated'
 
 interface Props {
   classExperimentId?: number

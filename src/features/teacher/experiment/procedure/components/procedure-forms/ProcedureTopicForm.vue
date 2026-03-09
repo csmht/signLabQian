@@ -119,12 +119,20 @@ const isRandom = defineModel<boolean>('isRandom', { default: false })
 const topicNumber = defineModel<number | null>('topicNumber', { default: null })
 const topicTags = defineModel<number[]>('topicTags', { default: () => [] })
 const teacherSelectedTopicIdsStr = defineModel<string>('teacherSelectedTopicIdsStr', { default: '' })
+const topicTypes = defineModel<number[]>('topicTypes', { default: () => [1, 2, 3] })
 
 // 获取所有题目列表（两次查询模式）
 const { topics, isLoading } = useQueryAllTopics()
 
 // 获取所有标签
 const { data: tags, isLoading: isLoadingTags } = useQueryTags()
+
+// 题型选项
+const topicTypeOptions = [
+  { label: '单选题', value: 1 },
+  { label: '多选题', value: 2 },
+  { label: '判断题', value: 3 },
+]
 
 // 为题目添加显示标签
 const topicsWithLabel = computed(() => {

@@ -34,7 +34,8 @@
         <!-- 题库配置 -->
         <ProcedureTopicForm v-model:is-random="formData.isRandom" v-model:topic-number="formData.topicNumber"
           v-model:topic-tags="formData.topicTags"
-          v-model:teacher-selected-topic-ids-str="formData.teacherSelectedTopicIdsStr" />
+          v-model:teacher-selected-topic-ids-str="formData.teacherSelectedTopicIdsStr"
+          v-model:topic-types="formData.topicTypes" />
       </div>
 
       <div class="flex justify-end gap-2">
@@ -97,6 +98,7 @@ interface FormData extends BaseProcedureFields {
   isRandom: boolean
   topicNumber: number | null
   topicTags: number[]
+  topicTypes: number[]
   teacherSelectedTopicIdsStr: string
 }
 
@@ -110,6 +112,7 @@ const formData = ref<FormData>({
   isRandom: false,
   topicNumber: null,
   topicTags: [],
+  topicTypes: [1, 2, 3],
   teacherSelectedTopicIdsStr: '',
 })
 
@@ -124,6 +127,7 @@ const resetForm = () => {
     isRandom: false,
     topicNumber: null,
     topicTags: [],
+    topicTypes: [1, 2, 3],
     teacherSelectedTopicIdsStr: '',
   }
   isEditing.value = false
@@ -154,7 +158,8 @@ function openEdit(procedure: TeacherProcedureDetailResponse) {
     durationMinutes: procedure.durationMinutes ?? DEFAULT_VALUES.DURATION_MINUTES,
     isRandom: procedure.topicIsRandom ?? false,
     topicNumber: procedure.topicNumber ?? null,
-    topicTags: procedure.topicTags ? procedure.topicTags.split(',').map(Number).filter(n => !isNaN(n)) : [],
+    topicTags: procedure.topicTags ? procedure.topicTags.split(',').map((n: string) => Number(n.trim())).filter(n => !isNaN(n)) : [],
+    topicTypes: [1, 2, 3], // API 中没有 topicTypes 字段，使用默认值
     teacherSelectedTopicIdsStr: stringifyArray(procedure.topicIds),
   }
 
@@ -193,6 +198,7 @@ const handleSubmit = async () => {
     body.isRandom = true
     body.topicNumber = formData.value.topicNumber
     body.topicTags = formData.value.topicTags
+    body.topicTypes = formData.value.topicTypes
   } else {
     // 教师指定题目
     const ids = parseArray(formData.value.teacherSelectedTopicIdsStr)
