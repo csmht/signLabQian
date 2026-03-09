@@ -58,7 +58,39 @@
           <span>{{ slotProps.data.createTime ? dayjs(slotProps.data.createTime).format('YYYY/MM/DD HH:mm') : '-' }}</span>
         </template>
       </Column>
+      <Column header="操作">
+        <template #body="slotProps">
+          <Button
+            label="重置密码"
+            icon="pi pi-refresh"
+            severity="danger"
+            text
+            @click="handleResetPassword(slotProps.data)"
+          />
+        </template>
+      </Column>
     </DataTable>
+
+    <!-- 重置密码确认对话框 -->
+    <Dialog
+      v-model:visible="resetPasswordDialogVisible"
+      modal
+      header="重置密码"
+      :style="{ width: '25rem' }"
+    >
+      <div class="flex flex-col gap-4">
+        <p>确定要重置用户 <span class="font-bold">{{ selectedUser?.username }}</span> 的密码吗？</p>
+        <p class="text-sm text-gray-600">密码将重置为：<span class="font-mono">syjx@{{ selectedUser?.username?.slice(-4) }}</span></p>
+      </div>
+      <template #footer>
+        <Button label="取消" text @click="resetPasswordDialogVisible = false" />
+        <Button
+          label="确定"
+          :loading="resetPasswordMutation.isPending.value"
+          @click="confirmResetPassword"
+        />
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -68,7 +100,8 @@ import dayjs from 'dayjs'
 import type { DataTablePageEvent } from 'primevue/datatable'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-import { useQueryUserPage } from '../hooks/useQueryUserPage'
+import Dialog from 'primevue/dialog'
+import { useQueryUserPage, useResetPassword } from '../hooks'
 import type { UserResponse } from '@/core/api/generated'
 
 // 搜索条件
@@ -89,6 +122,31 @@ const { query, users, total, size, current, username, name, role, department } =
   current: 1,
   size: 10,
 })
+
+// 重置密码 mutation
+const resetPasswordMutation = useResetPassword()
+
+// 重置密码对话框
+const resetPasswordDialogVisible = ref(false)
+const selectedUser = ref<UserResponse | null>(null)
+
+// 打开重置密码对话框
+const handleResetPassword = (user: UserResponse) => {
+  selectedUser.value = user
+  resetPasswordDialogVisible.value = true
+}
+
+// 确认重置密码
+const confirmResetPassword = () => {
+  if (!selectedUser.value?.username) return
+
+  resetPasswordMutation.mutate([selectedUser.value.username], {
+    onSuccess: () => {
+      resetPasswordDialogVisible.value = false
+      selectedUser.value = null
+    },
+  })
+}
 
 // 分页变化处理
 const onPageChange = (event: DataTablePageEvent) => {
