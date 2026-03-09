@@ -81,16 +81,6 @@ async function handleSubmit() {
     return
   }
 
-  if (!/^\d{6}$/.test(formData.password)) {
-    toast.add({
-      severity: 'warn',
-      summary: '提示',
-      detail: '密码必须为6位数字',
-      life: 3000,
-    })
-    return
-  }
-
   if (formData.password !== formData.confirmPassword) {
     toast.add({
       severity: 'warn',
