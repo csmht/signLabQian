@@ -19,7 +19,7 @@
         />
       </div>
 
-      <!-- 三类标签选择：学科、难度、题型各选一个 -->
+      <!-- 三类标签选择：学科、难度、自定义各选一个 -->
       <div class="grid grid-cols-3 gap-3">
         <div>
           <label class="mb-2 block text-sm font-medium text-slate-700">
@@ -63,6 +63,22 @@
             class="w-full"
           />
         </div>
+      </div>
+
+      <!-- 题型选择 -->
+      <div>
+        <label class="mb-2 block text-sm font-medium text-slate-700">
+          题目类型 <span class="text-red-500">*</span>
+        </label>
+        <MultiSelect
+          v-model="topicTypes"
+          :options="topicTypeOptions"
+          option-label="label"
+          option-value="value"
+          placeholder="请选择题目类型"
+          display="chip"
+          class="w-full"
+        />
       </div>
     </div>
 
