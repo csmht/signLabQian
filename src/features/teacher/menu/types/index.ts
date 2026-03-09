@@ -30,6 +30,7 @@ interface SubRouteMeta {
   title: string
   icon: PrimeIcon
   path: TeacherRoutePath
+  adminOnly?: boolean
 }
 
 /**
@@ -40,6 +41,7 @@ interface RouteMeta {
   title: string
   icon: PrimeIcon
   children?: SubRouteMeta[] // 新增：支持二级菜单
+  adminOnly?: boolean // 是否仅管理员可见
 }
 
 /**
@@ -68,6 +70,7 @@ export interface MenuItem {
   title: string
   icon: PrimeIcon
   children?: MenuItem[] // 新增：支持二级菜单
+  adminOnly?: boolean // 是否仅管理员可见
 }
 
 /**
@@ -214,6 +217,7 @@ const ROUTE_META: Partial<Record<TeacherRoutePath, RouteMeta>> = {
     name: 'users',
     title: '用户管理',
     icon: 'pi pi-users',
+    adminOnly: true, // 仅管理员可见
     children: [
       {
         name: 'user-list',

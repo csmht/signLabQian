@@ -19,7 +19,7 @@
     <!-- 菜单区域 -->
     <div class="flex-1 overflow-y-auto">
       <div class="flex flex-col gap-1 p-2">
-        <template v-for="item in MENU_ITEMS" :key="item.path">
+        <template v-for="item in filteredMenuItems" :key="item.path">
           <!-- 有子菜单：可展开的一级菜单 -->
           <div v-if="item.children" class="menu-group">
             <div
@@ -120,7 +120,7 @@
         <!-- 菜单区��� -->
         <div class="flex-1 overflow-y-auto p-2">
           <div class="flex flex-col gap-1">
-            <template v-for="item in MENU_ITEMS" :key="item.path">
+            <template v-for="item in filteredMenuItems" :key="item.path">
               <!-- 有子菜单：可展开的一级菜单 -->
               <div v-if="item.children" class="menu-group">
                 <div
@@ -203,6 +203,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import { MENU_ITEMS } from '@/features/teacher/constants'
 import { isMobile } from '@/features/teacher/composables/useBreakpoints'
+import { UserManager } from '@/core/entity/UserManager'
 import UserInfo from './UserInfo.vue'
 
 // ==================== Emits ====================
@@ -281,6 +282,18 @@ function closeDrawer() {
 // ==================== 路由相关 ====================
 const route = useRoute()
 const router = useRouter()
+
+// 获取用户角色
+const userRole = computed(() => UserManager.getUserInfo()?.role)
+
+// 判断是否为管理员
+const isAdmin = computed(() => userRole.value === 'admin')
+
+// 过滤菜单项（根据管理员权限）
+const filteredMenuItems = computed(() => {
+  if (isAdmin.value) return MENU_ITEMS
+  return MENU_ITEMS.filter(item => !item.adminOnly)
+})
 
 // 二级菜单展开状态管理
 const expandedMenus = ref<Set<string>>(new Set())
