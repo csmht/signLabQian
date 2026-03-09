@@ -2,15 +2,11 @@
   <div class="p-1">
     <Card>
       <template #content>
-        <div class="mb-4">
+        <div class="mb-4 flex items-center justify-between">
           <h1 class="text-xl font-bold text-slate-900">用户列表</h1>
+          <Button label="导入用户" icon="pi pi-upload" @click="goToImport" />
         </div>
-        <div class="flex items-center justify-center py-12">
-          <div class="text-center">
-            <i class="pi pi-users text-6xl text-slate-300 mb-4" />
-            <p class="text-slate-500">用户列表功能开发中...</p>
-          </div>
-        </div>
+        <UserListTable />
       </template>
     </Card>
   </div>
@@ -18,4 +14,12 @@
 
 <script setup lang="ts">
 import Card from 'primevue/card'
+import { useRouter } from 'vue-router'
+import { UserListTable } from '@/features/teacher/user'
+
+const router = useRouter()
+
+const goToImport = () => {
+  router.push('/teacher/users/import')
+}
 </script>
