@@ -495,6 +495,99 @@
         ]
       }
     },
+    "/api/auth/user": {
+      "get": {
+        "summary": "getUser",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "current",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "username",
+            "in": "query",
+            "description": "用户名",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "姓名",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "description": "专业",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "description": "院系",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "major",
+            "in": "query",
+            "description": "专业",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseUserResponse"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/wechat/bind-status": {
       "get": {
         "summary": "获取微信绑定状态",
@@ -4804,7 +4897,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListClassroomQuiz"
+                  "$ref": "#/components/schemas/ApiResponseListClassroomQuizHistoryResponse"
                 }
               }
             },
@@ -11899,14 +11992,38 @@
             "type": "string",
             "description": "小测描述"
           },
-          "procedureTopicId": {
-            "type": "integer",
-            "description": "题库配置ID(ProcedureTopic.id)",
-            "format": "int64"
-          },
           "quizTimeLimit": {
             "type": "integer",
             "description": "答题时间限制（分钟）"
+          },
+          "isRandom": {
+            "type": "boolean",
+            "description": "是否随机抽取\ntrue: 随机抽取模式，根据标签和类型随机抽题\nfalse: 教师选定模式，使用 teacherSelectedTopicIds 指定题目"
+          },
+          "topicNumber": {
+            "type": "integer",
+            "description": "题目数量（仅在随机抽取时有效）"
+          },
+          "topicTags": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "标签ID列表（仅在随机抽取时有效）"
+          },
+          "topicTypes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "题目类型列表（仅在随机抽取时有效）\n1-单选，2-多选，3-判断，4-填空，6-其他"
+          },
+          "teacherSelectedTopicIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "老师选定的题目ID列表（仅在非随机模式时有效）"
           }
         }
       },
@@ -13220,6 +13337,10 @@
             "type": "string",
             "description": "学生用户名(学号)"
           },
+          "studentName": {
+            "type": "string",
+            "description": "学生姓名（非数据库字段，查询时填充）"
+          },
           "experimentalProcedureId": {
             "type": "integer",
             "description": "实验步骤ID",
@@ -14131,6 +14252,225 @@
             "items": {
               "$ref": "#/components/schemas/StudentClassroomQuizDetailResponse",
               "description": "响应数据"
+            },
+            "description": "响应数据"
+          }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string",
+            "description": "用户名"
+          },
+          "name": {
+            "type": "string",
+            "description": "姓名"
+          },
+          "role": {
+            "type": "string",
+            "description": "角色"
+          },
+          "department": {
+            "type": "string",
+            "description": "院系"
+          },
+          "major": {
+            "type": "string",
+            "description": "专业"
+          },
+          "createTime": {
+            "type": "string",
+            "description": "创建时间"
+          }
+        }
+      },
+      "PageResponseUserResponse": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "integer",
+            "description": "当前页码",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "description": "每页条数",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "description": "总记录数",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "description": "总页数",
+            "format": "int64"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserResponse",
+              "description": "com.example.demo.pojo.response.UserResponse"
+            },
+            "description": "数据列表"
+          }
+        }
+      },
+      "ApiResponsePageResponseUserResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseUserResponse",
+            "description": "响应数据"
+          }
+        }
+      },
+      "TopicInfo": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "integer",
+            "description": "题目ID",
+            "format": "int64"
+          },
+          "number": {
+            "type": "integer",
+            "description": "题号"
+          },
+          "type": {
+            "type": "integer",
+            "description": "题目类型"
+          },
+          "content": {
+            "type": "string",
+            "description": "题目内容"
+          },
+          "choices": {
+            "type": "string",
+            "description": "选项内容"
+          },
+          "correctAnswer": {
+            "type": "string",
+            "description": "正确答案"
+          }
+        }
+      },
+      "ProcedureTopicInfo": {
+        "type": "object",
+        "properties": {
+          "isRandom": {
+            "type": "boolean",
+            "description": "是否随机抽取"
+          },
+          "number": {
+            "type": "integer",
+            "description": "题目数量（仅在随机抽取时有效）"
+          },
+          "tags": {
+            "type": "string",
+            "description": "标签限制（仅在随机抽取时有效，格式 id1,id2）"
+          },
+          "topicTypes": {
+            "type": "string",
+            "description": "题目类型限制（仅在随机抽取时有效）"
+          },
+          "selectedTopicCount": {
+            "type": "integer",
+            "description": "选定的题目数量（非随机模式下）"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopicInfo",
+              "description": "题目信息"
+            },
+            "description": "题目列表"
+          }
+        }
+      },
+      "ClassroomQuizHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "小测ID",
+            "format": "int64"
+          },
+          "classExperimentId": {
+            "type": "integer",
+            "description": "班级实验ID",
+            "format": "int64"
+          },
+          "quizTitle": {
+            "type": "string",
+            "description": "小测标题"
+          },
+          "quizDescription": {
+            "type": "string",
+            "description": "小测描述"
+          },
+          "quizTimeLimit": {
+            "type": "integer",
+            "description": "答题时间限制（分钟）"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态:0-未开始,1-进行中,2-已结束"
+          },
+          "startTime": {
+            "type": "string",
+            "description": "开始时间"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "结束时间"
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "创建者(教师用户名)"
+          },
+          "createdTime": {
+            "type": "string",
+            "description": "创建时间"
+          },
+          "procedureTopic": {
+            "$ref": "#/components/schemas/ProcedureTopicInfo",
+            "description": "题库配置信息"
+          }
+        }
+      },
+      "ApiResponseListClassroomQuizHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassroomQuizHistoryResponse",
+              "description": "教师历史小测响应"
             },
             "description": "响应数据"
           }
