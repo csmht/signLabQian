@@ -41,7 +41,7 @@
             <div class="flex items-center gap-2">
               <RadioButton
                 v-model="formData.isRandom"
-                :input-value="true"
+                :value="true"
                 input-id="random-mode"
               />
               <label for="random-mode" class="text-sm">随机抽题</label>
@@ -49,7 +49,7 @@
             <div class="flex items-center gap-2">
               <RadioButton
                 v-model="formData.isRandom"
-                :input-value="false"
+                :value="false"
                 input-id="manual-mode"
               />
               <label for="manual-mode" class="text-sm">手动选题</label>
@@ -152,75 +152,89 @@
               v-model="topicSearchKeyword"
               placeholder="搜索题目内容..."
               class="flex-1"
+              @keyup.enter="handleSearch"
             />
             <Button
               label="搜索"
               severity="secondary"
               outlined
               size="small"
-              @click="refetchTopics"
+              @click="handleSearch"
             />
           </div>
 
-          <!-- 题目列表 -->
-          <div class="space-y-2">
-            <div
-              v-for="topic in topicList"
-              :key="topic.id"
-              class="flex items-center justify-between p-3 rounded-md border border-slate-200 bg-white hover:border-primary cursor-pointer transition-colors"
-              :class="{ 'border-primary bg-primary-50': selectedTopicIds.includes(topic.id!) }"
-              @click="toggleTopicSelection(topic.id!)"
-            >
-              <div class="flex-1">
-                <div class="flex items-center gap-2">
-                  <Tag :value="getTopicTypeLabel(topic.type!)" size="small" severity="info" />
-                  <span class="text-sm text-slate-900 line-clamp-2">{{ topic.content }}</span>
-                </div>
-                <div class="flex items-center gap-2 mt-1">
+          <!-- 题目列表 DataTable -->
+          <DataTable
+            :value="topicList"
+            :loading="topicQuery.query.isLoading.value"
+            :paginator="true"
+            :rows="topicPageSize"
+            :total-records="topicQuery.total.value || 0"
+            :rows-per-page-options="[10, 20, 50]"
+            :lazy="true"
+            :first="((topicQuery.current.value || 1) - 1) * topicPageSize"
+            @page="handlePageChange"
+            class="bg-white"
+            v-model:selection="selectedTopics"
+            data-key="id"
+          >
+            <template #header>
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-slate-600">已选 {{ selectedTopics.length }} 道题</span>
+                <Button
+                  v-if="selectedTopics.length > 0"
+                  label="清空已选"
+                  severity="danger"
+                  text
+                  size="small"
+                  @click="selectedTopics = []"
+                />
+              </div>
+            </template>
+            <Column style="width: 3rem">
+              <template #header>
+                <input
+                  type="checkbox"
+                  :checked="isAllSelected"
+                  :indeterminate.prop="isIndeterminate"
+                  @change="toggleSelectAll"
+                />
+              </template>
+              <template #body="{ data }">
+                <input
+                  type="checkbox"
+                  :checked="selectedTopics.some(t => t.id === data.id)"
+                  @change.stop="toggleTopicSelection(data)"
+                />
+              </template>
+            </Column>
+            <Column field="type" header="题型" style="width: 80px">
+              <template #body="{ data }">
+                <Tag :value="getTopicTypeLabel(data.type!)" size="small" severity="info" />
+              </template>
+            </Column>
+            <Column field="content" header="题目内容">
+              <template #body="{ data }">
+                <span class="text-sm text-slate-900 line-clamp-2">{{ data.content }}</span>
+              </template>
+            </Column>
+            <Column field="tags" header="标签">
+              <template #body="{ data }">
+                <div class="flex flex-wrap gap-1">
                   <Tag
-                    v-for="tag in topic.tags"
+                    v-for="tag in data.tags"
                     :key="tag.tagId"
                     :value="tag.tagName"
                     size="small"
                     severity="secondary"
                   />
                 </div>
-              </div>
-              <i
-                v-if="selectedTopicIds.includes(topic.id!)"
-                class="pi pi-check-circle text-primary text-xl"
-              ></i>
-              <i
-                v-else
-                class="pi pi-circle text-slate-300 text-xl"
-              ></i>
-            </div>
+              </template>
+            </Column>
+          </DataTable>
 
-            <!-- 加载更多 -->
-            <div v-if="hasNextPage" class="text-center">
-              <Button
-                label="加载更多"
-                severity="secondary"
-                outlined
-                size="small"
-                :loading="topicQuery.query.isLoading.value"
-                @click="loadMoreTopics"
-              />
-            </div>
-          </div>
-
-          <!-- 已选题目统计 -->
-          <div class="flex items-center justify-between pt-2 border-t border-slate-200">
-            <span class="text-sm text-slate-600">已选 {{ selectedTopicIds.length }} 道题</span>
-            <Button
-              v-if="selectedTopicIds.length > 0"
-              label="清空已选"
-              severity="danger"
-              text
-              size="small"
-              @click="selectedTopicIds = []"
-            />
-          </div>
+          <!-- 已选题目 ID 列表（隐藏，用于提交） -->
+          <input type="hidden" :value="selectedTopicIds.join(',')" />
         </div>
       </div>
 
@@ -238,6 +252,7 @@ import { useToast } from 'primevue/usetoast'
 import { useCreateClassroomQuiz } from '../hooks/useClassroomQuiz'
 import { useQueryTopicPage, useQueryTags } from '@/features/teacher/topic/hooks'
 import { TAG_TYPE, TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
+import type { TopicDetailResponse } from '@/core/api/generated'
 
 interface Props {
   classExperimentId?: number
@@ -291,47 +306,66 @@ const customTagOptions = computed(() => {
 
 // 手动选题相关
 const topicSearchKeyword = ref('')
-const topicPage = ref(1)
 const topicPageSize = 10
 
 // 查询题目列表
 const topicQuery = useQueryTopicPage({
-  current: topicPage.value,
+  current: 1,
   size: topicPageSize,
-  keyword: topicSearchKeyword.value,
+  keyword: '',
 })
 
 const topicList = computed(() => topicQuery.topics.value || [])
-const hasNextPage = computed(() => {
-  const total = topicQuery.total.value || 0
-  const current = topicPage.value || 1
-  const size = topicPageSize
-  return current * size < total
+
+// 已选题目列表（用于 DataTable 显示）
+const selectedTopics = ref<TopicDetailResponse[]>([])
+
+// 已选题目 ID 列表（用于提交）
+const selectedTopicIds = computed(() => selectedTopics.value.map((t: TopicDetailResponse) => t.id!).filter((id: number | null) => id != null))
+
+// 是否全选
+const isAllSelected = computed(() => {
+  return topicList.value.length > 0 && topicList.value.every((t: TopicDetailResponse) => selectedTopics.value.some((s: TopicDetailResponse) => s.id === t.id))
 })
 
-const loadMoreTopics = () => {
-  topicPage.value++
-  topicQuery.current.value = topicPage.value
-}
+// 是否部分选中
+const isIndeterminate = computed(() => {
+  return topicList.value.some((t: TopicDetailResponse) => selectedTopics.value.some((s: TopicDetailResponse) => s.id === t.id)) && !isAllSelected.value
+})
 
-const refetchTopics = () => {
-  topicPage.value = 1
-  topicQuery.current.value = 1
-  topicQuery.keyword.value = topicSearchKeyword.value
-  topicQuery.query.refetch()
+// 全选/取消全选
+const toggleSelectAll = () => {
+  if (isAllSelected.value) {
+    // 取消全选当前页
+    const currentPageIds = topicList.value.map((t: TopicDetailResponse) => t.id)
+    selectedTopics.value = selectedTopics.value.filter((t: TopicDetailResponse) => !currentPageIds.includes(t.id!))
+  } else {
+    // 选中当前页所有
+    const currentPageIds = new Set(topicList.value.map((t: TopicDetailResponse) => t.id))
+    const newTopics = topicList.value.filter((t: TopicDetailResponse) => !currentPageIds.has(t.id!))
+    selectedTopics.value = [...selectedTopics.value, ...newTopics]
+  }
 }
-
-// 已选题目 ID 列表
-const selectedTopicIds = ref<number[]>([])
 
 // 切换题目选择状态
-const toggleTopicSelection = (topicId: number) => {
-  const index = selectedTopicIds.value.indexOf(topicId)
+const toggleTopicSelection = (topic: TopicDetailResponse) => {
+  const index = selectedTopics.value.findIndex((t: TopicDetailResponse) => t.id === topic.id)
   if (index > -1) {
-    selectedTopicIds.value.splice(index, 1)
+    selectedTopics.value.splice(index, 1)
   } else {
-    selectedTopicIds.value.push(topicId)
+    selectedTopics.value.push(topic)
   }
+}
+
+// 分页变化
+const handlePageChange = (event: { page: number }) => {
+  topicQuery.current.value = event.page + 1
+}
+
+// 搜索
+const handleSearch = () => {
+  topicQuery.current.value = 1
+  topicQuery.keyword.value = topicSearchKeyword.value
 }
 
 // 根据类型获取题型标签
@@ -393,9 +427,10 @@ function resetForm() {
   selectedSubjectTagId.value = null
   selectedDifficultyTagId.value = null
   selectedCustomTagId.value = null
-  selectedTopicIds.value = []
+  selectedTopics.value = []
   topicSearchKeyword.value = ''
-  topicPage.value = 1
+  topicQuery.current.value = 1
+  topicQuery.keyword.value = ''
 }
 
 const handleSubmit = async () => {
