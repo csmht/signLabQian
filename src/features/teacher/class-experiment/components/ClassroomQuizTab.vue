@@ -93,7 +93,7 @@
     </div>
 
     <!-- 创建小测对话框 -->
-    <CreateClassroomQuizDialog ref="createQuizDialogRef" @created="handleQuizCreated" />
+    <CreateClassroomQuizDialog :classExperimentId="classExperimentId" @created="handleQuizCreated" />
 
     <!-- 统计详情对话框 -->
     <ClassroomQuizStatisticsDialog v-model:visible="statisticsDialogVisible" :quiz-id="currentQuizId" />
