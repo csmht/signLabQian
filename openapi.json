@@ -19,6 +19,7 @@
             "in": "query",
             "description": "",
             "required": false,
+            "example": 1,
             "schema": {
               "type": "integer"
             }
@@ -38,7 +39,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/qr/teacher/by-class-experiment": {
@@ -81,7 +86,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/qr/student/scan/{key}": {
@@ -96,6 +105,7 @@
             "in": "path",
             "description": "加密的二维码数据",
             "required": true,
+            "example": "zQ7dZn_Q8fc6kl2YxzdwSyvmpYI9UjDXPpHnOgNvqZCVw7fhVqxix-jHay8gJutv0u6fkn8gvw7wDApDwxPKg8UN4_DCCQBQhjIELWW9OKo",
             "schema": {
               "type": "string"
             }
@@ -115,7 +125,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/login": {
@@ -149,7 +163,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/reset-password": {
@@ -186,7 +204,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/set-password": {
@@ -220,7 +242,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/check-user-status/{username}": {
@@ -254,7 +280,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/wechat-status/{username}": {
@@ -288,7 +318,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/unbind-wechat": {
@@ -312,7 +346,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/debug-user/{username}": {
@@ -346,7 +384,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/test-db": {
@@ -370,7 +412,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/login-by-openid": {
@@ -404,7 +450,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/auth/login-by-code": {
@@ -438,7 +488,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/wechat/bind-status": {
@@ -462,7 +516,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/wechat/bind": {
@@ -496,7 +554,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/wechat/unbind": {
@@ -520,7 +582,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/wechat/login": {
@@ -554,7 +620,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/download/play/{playKey}": {
@@ -588,7 +658,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/download/video/{key}": {
@@ -622,7 +696,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/download/file/{key}": {
@@ -656,7 +734,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/resource/video/key/{videoId}": {
@@ -690,7 +772,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/resource/file/key/{fileType}/{fileId}": {
@@ -733,7 +819,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/resource/video/playkey/{videoId}": {
@@ -767,7 +857,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/excel/import/users": {
@@ -810,7 +904,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/excel/template/users": {
@@ -834,7 +932,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/excel/import/students-with-classes": {
@@ -877,7 +979,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/excel/template/students-with-classes": {
@@ -901,7 +1007,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/excel/import/class-course-experiments": {
@@ -944,7 +1054,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/excel/template/class-course-experiments": {
@@ -968,7 +1082,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/query": {
@@ -1002,7 +1120,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/{id}": {
@@ -1036,7 +1158,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/code/{classCode}": {
@@ -1070,7 +1196,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class": {
@@ -1104,7 +1234,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/batch": {
@@ -1138,7 +1272,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/{classCode}": {
@@ -1182,7 +1320,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "delete": {
         "summary": "删除班级",
@@ -1214,7 +1356,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/{classCode}/students": {
@@ -1258,7 +1404,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/{classCode}/bind-students": {
@@ -1302,7 +1452,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/{classCode}/unbind-students": {
@@ -1349,7 +1503,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/bind-experiment": {
@@ -1383,7 +1541,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/course-sessions": {
@@ -1417,7 +1579,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/unbind-experiment/{experimentId}": {
@@ -1464,7 +1630,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class/by-experiment/{experimentId}": {
@@ -1498,7 +1668,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/courses/query": {
@@ -1532,7 +1706,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/courses/{id}": {
@@ -1566,7 +1744,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "put": {
         "summary": "更新课程",
@@ -1608,7 +1790,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "delete": {
         "summary": "删除课程",
@@ -1640,7 +1826,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/courses": {
@@ -1674,7 +1864,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/tags": {
@@ -1708,7 +1902,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "post": {
         "summary": "创建标签",
@@ -1740,7 +1938,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "put": {
         "summary": "更新标签",
@@ -1772,7 +1974,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/tags/{tagId}": {
@@ -1806,7 +2012,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/grades/course/{courseId}": {
@@ -1849,7 +2059,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/grades/{gradeId}": {
@@ -1883,7 +2097,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "delete": {
         "summary": "删除成绩",
@@ -1915,7 +2133,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/grades": {
@@ -1949,7 +2171,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/grades/{gradeId}/approve": {
@@ -1983,7 +2209,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/topics": {
@@ -2017,7 +2247,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "put": {
         "summary": "更新题目",
@@ -2049,7 +2283,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/topics/{topicId}": {
@@ -2083,7 +2321,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "get": {
         "summary": "查询题目详情",
@@ -2115,7 +2357,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/topics/batch": {
@@ -2149,7 +2395,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/topics/query": {
@@ -2183,7 +2433,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/topics/statistics": {
@@ -2207,7 +2461,86 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/teacher/topics/upload": {
+      "post": {
+        "summary": "Excel批量上传题目",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "description": "Excel文件",
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMapObject",
+                  "description": "上传结果"
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/teacher/topics/template": {
+      "get": {
+        "summary": "下载题目导入模板",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/videos/upload": {
@@ -2269,7 +2602,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/videos/{videoId}": {
@@ -2303,7 +2640,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "get": {
         "summary": "获取视频信息",
@@ -2335,7 +2676,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/videos/query": {
@@ -2369,7 +2714,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/export/course-grades/{courseId}": {
@@ -2412,7 +2761,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/export/attendance-records/{courseId}": {
@@ -2464,7 +2817,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/export/course-experiment-grades": {
@@ -2498,7 +2855,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/export/course-attendance": {
@@ -2532,7 +2893,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students": {
@@ -2577,14 +2942,18 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseMapObject",
-                  "description": "学生列表和统计信息"
+                  "description": "上传结果"
                 }
               }
             },
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/experiments/{experimentId}/procedures": {
@@ -2636,7 +3005,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/{procedureId}": {
@@ -2688,7 +3061,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/{procedureId}/completed": {
@@ -2749,7 +3126,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/{procedureId}/uncompleted": {
@@ -2810,7 +3191,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/classes/{classCode}/experiments/{experimentId}/statistics": {
@@ -2853,7 +3238,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/video/{procedureId}/completed": {
@@ -2914,7 +3303,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/video/{procedureId}/uncompleted": {
@@ -2975,7 +3368,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/data-collection/{procedureId}/completed": {
@@ -3036,7 +3433,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/data-collection/{procedureId}/uncompleted": {
@@ -3097,7 +3498,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/topic/{procedureId}/completed": {
@@ -3158,7 +3563,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/topic/{procedureId}/uncompleted": {
@@ -3219,7 +3628,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/timed-quiz/{procedureId}/completed": {
@@ -3280,7 +3693,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/students/{studentUsername}/procedures/timed-quiz/{procedureId}/uncompleted": {
@@ -3341,7 +3758,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedure-submissions/class/{classCode}": {
@@ -3393,7 +3814,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedure-submissions/{submissionId}": {
@@ -3427,7 +3852,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedure-submissions/{submissionId}/grade": {
@@ -3471,7 +3900,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/attendance/list": {
@@ -3514,7 +3947,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/attendance/update": {
@@ -3548,7 +3985,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/attendance/records": {
@@ -3591,7 +4032,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/attendance/count": {
@@ -3634,7 +4079,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/attendance/cross-class-attendees": {
@@ -3668,7 +4117,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/attendance/by-class-experiment/{classExperimentId}": {
@@ -3702,7 +4155,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/experiments": {
@@ -3736,7 +4193,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "put": {
         "summary": "修改实验",
@@ -3768,7 +4229,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "get": {
         "summary": "查询所有实验列表",
@@ -3790,7 +4255,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/experiments/{experimentId}": {
@@ -3824,7 +4293,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "get": {
         "summary": "查询实验详情",
@@ -3856,7 +4329,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/experiments/course/{courseId}": {
@@ -3890,7 +4367,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/experiments/query": {
@@ -3963,7 +4444,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/experiments/class-experiments": {
@@ -4054,7 +4539,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/experiments/by-class/{classCode}": {
@@ -4088,7 +4577,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/classroom-quiz": {
@@ -4122,7 +4615,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/classroom-quiz/{quizId}/start": {
@@ -4156,7 +4653,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/classroom-quiz/{quizId}/end": {
@@ -4190,7 +4691,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/classroom-quiz/{quizId}/statistics": {
@@ -4223,7 +4728,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/classroom-quiz/{quizId}/student/{studentUsername}": {
@@ -4265,7 +4774,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/classroom-quiz/history": {
@@ -4298,7 +4811,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/video": {
@@ -4332,7 +4849,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "put": {
         "summary": "修改视频观看步骤",
@@ -4364,7 +4885,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/data-collection": {
@@ -4398,7 +4923,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "put": {
         "summary": "修改数据收集步骤",
@@ -4430,7 +4959,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/topic": {
@@ -4464,7 +4997,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "put": {
         "summary": "修改题库练习步骤",
@@ -4496,7 +5033,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/video/insert": {
@@ -4530,7 +5071,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/data-collection/insert": {
@@ -4564,7 +5109,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/topic/insert": {
@@ -4598,7 +5147,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/timed-quiz": {
@@ -4632,7 +5185,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "put": {
         "summary": "修改限时答题步骤",
@@ -4664,7 +5221,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/timed-quiz/insert": {
@@ -4698,7 +5259,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/{procedureId}": {
@@ -4732,7 +5297,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "get": {
         "summary": "查询单个步骤详情",
@@ -4773,7 +5342,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/experiment/{experimentId}": {
@@ -4816,7 +5389,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/extensions": {
@@ -4850,7 +5427,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "get": {
         "summary": "分页筛选查询延长记录",
@@ -4931,7 +5512,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/extensions/by-experiment": {
@@ -4965,7 +5550,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/procedures/extensions/{id}": {
@@ -5008,7 +5597,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "delete": {
         "summary": "删除延长记录",
@@ -5040,7 +5633,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class-procedure-details/video/completed": {
@@ -5110,7 +5707,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class-procedure-details/video/uncompleted": {
@@ -5180,7 +5781,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class-procedure-details/data-collection/completed": {
@@ -5250,7 +5855,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class-procedure-details/data-collection/uncompleted": {
@@ -5320,7 +5929,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class-procedure-details/topic/completed": {
@@ -5390,7 +6003,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class-procedure-details/topic/uncompleted": {
@@ -5460,7 +6077,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class-procedure-details/timed-quiz/completed": {
@@ -5530,7 +6151,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/teacher/class-procedure-details/timed-quiz/uncompleted": {
@@ -5600,7 +6225,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/classes": {
@@ -5624,7 +6253,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/grades": {
@@ -5658,7 +6291,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/grades/{gradeId}": {
@@ -5692,7 +6329,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/course-sessions": {
@@ -5726,7 +6367,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions": {
@@ -5760,7 +6405,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/experiment/{experimentId}": {
@@ -5794,7 +6443,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/completed": {
@@ -5846,7 +6499,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/uncompleted": {
@@ -5898,7 +6555,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/video/{procedureId}/viewed": {
@@ -5941,7 +6602,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/topic/complete": {
@@ -5975,7 +6640,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/data-collection/complete": {
@@ -6057,7 +6726,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/topic/update": {
@@ -6091,7 +6764,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/data-collection/update": {
@@ -6182,7 +6859,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/procedure-submissions/timed-quiz/complete": {
@@ -6216,7 +6897,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/attendance/records": {
@@ -6240,7 +6925,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/attendance/stats": {
@@ -6264,7 +6953,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/attendance/my-records": {
@@ -6288,7 +6981,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/experiments/{experimentId}": {
@@ -6331,7 +7028,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/experiments/class-experiments": {
@@ -6422,7 +7123,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/classroom-quiz/current": {
@@ -6455,7 +7160,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/classroom-quiz/submit": {
@@ -6499,7 +7208,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/classroom-quiz/{quizId}": {
@@ -6532,7 +7245,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/student/classroom-quiz/history": {
@@ -6565,7 +7282,11 @@
             "headers": {}
           }
         },
-        "security": []
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     }
   },
@@ -8829,13 +9550,19 @@
           "data": {
             "type": "object",
             "properties": {
-              "stats": {
-                "$ref": "#/components/schemas/stats"
+              "failCount": {
+                "type": "integer"
               },
-              "data": {
+              "successCount": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "errors": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/data"
+                  "type": "string"
                 }
               }
             },
@@ -13410,7 +14137,12 @@
         }
       }
     },
-    "securitySchemes": {}
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
   },
   "servers": []
 }
