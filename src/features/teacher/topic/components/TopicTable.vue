@@ -34,7 +34,7 @@
 
         <Column field="content" header="题目内容" sortable>
           <template #body="{ data }">
-            <div class="max-w-md truncate" :title="data.content">
+            <div class="max-w-37.5 truncate text-slate-950" :title="data.content">
               {{ data.content }}
             </div>
           </template>
