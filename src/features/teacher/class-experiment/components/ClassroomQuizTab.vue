@@ -102,7 +102,7 @@
     <Dialog v-model:visible="qrDialogVisible" header="课堂小测二维码" :modal="true">
       <div class="text-center">
         <div v-if="qrCodeUrl" class="mb-4">
-          <img :src="qrCodeUrl" alt="二维码" class="mx-auto max-w-xs" />
+          <QrcodeVue :value="qrCodeUrl" :size="200" level="H" />
         </div>
         <p class="text-sm text-slate-600">请学生使用微信扫码参与小测</p>
       </div>
@@ -121,6 +121,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import dayjs from 'dayjs'
+import QrcodeVue from 'qrcode.vue'
 import { useQueryClassroomQuizHistory, useStartClassroomQuiz, useEndClassroomQuiz, type ClassroomQuiz } from '../hooks/useClassroomQuiz'
 import CreateClassroomQuizDialog from './CreateClassroomQuizDialog.vue'
 import ClassroomQuizStatisticsDialog from './ClassroomQuizStatisticsDialog.vue'
@@ -189,9 +190,10 @@ const handleGenerateQR = async (quiz: ClassroomQuiz) => {
   if (!quiz.id) return
 
   try {
-    // 构建二维码 URL（直接使用 quizId）
-    const baseURL = import.meta.env.VITE_APP_BASE_URL || window.location.origin
-    qrCodeUrl.value = `${baseURL}/student/classroom-quiz?quizId=${quiz.id}`
+    // 构建二维码 URL（使用 VITE_PREFIX_PATH 作为基础路径）
+    const prefixPath = import.meta.env.VITE_PREFIX_PATH || ''
+    const baseURL = window.location.origin
+    qrCodeUrl.value = `${baseURL}${prefixPath}/student/classroom-quiz?quizId=${quiz.id}`
     qrDialogVisible.value = true
   } catch (error) {
     toast.add({ severity: 'error', summary: '错误', detail: '生成二维码失败', life: 3000 })
