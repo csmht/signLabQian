@@ -51,8 +51,8 @@
           <Tag :value="slotProps.data.role" :severity="getRoleSeverity(slotProps.data.role)" />
         </template>
       </Column>
-      <Column field="department" header="院系" />
-      <Column field="major" header="专业" />
+      <Column :field="(row:UserResponse) => row.department??'-'" header="院系" />
+      <Column :field="(row:UserResponse) => row.major??'-'" header="专业" />
       <Column field="createTime" header="创建时间">
         <template #body="slotProps">
           <span>{{ slotProps.data.createTime ? dayjs(slotProps.data.createTime).format('YYYY/MM/DD HH:mm') : '-' }}</span>
@@ -69,6 +69,7 @@ import type { DataTablePageEvent } from 'primevue/datatable'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import { useQueryUserPage } from '../hooks/useQueryUserPage'
+import type { UserResponse } from '@/core/api/generated'
 
 // 搜索条件
 const searchUsername = ref<string>()
