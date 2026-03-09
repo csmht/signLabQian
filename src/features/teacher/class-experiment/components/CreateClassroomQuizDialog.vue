@@ -21,10 +21,25 @@
         <!-- 题库选择 -->
         <div>
           <label class="mb-2 block text-sm font-medium text-slate-700">
-            选择题库 <span class="text-red-500">*</span>
+            选择题库（标签） <span class="text-red-500">*</span>
           </label>
-          <Select v-model="formData.procedureTopicId" :options="topicOptions" option-label="label" option-value="value"
-            placeholder="请选择题库" filter fluid :disabled="topicOptions.length === 0" />
+          <MultiSelect
+            v-model="formData.topicTags"
+            :options="tagOptions"
+            option-label="label"
+            option-value="value"
+            placeholder="请选择题库标签"
+            display="chip"
+            fluid
+          />
+        </div>
+
+        <!-- 题目数量 -->
+        <div>
+          <label class="mb-2 block text-sm font-medium text-slate-700">
+            题目数量 <span class="text-red-500">*</span>
+          </label>
+          <InputNumber v-model="formData.topicNumber" placeholder="请输入题目数量" :min="1" :max="100" fluid />
         </div>
 
         <!-- 时间限制 -->
@@ -48,7 +63,8 @@
 import { ref, reactive, computed } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useCreateClassroomQuiz } from '../hooks/useClassroomQuiz'
-import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
+import { useQueryTopicPage } from '@/features/teacher/topic/hooks'
+import type { TopicDetailResponse, Tag } from '@/core/api/generated'
 
 interface Props {
   classExperimentId?: number
@@ -63,19 +79,26 @@ const emit = defineEmits<{
 const toast = useToast()
 const mutation = useCreateClassroomQuiz()
 
-// 查询题库列表（从实验步骤中筛选类型为题目的步骤）
-const proceduresQuery = useQueryProceduresByExperiment(
-  computed(() => props.classExperimentId ? Number(props.classExperimentId) : undefined)
-)
+// 查询标签列表（从题目数据中获取）
+const { query } = useQueryTopicPage({
+  current: 1,
+  size: 100,
+})
 
-const topicOptions = computed(() => {
-  const procedures = proceduresQuery.data.value || []
-  return procedures
-    .filter((p) => p.type === 3) // 类型 3 为题库答题
-    .map((p) => ({
-      label: `步骤${p.number} - ${p.remark || '题库'}`,
-      value: p.id,
-    }))
+const tagOptions = computed(() => {
+  const topics = query.data.value?.records || []
+  const tagMap = new Map<number, { label: string; value: number }>()
+  topics.forEach((topic: TopicDetailResponse) => {
+    topic.tags?.forEach((tag: Tag) => {
+      if (tag.id && !tagMap.has(tag.id)) {
+        tagMap.set(tag.id, {
+          label: tag.tagName || `标签${tag.id}`,
+          value: tag.id,
+        })
+      }
+    })
+  })
+  return Array.from(tagMap.values())
 })
 
 // 对话框状态
@@ -85,15 +108,17 @@ const visible = ref(false)
 interface FormData {
   quizTitle: string
   quizDescription: string
-  procedureTopicId: number | undefined
+  topicTags: number[]
   quizTimeLimit: number
+  topicNumber: number
 }
 
 const formData = reactive<FormData>({
   quizTitle: '',
   quizDescription: '',
-  procedureTopicId: undefined,
+  topicTags: [],
   quizTimeLimit: 15,
+  topicNumber: 5,
 })
 
 function open() {
@@ -108,8 +133,9 @@ function handleCancel() {
 function resetForm() {
   formData.quizTitle = ''
   formData.quizDescription = ''
-  formData.procedureTopicId = undefined
+  formData.topicTags = []
   formData.quizTimeLimit = 15
+  formData.topicNumber = 5
 }
 
 const handleSubmit = async () => {
@@ -119,8 +145,8 @@ const handleSubmit = async () => {
     return
   }
 
-  if (!formData.procedureTopicId) {
-    toast.add({ severity: 'warn', summary: '提示', detail: '请选择题库', life: 3000 })
+  if (formData.topicTags.length === 0) {
+    toast.add({ severity: 'warn', summary: '提示', detail: '请选择题库标签', life: 3000 })
     return
   }
 
@@ -129,11 +155,19 @@ const handleSubmit = async () => {
     return
   }
 
+  if (!formData.topicNumber || formData.topicNumber < 1) {
+    toast.add({ severity: 'warn', summary: '提示', detail: '请输入有效的题目数量', life: 3000 })
+    return
+  }
+
   const result = await mutation.mutateAsync({
     classExperimentId: props.classExperimentId,
     quizTitle: formData.quizTitle,
     quizDescription: formData.quizDescription,
-    procedureTopicId: formData.procedureTopicId,
+    isRandom: true,
+    topicTags: formData.topicTags,
+    topicNumber: formData.topicNumber,
+    topicTypes: [1, 2, 3], // 默认包含单选、多选、判断
     quizTimeLimit: formData.quizTimeLimit,
   })
 
