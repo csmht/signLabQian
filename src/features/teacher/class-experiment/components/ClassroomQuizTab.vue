@@ -149,11 +149,9 @@ const handleCreateQuiz = () => {
   createQuizDialogRef.value?.open()
 }
 
-const handleQuizCreated = (quizId: number) => {
+const handleQuizCreated = () => {
   // 创建成功后刷新列表
   historyQuery.refetch()
-  // 自动开始小测
-  handleStartQuiz({ id: quizId } as ClassroomQuiz)
 }
 
 // 开始/结束小测
