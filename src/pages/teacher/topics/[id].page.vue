@@ -11,7 +11,7 @@
               <Button label="取消" severity="secondary" @click="cancelEdit" />
               <Button label="保存" @click="handleSubmit" :loading="updateMutation.isPending.value" />
             </template>
-            <Button label="返回" icon="pi pi-arrow-left" severity="secondary" @click="handleBack" />
+            <Button label="返回列表" icon="pi pi-arrow-left" severity="secondary" @click="handleBack" />
           </div>
         </div>
 
