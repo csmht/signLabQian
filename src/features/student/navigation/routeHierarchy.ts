@@ -8,9 +8,9 @@ import type { RouteLocationRaw } from 'vue-router'
 /**
  * 路由层级定义
  * key: 当前路由模式
- * value: 父级路由配置
+ * value: 父级路由配置，如果没有父级则返回 null
  */
-export const STUDENT_ROUTE_HIERARCHY: Record<string, (params: Record<string, string>, query: Record<string, string>) => RouteLocationRaw> = {
+export const STUDENT_ROUTE_HIERARCHY: Record<string, (params: Record<string, string>, query: Record<string, string>) => RouteLocationRaw | null> = {
   // 实验步骤 → 实验详情
   '/student/experiment-steps/:stepId': (_params, query) => ({
     path: `/student/experiments/${query.experimentId}`,
@@ -23,6 +23,25 @@ export const STUDENT_ROUTE_HIERARCHY: Record<string, (params: Record<string, str
   '/student/experiments/:experimentId': (_params, query) => ({
     path: `/student/courses/${query.courseId}`,
   }),
+
+  // 课堂小测 → 实验详情
+  '/student/classroom-quiz': (_params, query) => {
+    // 优先返回 experimentId（如果是从实验详情页进入）
+    if (query.experimentId && query.courseId) {
+      return {
+        path: `/student/experiments/${query.experimentId}`,
+        query: { courseId: query.courseId },
+      }
+    }
+    // 如果有 classExperimentId，尝试返回到实验详情
+    if (query.classExperimentId) {
+      // 这种情况下，返回到实验详情页（需要通过 classExperimentId 找到对应的 experimentId）
+      // 但由于无法直接获取，返回浏览器历史
+      return null
+    }
+    // 默认返回浏览器历史
+    return null
+  },
 
   // 课程详情 → 首页
   '/student/courses/:courseId': () => ({

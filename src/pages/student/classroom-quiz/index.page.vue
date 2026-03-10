@@ -1,14 +1,12 @@
 <template>
-  <div class="space-y-4">
-    <!-- 页面标题 -->
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-xl font-bold text-slate-900">课堂小测</h1>
-        <p class="text-sm text-slate-500 mt-1">请在规定时间内完成答题</p>
+  <MobileLayout title="课堂小测">
+    <div class="p-4 space-y-4">
+      <!-- 副标题 -->
+      <div class="pb-2 border-b border-gray-100">
+        <p class="text-sm text-slate-500">请在规定时间内完成答题</p>
       </div>
-    </div>
 
-    <!-- 加载状态 -->
+      <!-- 加载状态 -->
     <div v-if="quizQuery.isLoading.value" class="flex justify-center p-8">
       <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
     </div>
@@ -74,7 +72,8 @@
         <Button label="关闭" outlined @click="showResult = false" />
       </template>
     </Dialog>
-  </div>
+    </div>
+  </MobileLayout>
 </template>
 
 <script setup lang="ts">
@@ -84,6 +83,7 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import ProgressSpinner from 'primevue/progressspinner'
 import { useToast } from 'primevue/usetoast'
+import MobileLayout from '@/features/student/components/MobileLayout.vue'
 import { useQueryCurrentQuiz, useSubmitQuiz, useQueryQuizDetail } from '@/features/student/experiments/hooks'
 import ClassroomQuizView from '@/features/student/experiments/components/ClassroomQuizView.vue'
 import ClassroomQuizResult from '@/features/student/experiments/components/ClassroomQuizResult.vue'
