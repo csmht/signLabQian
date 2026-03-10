@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 角色 | 用户名 | 密码 |
 |------|--------|------|
 | 教师端 | admin | admin123 |
-| 学生端 | 2021001 | admin123 |
+| 学生端 | 2021001 | syjx@1001 |
 
 **Playwright MCP 测试流程**：
 - 使用无头模式（headless）避免多实例冲突
