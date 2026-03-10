@@ -38,6 +38,7 @@
       :value="users"
       :loading="query.isPending.value"
       striped-rows
+      lazy
       paginator
       :rows="size"
       :total-records="total"

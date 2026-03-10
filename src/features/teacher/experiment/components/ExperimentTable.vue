@@ -15,6 +15,7 @@
     <template #content>
       <DataTable v-model:selection="query.experiments" :value="internalExperiments" :loading="internalLoading"
         selection-mode="multiple" :paginator="true" :rows="query.size.value" :total-records="query.total.value"
+        lazy
         :rows-per-page-options="[10, 20, 50]" :pt="{ header: { class: 'px-0!' } }" @page="onPageChange">
         <template #header>
           <slot name="header" />

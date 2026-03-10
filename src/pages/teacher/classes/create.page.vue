@@ -12,7 +12,7 @@
     <Card>
       <template #content>
         <DataTable :value="classes" :paginator="true" :rows="size" :loading="query.isLoading.value"
-          :total-records="total" @page="onPageChange" :pt="{ header: { class: 'px-0!' } }">
+          :total-records="total" lazy @page="onPageChange" :pt="{ header: { class: 'px-0!' } }">
           <template #header>
             <h2 class="text-lg font-semibold text-slate-800">已有班级</h2>
           </template>
