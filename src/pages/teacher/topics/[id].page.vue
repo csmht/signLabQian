@@ -5,12 +5,12 @@
         <div class="mb-4 flex items-center justify-between">
           <h1 class="text-xl font-bold text-slate-900">{{ isEdit ? '编辑题目' : '查看题目' }}</h1>
           <div class="flex gap-2">
-            <Button
-              v-if="!isEdit"
-              label="编辑"
-              icon="pi pi-pencil"
-              @click="enableEdit"
-            />
+            <Button v-if="!isEdit" label="编辑" icon="pi pi-pencil" @click="enableEdit" />
+            <!-- 操作按钮（仅在编辑模式显示） -->
+            <template v-else>
+              <Button label="取消" severity="secondary" @click="cancelEdit" />
+              <Button label="保存" @click="handleSubmit" :loading="updateMutation.isPending.value" />
+            </template>
             <Button label="返回" icon="pi pi-arrow-left" severity="secondary" @click="handleBack" />
           </div>
         </div>
@@ -30,15 +30,8 @@
               <label class="block text-sm font-medium text-slate-700 mb-2">
                 题目类型 <span class="text-red-500">*</span>
               </label>
-              <Select
-                v-model="formData.type"
-                :options="TOPIC_TYPE_OPTIONS"
-                option-label="label"
-                option-value="value"
-                placeholder="请选择题目类型"
-                class="w-full"
-                :disabled="true"
-              />
+              <Select v-model="formData.type" :options="TOPIC_TYPE_OPTIONS" option-label="label" option-value="value"
+                placeholder="请选择题目类型" class="w-full" :disabled="true" />
             </div>
 
             <!-- 题目内容 -->
@@ -46,38 +39,22 @@
               <label class="block text-sm font-medium text-slate-700 mb-2">
                 题目内容 <span class="text-red-500">*</span>
               </label>
-              <Textarea
-                v-model="formData.content"
-                placeholder="请输入题目内容"
-                rows="3"
-                class="w-full"
-                :disabled="!isEdit"
-              />
+              <Textarea v-model="formData.content" placeholder="请输入题目内容" rows="3" class="w-full" :disabled="!isEdit" />
             </div>
 
             <!-- 选项（单选/多选题需要） -->
-            <TopicChoiceInput
-              v-if="showChoices"
-              :choice-list="choiceList"
-              :disabled="!isEdit"
-              @update:choice-list="choiceList = $event"
-              @add-choice="addChoice"
-            />
+            <TopicChoiceInput v-if="showChoices" :choice-list="choiceList" :disabled="!isEdit"
+              @update:choice-list="choiceList = $event" @add-choice="addChoice" />
 
             <!-- 正确答案 -->
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-2">
                 正确答案 <span class="text-red-500">*</span>
               </label>
-              <TopicAnswerInput
-                :type="formData.type || 0"
-                :choice-list="choiceList"
-                :model-value="formData.correctAnswer || ''"
-                :disabled="!isEdit"
-                @update:model-value="formData.correctAnswer = $event"
-                :selected-choices="selectedChoices"
-                @update:selected-choices="selectedChoices = $event"
-              />
+              <TopicAnswerInput :type="formData.type || 0" :choice-list="choiceList"
+                :model-value="formData.correctAnswer || ''" :disabled="!isEdit"
+                @update:model-value="formData.correctAnswer = $event" :selected-choices="selectedChoices"
+                @update:selected-choices="selectedChoices = $event" />
             </div>
 
             <!-- 标签选择 -->
@@ -89,32 +66,15 @@
                   <label class="block text-xs text-slate-600 mb-1">
                     学科标签 <span class="text-red-500">*</span>
                   </label>
-                  <MultiSelect
-                    v-model="selectedSubjectTags"
-                    :options="subjectTagOptions"
-                    option-label="tagName"
-                    option-value="id"
-                    placeholder="选择学科标签"
-                    class="w-full"
-                    display="chip"
-                    :filter="true"
-                    :disabled="!isEdit"
-                  />
+                  <MultiSelect v-model="selectedSubjectTags" :options="subjectTagOptions" option-label="tagName"
+                    option-value="id" placeholder="选择学科标签" class="w-full" display="chip" :filter="true"
+                    :disabled="!isEdit" />
                   <!-- 快速创建学科标签 -->
                   <div v-if="isEdit" class="flex gap-2 mt-2">
-                    <InputText
-                      v-model="newSubjectTagName"
-                      placeholder="输入新学科标签名称（按回车快速创建）"
-                      class="flex-1"
-                      @keyup.enter="createNewSubjectTag"
-                    />
-                    <Button
-                      label="创建"
-                      size="small"
-                      :disabled="!newSubjectTagName.trim() || isCreatingSubjectTag"
-                      :loading="isCreatingSubjectTag"
-                      @click="createNewSubjectTag"
-                    />
+                    <InputText v-model="newSubjectTagName" placeholder="输入新学科标签名称（按回车快速创建）" class="flex-1"
+                      @keyup.enter="createNewSubjectTag" />
+                    <Button label="创建" size="small" :disabled="!newSubjectTagName.trim() || isCreatingSubjectTag"
+                      :loading="isCreatingSubjectTag" @click="createNewSubjectTag" />
                   </div>
                 </div>
 
@@ -123,75 +83,36 @@
                   <label class="block text-xs text-slate-600 mb-1">
                     难度标签 <span class="text-red-500">*</span>
                   </label>
-                  <MultiSelect
-                    v-model="selectedDifficultyTags"
-                    :options="difficultyTagOptions"
-                    option-label="tagName"
-                    option-value="id"
-                    placeholder="选择难度标签"
-                    class="w-full"
-                    display="chip"
-                    :filter="true"
-                    :disabled="!isEdit"
-                  />
+                  <MultiSelect v-model="selectedDifficultyTags" :options="difficultyTagOptions" option-label="tagName"
+                    option-value="id" placeholder="选择难度标签" class="w-full" display="chip" :filter="true"
+                    :disabled="!isEdit" />
                   <!-- 快速创建难度标签 -->
                   <div v-if="isEdit" class="flex gap-2 mt-2">
-                    <InputText
-                      v-model="newDifficultyTagName"
-                      placeholder="输入新难度标签名称（按回车快速创建）"
-                      class="flex-1"
-                      @keyup.enter="createNewDifficultyTag"
-                    />
-                    <Button
-                      label="创建"
-                      size="small"
-                      :disabled="!newDifficultyTagName.trim() || isCreatingDifficultyTag"
-                      :loading="isCreatingDifficultyTag"
-                      @click="createNewDifficultyTag"
-                    />
+                    <InputText v-model="newDifficultyTagName" placeholder="输入新难度标签名称（按回车快速创建）" class="flex-1"
+                      @keyup.enter="createNewDifficultyTag" />
+                    <Button label="创建" size="small" :disabled="!newDifficultyTagName.trim() || isCreatingDifficultyTag"
+                      :loading="isCreatingDifficultyTag" @click="createNewDifficultyTag" />
                   </div>
                 </div>
 
                 <!-- 自定义标签 -->
                 <div>
                   <label class="block text-xs text-slate-600 mb-1">自定义标签</label>
-                  <MultiSelect
-                    v-model="selectedCustomTags"
-                    :options="customTagOptions"
-                    option-label="tagName"
-                    option-value="id"
-                    placeholder="选择自定义标签"
-                    class="w-full"
-                    display="chip"
-                    :filter="true"
-                    :disabled="!isEdit"
-                  />
+                  <MultiSelect v-model="selectedCustomTags" :options="customTagOptions" option-label="tagName"
+                    option-value="id" placeholder="选择自定义标签" class="w-full" display="chip" :filter="true"
+                    :disabled="!isEdit" />
                   <!-- 快速创建自定义标签 -->
                   <div v-if="isEdit" class="flex gap-2 mt-2">
-                    <InputText
-                      v-model="newCustomTagName"
-                      placeholder="输入新自定义标签名称（按回车快速创建）"
-                      class="flex-1"
-                      @keyup.enter="createNewCustomTag"
-                    />
-                    <Button
-                      label="创建"
-                      size="small"
-                      :disabled="!newCustomTagName.trim() || isCreatingCustomTag"
-                      :loading="isCreatingCustomTag"
-                      @click="createNewCustomTag"
-                    />
+                    <InputText v-model="newCustomTagName" placeholder="输入新自定义标签名称（按回车快速创建）" class="flex-1"
+                      @keyup.enter="createNewCustomTag" />
+                    <Button label="创建" size="small" :disabled="!newCustomTagName.trim() || isCreatingCustomTag"
+                      :loading="isCreatingCustomTag" @click="createNewCustomTag" />
                   </div>
                 </div>
 
                 <!-- 已选择的标签显示 -->
                 <div v-if="selectedTags.length > 0" class="flex flex-wrap gap-2 mt-2">
-                  <Tag
-                    v-for="tagId in selectedTags"
-                    :key="tagId"
-                    :value="getTagNameById(tagId)"
-                    class="text-sm"
-                  />
+                  <Tag v-for="tagId in selectedTags" :key="tagId" :value="getTagNameById(tagId)" class="text-sm" />
                 </div>
               </div>
             </div>
@@ -200,11 +121,7 @@
           <!-- 操作按钮（仅在编辑模式显示） -->
           <div v-if="isEdit" class="flex justify-end gap-2 mt-6">
             <Button label="取消" severity="secondary" @click="cancelEdit" />
-            <Button
-              label="保存"
-              type="submit"
-              :loading="updateMutation.isPending.value"
-            />
+            <Button label="保存" type="submit" :loading="updateMutation.isPending.value" />
           </div>
         </form>
 
@@ -248,7 +165,18 @@ const router = useRouter()
 
 // 解析路由参数
 const topicId = computed(() => Number((route.params as { id: string }).id))
-const isEdit = ref(route.query.mode === 'edit')
+const isEdit = computed({
+  get() {
+    return route.query.mode === 'edit'
+  },
+  set(value: boolean) {
+    if (value) {
+      router.replace({ query: { ...route.query, mode: 'edit' } })
+    } else {
+      router.replace({ query: {} })
+    }
+  }
+})
 
 // 查询题目详情
 const query = useQueryTopicById(topicId)
@@ -463,13 +391,13 @@ function getTagNameById(tagId: number): string {
 // 启用编辑模式
 function enableEdit() {
   isEdit.value = true
-  router.replace({ query: { mode: 'edit' } })
+  router.replace({ query: { ...route.query, mode: 'edit' } })
 }
 
 // 取消编辑
 function cancelEdit() {
   isEdit.value = false
-  router.replace({ query: {} })
+  router.replace({ query: { ...route.query, mode: undefined } })
   // 重新加载数据
   if (topic.value) {
     initFormData(topic.value)
@@ -546,9 +474,8 @@ async function handleSubmit() {
     ...formData.value,
   } as UpdateTopicRequest)
 
-  toast.success("题目更新成功")
   isEdit.value = false
-  router.replace({ query: {} })
+  router.replace({ query: { ...route.query, mode: undefined } })
   query.refetch()
 }
 </script>
