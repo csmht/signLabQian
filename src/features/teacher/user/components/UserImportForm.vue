@@ -128,10 +128,6 @@ async function handleImport() {
 
   await importMutation.mutateAsync(selectedFile.value)
   emit("success")
-  // 导入成功后返回列表页
-  setTimeout(() => {
-    router.push('/teacher/users/')
-  }, 2000)
 }
 
 // 返回
