@@ -157,12 +157,13 @@
 import { computed, ref, watch } from 'vue'
 import { TOPIC_TYPE } from '@/features/student/experiments/constants/topic'
 import { parseMultipleChoiceAnswer } from '@/features/student/experiments/utils/topic'
-import type { StudentClassroomQuizDetailResponse, TopicDetail1, TopicChoice } from '@/core/api/generated'
+import type { StudentClassroomQuizDetailResponse, TopicAnswerItem, TopicChoice } from '@/core/api/generated'
+
+type ClassroomQuizTopic = NonNullable<StudentClassroomQuizDetailResponse['topics']>[number]
 
 interface Props {
   quizData: StudentClassroomQuizDetailResponse | undefined
-  classCode: string
-  onSubmit: (answers: { topicId?: number; answer?: string }[]) => Promise<void>
+  onSubmit: (answers: TopicAnswerItem[]) => Promise<void>
 }
 
 const props = defineProps<Props>()
@@ -196,11 +197,16 @@ const statusSeverity = computed(() => {
 })
 
 // 题目列表
-const topics = ref<TopicDetail1[]>([])
+const topics = ref<ClassroomQuizTopic[]>([])
 
 watch(() => props.quizData?.topics, (newTopics) => {
   if (newTopics) {
-    topics.value = newTopics
+    topics.value = newTopics.map(topic => ({
+      ...topic,
+      choices: topic.choices ? [...topic.choices] : undefined,
+    }))
+  } else {
+    topics.value = []
   }
 }, { immediate: true })
 
@@ -311,7 +317,7 @@ const getTopicTypeSeverity = (type?: number) => {
 }
 
 // 获取选项样式
-const getChoiceStyle = (topic: TopicDetail1, choice: TopicChoice) => {
+const getChoiceStyle = (topic: ClassroomQuizTopic, choice: TopicChoice) => {
   if (!topic.studentAnswer) return 'border-gray-200'
 
   if (topic.type === TOPIC_TYPE.SINGLE_CHOICE || topic.type === TOPIC_TYPE.TRUE_FALSE) {
@@ -334,7 +340,7 @@ const parseMultipleChoice = (answer?: string) => {
 }
 
 // 选择选项
-const selectChoice = (topic: TopicDetail1, choiceLabel: string) => {
+const selectChoice = (topic: ClassroomQuizTopic, choiceLabel: string) => {
   if (isAnswerReview.value) return
 
   if (topic.type === TOPIC_TYPE.SINGLE_CHOICE || topic.type === TOPIC_TYPE.TRUE_FALSE) {
@@ -362,10 +368,12 @@ const handleSubmit = async () => {
   isSubmitting.value = true
 
   try {
-    const answers = topics.value.map((topic) => ({
-      topicId: topic.topicId,
-      answer: topic.studentAnswer,
-    }))
+    const answers = topics.value
+      .filter(topic => topic.studentAnswer?.trim())
+      .map((topic) => ({
+        topicId: topic.topicId,
+        answer: topic.studentAnswer,
+      }))
 
     await props.onSubmit(answers)
     confirmDialogVisible.value = false

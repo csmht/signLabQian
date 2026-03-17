@@ -42,8 +42,8 @@
         <div class="mb-3 flex items-center gap-2">
           <Tag :value="getTopicTypeName(topic.type)" :severity="getTopicTypeSeverity(topic.type)" />
           <span class="text-sm text-gray-500">第 {{ topic.number }} 题</span>
-          <Tag v-if="topic.isCorrect" value="正确" severity="success" />
-          <Tag v-else value="错误" severity="danger" />
+          <Tag v-if="topic.isCorrect === true" value="正确" severity="success" />
+          <Tag v-else-if="topic.isCorrect === false" value="错误" severity="danger" />
         </div>
 
         <div class="mb-4 text-gray-900" v-html="topic.content"></div>
@@ -124,6 +124,8 @@ import { TOPIC_TYPE } from '@/features/student/experiments/constants/topic'
 import { parseMultipleChoiceAnswer } from '@/features/student/experiments/utils/topic'
 import type { StudentClassroomQuizDetailResponse, TopicChoice } from '@/core/api/generated'
 
+type ClassroomQuizTopic = NonNullable<StudentClassroomQuizDetailResponse['topics']>[number]
+
 interface Props {
   quizData: StudentClassroomQuizDetailResponse | undefined
 }
@@ -135,7 +137,7 @@ const quizDescription = computed(() => props.quizData?.quizDescription || '')
 const quizTimeLimit = computed(() => props.quizData?.quizTimeLimit || 0)
 const score = computed(() => props.quizData?.score)
 const submissionTime = computed(() => props.quizData?.submissionTime)
-const topics = computed(() => props.quizData?.topics || [])
+const topics = computed<ClassroomQuizTopic[]>(() => props.quizData?.topics ?? [])
 
 const formatDateTime = (dateStr?: string) => {
   if (!dateStr) return '-'
