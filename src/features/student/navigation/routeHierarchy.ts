@@ -43,6 +43,17 @@ export const STUDENT_ROUTE_HIERARCHY: Record<string, (params: Record<string, str
     return null
   },
 
+  // 小测历史 → 小测首页
+  '/student/classroom-quiz/history': (_params, query) => ({
+    path: '/student/classroom-quiz',
+    query: {
+      classExperimentId: query.classExperimentId,
+      classCode: query.classCode,
+      experimentId: query.experimentId,
+      courseId: query.courseId,
+    },
+  }),
+
   // 课程详情 → 首页
   '/student/courses/:courseId': () => ({
     path: '/student',

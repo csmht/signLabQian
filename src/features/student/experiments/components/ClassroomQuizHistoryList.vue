@@ -57,9 +57,22 @@
 
     <!-- 结果查看对话框 -->
     <Dialog v-model:visible="resultDialogVisible" header="小测详情" :modal="true" :style="{ width: '100vw', maxWidth: '80vw' }">
-      <ClassroomQuizResult v-if="selectedQuiz" :quiz-data="selectedQuiz" />
+      <div v-if="quizDetailQuery.isLoading.value" class="flex justify-center p-8">
+        <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
+      </div>
+      <div v-else-if="quizDetailQuery.error.value" class="text-center p-8">
+        <i class="pi pi-exclamation-triangle text-4xl text-red-400 mb-3"></i>
+        <p class="text-red-600">答案加载失败</p>
+        <Button
+          label="重试"
+          link
+          size="small"
+          @click="() => quizDetailQuery.refetch()"
+        />
+      </div>
+      <ClassroomQuizResult v-else-if="quizDetailData" :quiz-data="quizDetailData" />
       <template #footer>
-        <Button label="关闭" outlined @click="resultDialogVisible = false" />
+        <Button label="关闭" outlined @click="handleCloseResult" />
       </template>
     </Dialog>
   </div>
@@ -72,7 +85,7 @@ import Dialog from 'primevue/dialog'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 import dayjs from 'dayjs'
-import { useQueryQuizHistory } from '../hooks/useClassroomQuiz'
+import { useQueryQuizDetail, useQueryQuizHistory } from '../hooks/useClassroomQuiz'
 import ClassroomQuizResult from './ClassroomQuizResult.vue'
 import { formatClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
 import type { StudentClassroomQuizDetailResponse } from '@/core/api/generated'
@@ -93,11 +106,23 @@ const historyList = computed(() => historyQuery.data.value || [])
 
 // 结果查看对话框
 const resultDialogVisible = ref(false)
-const selectedQuiz = ref<StudentClassroomQuizDetailResponse>()
+const selectedQuizId = ref<number>()
+
+const quizDetailQuery = useQueryQuizDetail(
+  computed(() => resultDialogVisible.value ? selectedQuizId.value : undefined),
+  { enable: computed(() => resultDialogVisible.value && !!selectedQuizId.value) }
+)
+
+const quizDetailData = computed(() => quizDetailQuery.data.value)
 
 const handleViewResult = (quiz: StudentClassroomQuizDetailResponse) => {
-  selectedQuiz.value = quiz
+  selectedQuizId.value = quiz.quizId
   resultDialogVisible.value = true
+}
+
+const handleCloseResult = () => {
+  resultDialogVisible.value = false
+  selectedQuizId.value = undefined
 }
 
 const getStatusText = (status?: number) => {

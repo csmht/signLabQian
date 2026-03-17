@@ -8,20 +8,24 @@
       />
 
       <!-- 课堂小测入口 -->
-      <Card v-if="currentClassExperimentId" class="cursor-pointer hover:shadow-md" @click="handleEnterQuiz">
-        <template #title>
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i class="pi pi-file-edit text-blue-500"></i>
-              <span class="text-sm">课堂小测</span>
-            </div>
-            <i class="pi pi-chevron-right text-xs text-gray-400"></i>
-          </div>
-        </template>
+      <Card v-if="currentClassExperimentId" class="hover:shadow-md">
         <template #content>
-          <div class="py-2">
-            <p class="text-xs text-gray-500">点击查看进行中的小测</p>
-          </div>
+          <button
+            type="button"
+            class="w-full cursor-pointer py-2 text-left"
+            @click="handleEnterQuiz"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="pi pi-file-edit text-blue-500"></i>
+                <span class="text-sm">课堂小测</span>
+              </div>
+              <i class="pi pi-chevron-right text-xs text-gray-400"></i>
+            </div>
+            <div class="pt-4">
+              <p class="text-xs text-gray-500">点击查看进行中的小测</p>
+            </div>
+          </button>
         </template>
       </Card>
 
@@ -71,29 +75,31 @@ const experimentName = computed(() => {
   return experiment?.experimentName || '实验详情'
 })
 
-// 当前实验的 classCode（取第一个班级的编号）
-const currentClassCode = computed(() => {
+const currentExperiment = computed(() => {
   if (!experiments.value) return undefined
 
-  const experiment = experiments.value.find(
+  return experiments.value.find(
     (exp: any) => String(exp.experimentId) === experimentId
   )
+})
+
+// 当前实验的 classCode（取第一个班级的编号）
+const currentClassCode = computed(() => {
+  const experiment = currentExperiment.value
 
   if (!experiment || !experiment.classExperiments || experiment.classExperiments.length === 0) {
     return undefined
   }
 
-  // 返回第一个班级的编号
-  return experiment.classExperiments[0]!.classCode
+  const firstClassExperiment = experiment.classExperiments[0]
+
+  // 优先使用主班级编号，合班场景回退到首个班级编号
+  return firstClassExperiment?.classCode || firstClassExperiment?.classCodes?.[0]
 })
 
 // 当前班级实验 ID（用于小测入口）
 const currentClassExperimentId = computed(() => {
-  if (!experiments.value) return undefined
-
-  const experiment = experiments.value.find(
-    (exp: any) => String(exp.experimentId) === experimentId
-  )
+  const experiment = currentExperiment.value
 
   if (!experiment || !experiment.classExperiments || experiment.classExperiments.length === 0) {
     return undefined
@@ -105,12 +111,13 @@ const currentClassExperimentId = computed(() => {
 
 // 进入课堂小测
 const handleEnterQuiz = () => {
-  if (!currentClassExperimentId.value || !currentClassCode.value) return
+  if (!currentClassExperimentId.value) return
+
   router.push({
     path: '/student/classroom-quiz',
     query: {
       classExperimentId: currentClassExperimentId.value,
-      classCode: currentClassCode.value,
+      classCode: currentClassCode.value || undefined,
       experimentId,
       courseId: courseId || undefined,
     },

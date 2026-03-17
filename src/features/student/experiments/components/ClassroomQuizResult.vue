@@ -24,7 +24,7 @@
     </Card>
 
     <!-- 得分信息 -->
-    <div v-if="score !== undefined" class="rounded-lg bg-green-50 p-4">
+    <div v-if="score" class="rounded-lg bg-green-50 p-4">
       <div class="flex items-center justify-between">
         <div class="text-sm text-green-800">
           <i class="pi pi-check-circle mr-1"></i>
@@ -33,6 +33,12 @@
         <div class="text-2xl font-bold text-green-900">
           {{ score }} 分
         </div>
+      </div>
+    </div>
+    <div v-else>
+      <div class="flex items-center gap-2 rounded-lg bg-yellow-50 p-4">
+        <i class="pi pi-exclamation-triangle text-yellow-400"></i>
+        <span class="text-sm text-yellow-800">你未参与本次小测</span>
       </div>
     </div>
 

@@ -5,6 +5,7 @@
 import { type Ref, unref, computed } from 'vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import {
+  getApiStudentClassroomQuizByQuizId,
   getApiStudentClassroomQuizCurrent,
   postApiStudentClassroomQuizSubmit,
   getApiStudentClassroomQuizHistory,
@@ -61,6 +62,27 @@ export function useQueryCurrentQuiz(
     },
     enabled: computed(() => !!unref(options?.enable) && !!unref(classExperimentId)),
     retry: false,
+  })
+}
+
+/**
+ * 查询小测详情（包含学生答案和参考答案）
+ */
+export function useQueryQuizDetail(
+  quizId: Ref<number | undefined>,
+  options?: { enable?: Ref<boolean> }
+) {
+  return useQuery({
+    queryKey: computed(() => ['quiz-detail', unref(quizId)]),
+    queryFn: () =>
+      getApiStudentClassroomQuizByQuizId({
+        path: {
+          quizId: unref(quizId)!,
+        },
+        client,
+      }),
+    select: (res) => res.data?.data,
+    enabled: computed(() => !!unref(options?.enable) && !!unref(quizId)),
   })
 }
 
