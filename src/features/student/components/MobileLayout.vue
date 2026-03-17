@@ -1,5 +1,8 @@
 <template>
-  <div class="min-h-screen bg-gray-50 pb-16">
+  <div
+    class="min-h-screen bg-gray-50"
+    :class="{ 'pb-16': showBottomNav }"
+  >
     <!-- 顶部标题栏 -->
     <header class="bg-white shadow-sm sticky top-0 z-10">
       <div class="px-4 py-3 flex items-center gap-3">
@@ -23,7 +26,10 @@
     </main>
 
     <!-- 底部导航栏 -->
-    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-20">
+    <nav
+      v-if="showBottomNav"
+      class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-20"
+    >
       <div class="grid grid-cols-2 gap-0">
         <RouterLink
           v-for="item in navItems"
@@ -65,6 +71,10 @@ const navItems = [
 const isActive = (path: string) => {
   return route.path === path || route.path.startsWith(path + '/')
 }
+
+const showBottomNav = computed(() =>
+  navItems.some((item) => item.path === route.path)
+)
 
 // 判断是否显示返回按钮
 const showBackButton = computed(() => shouldShowBackButton(route.path))
