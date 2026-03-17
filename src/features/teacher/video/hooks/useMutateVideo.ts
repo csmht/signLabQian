@@ -1,12 +1,26 @@
 import { deleteApiTeacherVideosByVideoId, postApiTeacherVideosUpload } from "@/core/api/generated"
-import { useMutation } from "@tanstack/vue-query"
+import { useMutation, useQueryClient, type QueryClient } from "@tanstack/vue-query"
 import client from "@/core/api/config"
 import { toast } from "@/core/utils/toast"
+
+function invalidateVideoQueries(queryClient: QueryClient) {
+  queryClient.invalidateQueries({
+    queryKey: ["videos-page"],
+  })
+  queryClient.invalidateQueries({
+    queryKey: ["videos-all"],
+  })
+  queryClient.invalidateQueries({
+    queryKey: ["video-detail"],
+  })
+}
 
 /**
  * 上传视频
  */
 export function useUploadVideo() {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: async (params: {
       file: File
@@ -24,6 +38,7 @@ export function useUploadVideo() {
     },
     onSuccess: () => {
       toast.success("视频上传成功")
+      invalidateVideoQueries(queryClient)
     },
   })
 }
@@ -32,6 +47,8 @@ export function useUploadVideo() {
  * 删除视频
  */
 export function useDeleteVideo() {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: async (videoId: number) => {
       return await deleteApiTeacherVideosByVideoId({
@@ -41,6 +58,7 @@ export function useDeleteVideo() {
     },
     onSuccess: () => {
       toast.success("视频删除成功")
+      invalidateVideoQueries(queryClient)
     },
   })
 }

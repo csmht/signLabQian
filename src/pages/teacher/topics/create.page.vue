@@ -30,14 +30,12 @@
           />
         </div>
 
-        <TopicForm @success="handleSuccess" />
+        <TopicForm />
       </template>
     </Card>
 
     <!-- 题目列表 -->
-    <TopicTable
-      @update:current="current = $event"
-    />
+    <TopicTable />
   </div>
 </template>
 
@@ -46,14 +44,8 @@ import { ref } from 'vue'
 import Card from 'primevue/card'
 import Button from 'primevue/button'
 import TopicForm from '@/features/teacher/topic/components/TopicForm.vue'
-import { useQueryTopicPage } from '@/features/teacher/topic/hooks'
 import { useDownloadTemplate, useUploadTopics } from '@/features/teacher/topic/hooks'
 import { TopicTable } from "@/features/teacher/topic"
-
-const { current, query } = useQueryTopicPage({
-  current: 1,
-  size: 5,
-})
 
 // 下载模板
 const downloadMutation = useDownloadTemplate()
@@ -76,16 +68,11 @@ const handleFileChange = (event: Event) => {
 
   uploadMutation.mutate(file, {
     onSuccess: () => {
-      query.refetch()
       // 清空文件输入
       if (fileInputRef.value) {
         fileInputRef.value.value = ''
       }
     },
   })
-}
-
-const handleSuccess = () => {
-  query.refetch()
 }
 </script>

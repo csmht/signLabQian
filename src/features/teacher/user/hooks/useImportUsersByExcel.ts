@@ -1,12 +1,14 @@
 import { postApiExcelImportUsers } from "@/core/api/generated"
 import client from "@/core/api/config"
-import { useMutation } from "@tanstack/vue-query"
+import { useMutation, useQueryClient } from "@tanstack/vue-query"
 import { toast } from "@/core/utils/toast"
 
 /**
  * 批量导入用户
  */
 export function useImportUsersByExcel() {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: (file: File) =>
       postApiExcelImportUsers({
@@ -25,6 +27,9 @@ export function useImportUsersByExcel() {
       }
 
       toast.success(message)
+      queryClient.invalidateQueries({
+        queryKey: ["users"],
+      })
     },
     onError: (error) => {
       toast.error(`导入失败：${error.message}`)

@@ -75,9 +75,15 @@ export function useImportStudentsByExcel() {
       // 数据校验和解析放在 hook 的 onSuccess 中
       const result = parseImportResponse(data)
 
-      // Invalidate class query cache to refresh the class list
+      // Refresh class caches used by kept-alive list/detail pages
       queryClient.invalidateQueries({
-        queryKey: ["classes"],
+        queryKey: ["classes-page"],
+      })
+      queryClient.invalidateQueries({
+        queryKey: ["classes-all"],
+      })
+      queryClient.invalidateQueries({
+        queryKey: ["class-by-code"],
       })
 
       // 显示成功消息

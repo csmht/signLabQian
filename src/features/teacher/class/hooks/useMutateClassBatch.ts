@@ -15,9 +15,15 @@ export function useCreateClassBatch() {
       return response.data?.data
     },
     onSuccess: () => {
-      // Invalidate class query cache to refresh the class list
+      // Refresh class caches used by kept-alive list/detail pages
       queryClient.invalidateQueries({
-        queryKey: ["classes"],
+        queryKey: ["classes-page"],
+      })
+      queryClient.invalidateQueries({
+        queryKey: ["classes-all"],
+      })
+      queryClient.invalidateQueries({
+        queryKey: ["class-by-code"],
       })
     },
   })

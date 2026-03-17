@@ -1,12 +1,14 @@
 import { postApiTeacherTopicsUpload } from "@/core/api/generated"
 import client from "@/core/api/config"
-import { useMutation } from "@tanstack/vue-query"
+import { useMutation, useQueryClient } from "@tanstack/vue-query"
 import { toast } from "@/core/utils/toast"
 
 /**
  * Excel 批量上传题目
  */
 export function useUploadTopics() {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: (file: File) =>
       postApiTeacherTopicsUpload({
@@ -28,6 +30,9 @@ export function useUploadTopics() {
       }
 
       toast.success(message)
+      queryClient.invalidateQueries({
+        queryKey: ["topics"],
+      })
     },
     onError: (error) => {
       toast.error(`上传失败：${error.message}`)
