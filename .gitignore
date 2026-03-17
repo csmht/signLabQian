@@ -43,3 +43,4 @@ components.d.ts
 test-results/
 playwright-report/
 .playwright-mcp/
+worktrees
