@@ -2,8 +2,14 @@
   <MobileLayout title="课堂小测">
     <div class="p-4 space-y-4">
       <!-- 副标题 -->
-      <div class="pb-2 border-b border-gray-100">
+      <div class="flex items-center justify-between gap-3 pb-2 border-b border-gray-100">
         <p class="text-sm text-slate-500">请在规定时间内完成答题</p>
+        <Button
+          v-if="classExperimentId"
+          label="小测历史"
+          size="small"
+          @click="handleViewHistory"
+        />
       </div>
 
       <!-- 加载状态 -->
@@ -42,6 +48,7 @@
       <ClassroomQuizView
         v-else-if="quizData.status === 1"
         :quiz-data="quizData"
+        :submitting="isSubmittingQuiz"
         @submit="handleSubmitQuiz"
       />
 
@@ -66,7 +73,20 @@
 
     <!-- 结果查看对话框 -->
     <Dialog v-model:visible="showResult" header="小测详情" :modal="true" :style="{ width: '100vw', maxWidth: '80vw' }">
-      <ClassroomQuizResult v-if="quizData" :quiz-data="quizData" />
+      <div v-if="quizDetailQuery.isLoading.value" class="flex justify-center p-8">
+        <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
+      </div>
+      <div v-else-if="quizDetailQuery.error.value" class="text-center p-8">
+        <i class="pi pi-exclamation-triangle text-4xl text-red-400 mb-3"></i>
+        <p class="text-red-600">答案加载失败</p>
+        <Button
+          label="重试"
+          link
+          size="small"
+          @click="() => quizDetailQuery.refetch()"
+        />
+      </div>
+      <ClassroomQuizResult v-else-if="quizDetailData" :quiz-data="quizDetailData" />
       <template #footer>
         <Button label="关闭" outlined @click="showResult = false" />
       </template>
@@ -77,18 +97,19 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import ProgressSpinner from 'primevue/progressspinner'
 import { useToast } from 'primevue/usetoast'
 import MobileLayout from '@/features/student/components/MobileLayout.vue'
-import { useQueryCurrentQuiz, useSubmitQuiz } from '@/features/student/experiments/hooks'
+import { useQueryCurrentQuiz, useQueryQuizDetail, useSubmitQuiz } from '@/features/student/experiments/hooks'
 import ClassroomQuizView from '@/features/student/experiments/components/ClassroomQuizView.vue'
 import ClassroomQuizResult from '@/features/student/experiments/components/ClassroomQuizResult.vue'
 import type { TopicAnswerItem } from '@/core/api/generated'
 
 const route = useRoute()
+const router = useRouter()
 const toast = useToast()
 
 // 从路由参数获取 classExperimentId
@@ -105,9 +126,25 @@ const quizQueryByClassExperimentId = useQueryCurrentQuiz(classExperimentIdRef, {
 
 const quizQuery = computed(() => quizQueryByClassExperimentId)
 const quizData = computed(() => quizQuery.value.data.value)
+const showResult = ref(false)
+
+const quizDetailQuizId = computed(() => {
+  if (!showResult.value) {
+    return undefined
+  }
+
+  return quizData.value?.quizId
+})
+
+const quizDetailQuery = useQueryQuizDetail(quizDetailQuizId, {
+  enable: computed(() => showResult.value && !!quizData.value?.quizId),
+})
+
+const quizDetailData = computed(() => quizDetailQuery.data.value)
 
 // 提交答案
 const submitMutation = useSubmitQuiz()
+const isSubmittingQuiz = computed(() => submitMutation.isPending.value)
 
 const handleSubmitQuiz = async (answers: TopicAnswerItem[]) => {
   if (!quizData.value?.quizId || !classExperimentId) {
@@ -125,5 +162,17 @@ const handleSubmitQuiz = async (answers: TopicAnswerItem[]) => {
   quizQueryByClassExperimentId.refetch()
 }
 
-const showResult = ref(false)
+const handleViewHistory = () => {
+  if (!classExperimentId) {
+    return
+  }
+
+  router.push({
+    path: '/student/classroom-quiz/history',
+    query: {
+      classExperimentId,
+      ...route.query,
+    },
+  })
+}
 </script>
