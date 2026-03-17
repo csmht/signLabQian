@@ -31,11 +31,6 @@
           <i class="pi pi-times text-xs" />
         </button>
       </button>
-
-      <!-- 空状态提示 -->
-      <div v-if="tabs.length === 0" class="flex-1 flex items-center justify-center text-sm text-slate-400">
-        <span>暂无打开的标签页</span>
-      </div>
     </div>
   </div>
 </template>
