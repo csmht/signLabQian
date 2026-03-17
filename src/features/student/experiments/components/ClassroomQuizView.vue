@@ -12,9 +12,9 @@
           <div class="flex items-center gap-4 text-sm text-gray-500">
             <span class="flex items-center gap-1">
               <i class="pi pi-clock"></i>
-              <span>限时：{{ quizTimeLimit }} 分钟</span>
+              <span>时间：{{ quizTimeLimitText }}</span>
             </span>
-            <span v-if="remainingTime" class="flex items-center gap-1" :class="isTimeUrgent ? 'text-red-600' : ''">
+            <span v-if="hasQuizTimeLimit && remainingTime !== null" class="flex items-center gap-1" :class="isTimeUrgent ? 'text-red-600' : ''">
               <i class="pi pi-hourglass"></i>
               <span>剩余：{{ formatRemainingTime }}</span>
             </span>
@@ -157,6 +157,7 @@
 import { computed, ref, watch } from 'vue'
 import { TOPIC_TYPE } from '@/features/student/experiments/constants/topic'
 import { parseMultipleChoiceAnswer } from '@/features/student/experiments/utils/topic'
+import { formatClassroomQuizTimeLimit, hasClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
 import type { StudentClassroomQuizDetailResponse, TopicAnswerItem, TopicChoice } from '@/core/api/generated'
 
 type ClassroomQuizTopic = NonNullable<StudentClassroomQuizDetailResponse['topics']>[number]
@@ -171,7 +172,8 @@ const props = defineProps<Props>()
 // 小测基本信息
 const quizTitle = computed(() => props.quizData?.quizTitle || '课堂小测')
 const quizDescription = computed(() => props.quizData?.quizDescription || '')
-const quizTimeLimit = computed(() => props.quizData?.quizTimeLimit || 0)
+const quizTimeLimitText = computed(() => formatClassroomQuizTimeLimit(props.quizData?.quizTimeLimit))
+const hasQuizTimeLimit = computed(() => hasClassroomQuizTimeLimit(props.quizData?.quizTimeLimit))
 const status = computed(() => props.quizData?.status ?? 0)
 const isSubmitted = computed(() => props.quizData?.isSubmitted ?? false)
 const score = computed(() => props.quizData?.score)
@@ -219,7 +221,9 @@ const countdownTimer = ref<number | null>(null)
 
 // 初始化倒计时
 const initCountdown = () => {
-  if (!props.quizData?.startTime || status.value !== 1) return
+  stopCountdown()
+
+  if (!props.quizData?.startTime || status.value !== 1 || !hasQuizTimeLimit.value) return
 
   const start = new Date(props.quizData.startTime).getTime()
   const endTime = start + (props.quizData.quizTimeLimit || 0) * 60 * 1000
@@ -243,6 +247,8 @@ const stopCountdown = () => {
     clearInterval(countdownTimer.value)
     countdownTimer.value = null
   }
+
+  remainingTime.value = null
 }
 
 // 格式化剩余时间

@@ -18,15 +18,39 @@
           <Textarea v-model="formData.quizDescription" placeholder="请输入小测描述" rows="3" fluid />
         </div>
 
-        <!-- 答题时间限制 -->
+        <!-- 时间配置 -->
         <div>
+          <label class="mb-2 block text-sm font-medium text-slate-700">
+            是否限制时间 <span class="text-red-500">*</span>
+          </label>
+          <div class="flex gap-4">
+            <div class="flex items-center gap-2">
+              <RadioButton
+                v-model="formData.hasTimeLimit"
+                :value="false"
+                input-id="quiz-no-time-limit"
+              />
+              <label for="quiz-no-time-limit" class="text-sm">不限制</label>
+            </div>
+            <div class="flex items-center gap-2">
+              <RadioButton
+                v-model="formData.hasTimeLimit"
+                :value="true"
+                input-id="quiz-has-time-limit"
+              />
+              <label for="quiz-has-time-limit" class="text-sm">限制时间</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 答题时间限制 -->
+        <div v-if="formData.hasTimeLimit">
           <label class="mb-2 block text-sm font-medium text-slate-700">
             答题时间限制（分钟）<span class="text-red-500">*</span>
           </label>
           <InputNumber
             v-model="formData.quizTimeLimit"
             :min="1"
-            :max="180"
             class="w-full"
             placeholder="请输入时间限制"
           />
@@ -91,51 +115,54 @@
             />
           </div>
 
-          <!-- 三类标签选择：学科、难度、自定义各选一个 -->
+          <!-- 三类标签选择：学科、难度、自定义支持多选 -->
           <div class="grid grid-cols-3 gap-3">
             <div>
               <label class="mb-2 block text-sm font-medium text-slate-700">
                 学科标签
               </label>
-              <Select
-                v-model="selectedSubjectTagId"
+              <MultiSelect
+                v-model="selectedSubjectTagIds"
                 :options="subjectTagOptions"
                 option-label="label"
                 option-value="value"
                 placeholder="请选择学科"
                 :loading="isLoadingTags"
                 class="w-full"
-                clearable
+                display="chip"
+                filter
               />
             </div>
             <div>
               <label class="mb-2 block text-sm font-medium text-slate-700">
                 难度标签
               </label>
-              <Select
-                v-model="selectedDifficultyTagId"
+              <MultiSelect
+                v-model="selectedDifficultyTagIds"
                 :options="difficultyTagOptions"
                 option-label="label"
                 option-value="value"
                 placeholder="请选择难度"
                 :loading="isLoadingTags"
                 class="w-full"
-                clearable
+                display="chip"
+                filter
               />
             </div>
             <div>
               <label class="mb-2 block text-sm font-medium text-slate-700">
                 自定义标签
               </label>
-              <Select
-                v-model="selectedCustomTagId"
+              <MultiSelect
+                v-model="selectedCustomTagIds"
                 :options="customTagOptions"
                 option-label="label"
                 option-value="value"
                 placeholder="请选择自定义标签"
                 :loading="isLoadingTags"
                 class="w-full"
-                clearable
+                display="chip"
+                filter
               />
             </div>
           </div>
@@ -252,6 +279,7 @@ import { useToast } from 'primevue/usetoast'
 import { useCreateClassroomQuiz } from '../hooks/useClassroomQuiz'
 import { useQueryTopicPage, useQueryTags } from '@/features/teacher/topic/hooks'
 import { TAG_TYPE, TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
+import { CLASSROOM_QUIZ_UNLIMITED_MINUTES } from '@/features/shared/utils/classroomQuiz'
 import type { TopicDetailResponse } from '@/core/api/generated'
 
 interface Props {
@@ -277,10 +305,10 @@ const topicTypeOptions = [
   { label: '判断题', value: 3 },
 ]
 
-// 三类标签各选一个（可选）
-const selectedSubjectTagId = ref<number | null>(null)
-const selectedDifficultyTagId = ref<number | null>(null)
-const selectedCustomTagId = ref<number | null>(null)
+// 三类标签支持多选（可选）
+const selectedSubjectTagIds = ref<number[]>([])
+const selectedDifficultyTagIds = ref<number[]>([])
+const selectedCustomTagIds = ref<number[]>([])
 
 // 按类型过滤标签选项
 const subjectTagOptions = computed(() => {
@@ -383,28 +411,55 @@ interface FormData {
   quizDescription: string
   topicTags: number[]
   topicNumber: number
-  quizTimeLimit: number
+  quizTimeLimit: number | null
   topicTypes: number[]
   isRandom: boolean
+  hasTimeLimit: boolean
 }
+
+const DEFAULT_QUIZ_TIME_LIMIT = 15
+const lastLimitedQuizTimeLimit = ref(DEFAULT_QUIZ_TIME_LIMIT)
 
 const formData = reactive<FormData>({
   quizTitle: '',
   quizDescription: '',
   topicTags: [],
   topicNumber: 5,
-  quizTimeLimit: 15,
+  quizTimeLimit: CLASSROOM_QUIZ_UNLIMITED_MINUTES,
   topicTypes: [1, 2, 3],
   isRandom: true,
+  hasTimeLimit: false,
 })
 
+function isSameNumberArray(a: number[], b: number[]) {
+  return a.length === b.length && a.every((value, index) => value === b[index])
+}
+
 // 监听三类标签变化，同步到 topicTags
-watch([selectedSubjectTagId, selectedDifficultyTagId, selectedCustomTagId], ([subject, difficulty, custom]) => {
-  const ids: number[] = []
-  if (subject !== null) ids.push(subject)
-  if (difficulty !== null) ids.push(difficulty)
-  if (custom !== null) ids.push(custom)
-  formData.topicTags = ids
+watch([selectedSubjectTagIds, selectedDifficultyTagIds, selectedCustomTagIds], ([subject, difficulty, custom]) => {
+  const ids = [...subject, ...difficulty, ...custom]
+  if (!isSameNumberArray(formData.topicTags, ids)) {
+    formData.topicTags = ids
+  }
+}, { deep: true })
+
+watch(() => formData.hasTimeLimit, (hasTimeLimit) => {
+  if (hasTimeLimit) {
+    formData.quizTimeLimit = lastLimitedQuizTimeLimit.value
+    return
+  }
+
+  formData.quizTimeLimit = CLASSROOM_QUIZ_UNLIMITED_MINUTES
+})
+
+watch(() => formData.quizTimeLimit, (quizTimeLimit) => {
+  if (
+    formData.hasTimeLimit
+    && typeof quizTimeLimit === 'number'
+    && quizTimeLimit >= 1
+  ) {
+    lastLimitedQuizTimeLimit.value = quizTimeLimit
+  }
 })
 
 function open() {
@@ -421,12 +476,14 @@ function resetForm() {
   formData.quizDescription = ''
   formData.topicTags = []
   formData.topicNumber = 5
-  formData.quizTimeLimit = 15
+  lastLimitedQuizTimeLimit.value = DEFAULT_QUIZ_TIME_LIMIT
+  formData.hasTimeLimit = false
+  formData.quizTimeLimit = CLASSROOM_QUIZ_UNLIMITED_MINUTES
   formData.topicTypes = [1, 2, 3]
   formData.isRandom = true
-  selectedSubjectTagId.value = null
-  selectedDifficultyTagId.value = null
-  selectedCustomTagId.value = null
+  selectedSubjectTagIds.value = []
+  selectedDifficultyTagIds.value = []
+  selectedCustomTagIds.value = []
   selectedTopics.value = []
   topicSearchKeyword.value = ''
   topicQuery.current.value = 1
@@ -440,10 +497,14 @@ const handleSubmit = async () => {
     return
   }
 
-  if (!formData.quizTimeLimit || formData.quizTimeLimit < 1) {
+  if (formData.hasTimeLimit && (!formData.quizTimeLimit || formData.quizTimeLimit < 1)) {
     toast.add({ severity: 'warn', summary: '提示', detail: '请输入有效的时间限制', life: 3000 })
     return
   }
+
+  const quizTimeLimit = formData.hasTimeLimit
+    ? formData.quizTimeLimit!
+    : CLASSROOM_QUIZ_UNLIMITED_MINUTES
 
   if (formData.isRandom) {
     // 随机抽题模式验证
@@ -468,7 +529,7 @@ const handleSubmit = async () => {
       topicTags,
       topicNumber: formData.topicNumber,
       topicTypes: formData.topicTypes,
-      quizTimeLimit: formData.quizTimeLimit,
+      quizTimeLimit,
     })
 
     const quizId = result.data?.data
@@ -489,7 +550,7 @@ const handleSubmit = async () => {
       quizDescription: formData.quizDescription,
       isRandom: false,
       teacherSelectedTopicIds: selectedTopicIds.value,
-      quizTimeLimit: formData.quizTimeLimit,
+      quizTimeLimit,
     })
 
     const quizId = result.data?.data

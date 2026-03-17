@@ -30,7 +30,7 @@
         <div class="mb-3 space-y-1 text-xs text-slate-500">
           <div class="flex items-center gap-2">
             <i class="pi pi-clock"></i>
-            <span>限时：{{ quiz.quizTimeLimit }} 分钟</span>
+            <span>时间：{{ formatClassroomQuizTimeLimit(quiz.quizTimeLimit) }}</span>
           </div>
           <div v-if="quiz.submissionTime" class="flex items-center gap-2">
             <i class="pi pi-calendar"></i>
@@ -74,6 +74,7 @@ import Tag from 'primevue/tag'
 import dayjs from 'dayjs'
 import { useQueryQuizHistory } from '../hooks/useClassroomQuiz'
 import ClassroomQuizResult from './ClassroomQuizResult.vue'
+import { formatClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
 import type { StudentClassroomQuizDetailResponse } from '@/core/api/generated'
 
 interface Props {

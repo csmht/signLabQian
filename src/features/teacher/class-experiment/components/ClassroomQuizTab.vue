@@ -37,7 +37,7 @@
         <div class="mb-3 space-y-1 text-xs text-slate-500">
           <div class="flex items-center gap-2">
             <i class="pi pi-clock"></i>
-            <span>限时：{{ quiz.quizTimeLimit }} 分钟</span>
+            <span>时间：{{ formatClassroomQuizTimeLimit(quiz.quizTimeLimit) }}</span>
           </div>
           <div class="flex items-center gap-2">
             <i class="pi pi-calendar"></i>
@@ -125,6 +125,7 @@ import QrcodeVue from 'qrcode.vue'
 import { useQueryClassroomQuizHistory, useStartClassroomQuiz, useEndClassroomQuiz, type ClassroomQuiz } from '../hooks/useClassroomQuiz'
 import CreateClassroomQuizDialog from './CreateClassroomQuizDialog.vue'
 import ClassroomQuizStatisticsDialog from './ClassroomQuizStatisticsDialog.vue'
+import { formatClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
 
 interface Props {
   classCode?: string

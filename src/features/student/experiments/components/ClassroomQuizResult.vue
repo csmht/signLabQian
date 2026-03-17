@@ -12,7 +12,7 @@
           <div class="flex items-center gap-4 text-sm text-gray-500">
             <span class="flex items-center gap-1">
               <i class="pi pi-clock"></i>
-              <span>限时：{{ quizTimeLimit }} 分钟</span>
+              <span>时间：{{ quizTimeLimitText }}</span>
             </span>
             <span v-if="submissionTime" class="flex items-center gap-1">
               <i class="pi pi-calendar"></i>
@@ -122,6 +122,7 @@ import { computed } from 'vue'
 import dayjs from 'dayjs'
 import { TOPIC_TYPE } from '@/features/student/experiments/constants/topic'
 import { parseMultipleChoiceAnswer } from '@/features/student/experiments/utils/topic'
+import { formatClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
 import type { StudentClassroomQuizDetailResponse, TopicChoice } from '@/core/api/generated'
 
 type ClassroomQuizTopic = NonNullable<StudentClassroomQuizDetailResponse['topics']>[number]
@@ -134,7 +135,7 @@ const props = defineProps<Props>()
 
 const quizTitle = computed(() => props.quizData?.quizTitle || '课堂小测')
 const quizDescription = computed(() => props.quizData?.quizDescription || '')
-const quizTimeLimit = computed(() => props.quizData?.quizTimeLimit || 0)
+const quizTimeLimitText = computed(() => formatClassroomQuizTimeLimit(props.quizData?.quizTimeLimit))
 const score = computed(() => props.quizData?.score)
 const submissionTime = computed(() => props.quizData?.submissionTime)
 const topics = computed<ClassroomQuizTopic[]>(() => props.quizData?.topics ?? [])
