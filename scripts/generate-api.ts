@@ -1,63 +1,343 @@
-import { createClient } from "@hey-api/openapi-ts";
-import { rmSync } from "node:fs";
-import { resolve } from "node:path";
-import { build } from "vite";
+import { createHash, randomUUID } from "node:crypto";
+import { createClient, type UserConfig } from "@hey-api/openapi-ts";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { extname, relative, resolve } from "node:path";
+import { build, loadEnv } from "vite";
 import vueRouter from "unplugin-vue-router/vite";
 
-async function generateApi() {
-  const openApiUrl = process.env.VITE_OPENAPI_URL || "./openapi.json";
-  const outputDir = resolve("./src/core/api/generated");
+const PROJECT_ROOT = resolve("./");
+const API_OUTPUT_DIR = resolve("./src/core/api/generated");
+const ROUTES_FOLDER = resolve("./src/pages");
+const ROUTE_TYPES_FILE = resolve("./typed-router.d.ts");
+const CACHE_DIR = resolve("./node_modules/.cache/generate-api");
+const CACHE_VERSION = 2;
+const ROUTE_EXTENSIONS = [".page.vue"] as const;
+const API_PLUGINS = [
+  "@hey-api/typescript",
+  "@hey-api/sdk",
+  "@hey-api/client-axios",
+] as const;
+const CLI_ARGS = new Set(process.argv.slice(2));
+const FORCE_REGENERATE = CLI_ARGS.has("-f") || CLI_ARGS.has("--force");
+const ENV_MODE = process.env.MODE || process.env.NODE_ENV || "production";
+const ENV = loadEnv(ENV_MODE, PROJECT_ROOT, "");
 
-  console.log("🔮 Generating API client...");
-  console.log("  OpenAPI URL:", openApiUrl);
-  console.log("  Output dir:", outputDir);
+type CacheKind = "api" | "routes";
 
-  // 清理旧的生成文件
-  try {
-    rmSync(outputDir, { recursive: true, force: true });
-    console.log("  ✓ Cleaned old files");
-  } catch (error) {
-    // 忽略清理错误
+interface CacheRecord {
+  version: number;
+  key: string;
+  generatedAt: string;
+}
+
+interface ApiGenerationInput {
+  cacheKey: string;
+  generatorInput: UserConfig["input"];
+}
+
+function normalizePath(filePath: string) {
+  return relative(PROJECT_ROOT, filePath).replace(/\\/g, "/");
+}
+
+function isHttpUrl(value: string) {
+  return /^https?:\/\//i.test(value);
+}
+
+function createHasher(seed: string) {
+  const hasher = createHash("sha256");
+  hasher.update(`version:${CACHE_VERSION}\n`);
+  hasher.update(`${seed}\n`);
+  return hasher;
+}
+
+function getCachePath(kind: CacheKind) {
+  return resolve(CACHE_DIR, `${kind}.json`);
+}
+
+function readCache(kind: CacheKind): CacheRecord | null {
+  const cachePath = getCachePath(kind);
+
+  if (!existsSync(cachePath)) {
+    return null;
   }
 
-  // 生成新的客户端代码
+  try {
+    const cache = JSON.parse(readFileSync(cachePath, "utf-8")) as CacheRecord;
+
+    if (cache.version !== CACHE_VERSION || typeof cache.key !== "string") {
+      return null;
+    }
+
+    return cache;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(kind: CacheKind, key: string) {
+  mkdirSync(CACHE_DIR, { recursive: true });
+  writeFileSync(
+    getCachePath(kind),
+    JSON.stringify(
+      {
+        version: CACHE_VERSION,
+        key,
+        generatedAt: new Date().toISOString(),
+      } satisfies CacheRecord,
+      null,
+      2,
+    ),
+    "utf-8",
+  );
+}
+
+function hasGeneratedApiOutput(outputDir: string) {
+  return existsSync(outputDir) && readdirSync(outputDir).length > 0;
+}
+
+function hasGeneratedRouteOutput(outputFile: string) {
+  return existsSync(outputFile);
+}
+
+function readTextIfExists(filePath: string) {
+  return existsSync(filePath) ? readFileSync(filePath, "utf-8") : null;
+}
+
+function collectFiles(dir: string, extension: string, files: string[] = []) {
+  if (!existsSync(dir)) {
+    return files;
+  }
+
+  const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+
+  for (const entry of entries) {
+    const fullPath = resolve(dir, entry.name);
+
+    if (entry.isDirectory()) {
+      collectFiles(fullPath, extension, files);
+      continue;
+    }
+
+    if (entry.isFile() && entry.name.endsWith(extension)) {
+      files.push(fullPath);
+    }
+  }
+
+  return files;
+}
+
+function createTempFile(prefix: string, extension: string, content: string) {
+  mkdirSync(CACHE_DIR, { recursive: true });
+  const tempFilePath = resolve(
+    CACHE_DIR,
+    `${prefix}-${process.pid}-${Date.now()}-${randomUUID()}${extension}`,
+  );
+
+  writeFileSync(tempFilePath, content, "utf-8");
+  return tempFilePath;
+}
+
+function inferSpecFileExtension(
+  openApiUrl: string,
+  contentType: string | null,
+  content: string,
+) {
+  const urlExtension = extname(new URL(openApiUrl).pathname).toLowerCase();
+
+  if (urlExtension === ".json" || urlExtension === ".yaml" || urlExtension === ".yml") {
+    return urlExtension;
+  }
+
+  const normalizedContentType = contentType?.toLowerCase() || "";
+
+  if (normalizedContentType.includes("yaml") || normalizedContentType.includes("yml")) {
+    return ".yaml";
+  }
+
+  if (normalizedContentType.includes("json")) {
+    return ".json";
+  }
+
+  const trimmedContent = content.trimStart();
+  return trimmedContent.startsWith("{") || trimmedContent.startsWith("[")
+    ? ".json"
+    : ".yaml";
+}
+
+function writeCachedRemoteSpec(
+  openApiUrl: string,
+  cacheKey: string,
+  contentType: string | null,
+  content: string,
+) {
+  mkdirSync(CACHE_DIR, { recursive: true });
+  const specPath = resolve(
+    CACHE_DIR,
+    `openapi-spec-${cacheKey}${inferSpecFileExtension(openApiUrl, contentType, content)}`,
+  );
+
+  writeFileSync(specPath, content, "utf-8");
+  return specPath;
+}
+
+function getApiCacheKey(openApiUrl: string) {
+  const hasher = createHasher("kind:api");
+  hasher.update(
+    JSON.stringify({
+      outputDir: normalizePath(API_OUTPUT_DIR),
+      plugins: API_PLUGINS,
+    }),
+  );
+  hasher.update("\n");
+  hasher.update(`openApiUrl:${openApiUrl}\n`);
+  return hasher;
+}
+
+async function resolveApiGenerationInput(openApiUrl: string): Promise<ApiGenerationInput> {
+  const hasher = getApiCacheKey(openApiUrl);
+
+  if (isHttpUrl(openApiUrl)) {
+    const response = await fetch(openApiUrl);
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch OpenAPI spec from ${openApiUrl}: ${response.status} ${response.statusText}`,
+      );
+    }
+
+    const content = await response.text();
+    hasher.update("source:url\n");
+    hasher.update(content);
+
+    const cacheKey = hasher.digest("hex");
+    const generatorInput = writeCachedRemoteSpec(
+      openApiUrl,
+      cacheKey,
+      response.headers.get("content-type"),
+      content,
+    );
+
+    return {
+      cacheKey,
+      generatorInput,
+    };
+  }
+
+  const resolvedInput = resolve(openApiUrl);
+  hasher.update(`source:file\n${normalizePath(resolvedInput)}\n`);
+
+  if (existsSync(resolvedInput)) {
+    hasher.update(readFileSync(resolvedInput));
+  } else {
+    hasher.update(`missing:${openApiUrl}\n`);
+  }
+
+  return {
+    cacheKey: hasher.digest("hex"),
+    generatorInput: resolvedInput,
+  };
+}
+
+function createRouteCacheKey() {
+  const hasher = createHasher("kind:routes");
+  const routeFiles = collectFiles(ROUTES_FOLDER, ROUTE_EXTENSIONS[0]);
+
+  hasher.update(
+    JSON.stringify({
+      routesFolder: normalizePath(ROUTES_FOLDER),
+      routeTypesFile: normalizePath(ROUTE_TYPES_FILE),
+      extensions: ROUTE_EXTENSIONS,
+    }),
+  );
+  hasher.update("\n");
+
+  for (const filePath of routeFiles) {
+    hasher.update(`file:${normalizePath(filePath)}\n`);
+    hasher.update(readFileSync(filePath));
+    hasher.update("\n");
+  }
+
+  return hasher.digest("hex");
+}
+
+async function generateApi() {
+  const openApiUrl =
+    process.env.VITE_OPENAPI_URL || ENV.VITE_OPENAPI_URL || "./openapi.json";
+  const { cacheKey, generatorInput } = await resolveApiGenerationInput(openApiUrl);
+  const cache = FORCE_REGENERATE ? null : readCache("api");
+
+  console.log("Generating API client...");
+  console.log("  OpenAPI URL:", openApiUrl);
+  console.log("  Output dir:", API_OUTPUT_DIR);
+  if (FORCE_REGENERATE) {
+    console.log("  Force regenerate enabled, ignoring API cache");
+  }
+
+  if (cache?.key === cacheKey && hasGeneratedApiOutput(API_OUTPUT_DIR)) {
+    console.log("  API cache hit, skipped generation");
+    return;
+  }
+
+  console.log("  API cache miss, regenerating");
+
+  rmSync(API_OUTPUT_DIR, { recursive: true, force: true });
+  console.log("  Cleaned old files");
+
   await createClient({
-    input: openApiUrl,
-    output: outputDir,
-    plugins: [
-      "@hey-api/typescript",
-      "@hey-api/sdk",
-      "@hey-api/client-axios"
-    ]
+    input: generatorInput,
+    output: API_OUTPUT_DIR,
+    plugins: API_PLUGINS,
   });
 
-  console.log("✅ API client generated successfully!");
+  writeCache("api", cacheKey);
+  console.log("API client generated successfully!");
 }
 
 async function generateRouteTypes() {
-  console.log("📁 Generating route types...");
+  const cacheKey = createRouteCacheKey();
+  const cache = FORCE_REGENERATE ? null : readCache("routes");
+  const routeTypesBefore = readTextIfExists(ROUTE_TYPES_FILE);
 
-  // 创建临时入口文件
-  const fs = await import("node:fs");
-  const tempEntry = resolve("./.temp-entry.ts");
-
-  if (!fs.existsSync(tempEntry)) {
-    fs.writeFileSync(tempEntry, "// Temporary entry for type generation\n", "utf-8");
+  console.log("Generating route types...");
+  if (FORCE_REGENERATE) {
+    console.log("  Force regenerate enabled, ignoring route cache");
   }
 
-  // 使用 Vite 构建来触发路由类型生成
+  if (cache?.key === cacheKey && hasGeneratedRouteOutput(ROUTE_TYPES_FILE)) {
+    console.log("  Route cache hit, skipped generation");
+    return;
+  }
+
+  console.log("  Route cache miss, regenerating");
+
+  const tempEntry = createTempFile(
+    "route-entry",
+    ".ts",
+    "// Temporary entry for route type generation\n",
+  );
+
   try {
     await build({
-      root: resolve("./"),
+      root: PROJECT_ROOT,
       plugins: [
         vueRouter({
-          routesFolder: resolve("./src/pages"),
-          extensions: [".page.vue"],
-          dts: resolve("./typed-router.d.ts"),
+          routesFolder: ROUTES_FOLDER,
+          extensions: [...ROUTE_EXTENSIONS],
+          dts: ROUTE_TYPES_FILE,
         }),
       ],
       build: {
-        write: false, // 不输出文件
+        write: false,
         rollupOptions: {
           input: tempEntry,
         },
@@ -65,27 +345,35 @@ async function generateRouteTypes() {
       configFile: false,
       logLevel: "silent",
     });
-    console.log("  ✓ Route types generated");
   } catch (error) {
-    // 忽略构建错误，类型文件应该已经生成
-    console.log("  ✓ Route types generated (with warnings)");
+    const routeTypesAfter = readTextIfExists(ROUTE_TYPES_FILE);
+
+    if (routeTypesAfter !== null && routeTypesAfter !== routeTypesBefore) {
+      writeCache("routes", cacheKey);
+      console.log("  Route types updated before build error surfaced");
+      return;
+    }
+
+    throw error;
   } finally {
-    // 清理临时文件
     try {
-      fs.unlinkSync(tempEntry);
+      unlinkSync(tempEntry);
     } catch {
-      // 忽略
+      // Ignore cleanup errors for temp files.
     }
   }
+
+  writeCache("routes", cacheKey);
+  console.log("  Route types generated");
 }
 
 async function main() {
   await generateApi();
   await generateRouteTypes();
-  console.log("\n✅ All types generated successfully!");
+  console.log("\nAll types generated successfully!");
 }
 
 main().catch((error) => {
-  console.error("❌ Failed to generate types:", error);
+  console.error("Failed to generate types:", error);
   process.exit(1);
 });
