@@ -10,7 +10,10 @@ import type {
   StudentExperimentDetailResponse,
   StudentProcedureDetailWithAnswerResponse,
   StudentProcedureDetailWithoutAnswerResponse,
+  TopicDetail5,
   TopicItem1,
+  TopicItem2,
+  TopicItem3,
 } from '@/core/api/generated'
 import client from '@/core/api/config'
 
@@ -26,6 +29,29 @@ type MergedProcedureDetail = StudentProcedureDetailResponse & {
   notModifiableReason?: string
   teacherComment?: string
   isAfterEndTime?: boolean
+}
+
+function normalizeProcedureTopic(topic: TopicItem1 | TopicItem2 | TopicItem3): TopicItem1 {
+  return {
+    ...topic,
+    studentAnswer: 'studentAnswer' in topic ? topic.studentAnswer : undefined,
+    correctAnswer: 'correctAnswer' in topic ? topic.correctAnswer : undefined,
+    isCorrect: 'isCorrect' in topic ? topic.isCorrect : undefined,
+    score: 'score' in topic ? topic.score : undefined,
+  }
+}
+
+function normalizeAnsweredProcedureTopic(topic: TopicDetail5): TopicItem1 {
+  return {
+    id: topic.topicId,
+    number: topic.number,
+    type: topic.type,
+    content: topic.content,
+    choices: topic.choices,
+    studentAnswer: topic.studentAnswer,
+    correctAnswer: topic.correctAnswer,
+    isCorrect: topic.isCorrect,
+  }
 }
 
 /**
@@ -170,13 +196,19 @@ export function useQueryProcedureDetail(
     if (!detail) return []
 
     // 优先使用 topicDetail（题库答题类型3）
-    if (detail.topicDetail?.topics) {
-      return detail.topicDetail.topics as TopicItem1[]
+    if (detail.topicDetail) {
+      if ('topics' in detail.topicDetail && detail.topicDetail.topics) {
+        return detail.topicDetail.topics.map(normalizeProcedureTopic)
+      }
+
+      if ('topicId' in detail.topicDetail) {
+        return [normalizeAnsweredProcedureTopic(detail.topicDetail)]
+      }
     }
 
     // 限时答题类型5
     if (detail.timedQuizDetail?.topics) {
-      return detail.timedQuizDetail.topics as TopicItem1[]
+      return detail.timedQuizDetail.topics.map(normalizeProcedureTopic)
     }
 
     return []

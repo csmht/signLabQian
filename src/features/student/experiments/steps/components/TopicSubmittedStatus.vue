@@ -91,13 +91,46 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { StudentProcedureDetailResponse, StudentProcedureDetailWithAnswerResponse, TopicItem } from '@/core/api/generated'
+import type { StudentProcedureDetailResponse, StudentProcedureDetailWithAnswerResponse, TopicDetail5, TopicItem1 } from '@/core/api/generated'
 import { getTopicTypeName, getTopicTypeSeverity } from '../../constants/topic'
 import { getAnswerDisplayText, parseTopicChoices, parseMultipleChoiceAnswer } from '../../utils/topic'
 
 type MergedStepInfo = StudentProcedureDetailResponse & {
   topicDetail?: StudentProcedureDetailWithAnswerResponse['topicDetail']
   isAfterEndTime?: boolean
+}
+
+function normalizeSubmittedTopics(topicDetail?: MergedStepInfo['topicDetail']): TopicItem1[] {
+  if (!topicDetail) {
+    return []
+  }
+
+  if ('topics' in topicDetail && Array.isArray(topicDetail.topics)) {
+    return topicDetail.topics.map(normalizeSubmittedTopic)
+  }
+
+  if ('topicId' in topicDetail) {
+    return [normalizeSubmittedTopic(topicDetail)]
+  }
+
+  return []
+}
+
+function normalizeSubmittedTopic(topic: TopicItem1 | TopicDetail5): TopicItem1 {
+  if ('topicId' in topic) {
+    return {
+      id: topic.topicId,
+      number: topic.number,
+      type: topic.type,
+      content: topic.content,
+      choices: topic.choices,
+      studentAnswer: topic.studentAnswer,
+      correctAnswer: topic.correctAnswer,
+      isCorrect: topic.isCorrect,
+    }
+  }
+
+  return topic
 }
 
 interface Props {
@@ -118,9 +151,9 @@ const score = computed(() => props.stepInfo.score)
 
 // 已提交答案列表
 const submittedAnswers = computed(() => {
-  const topics = props.stepInfo.topicDetail?.topics ?? []
+  const topics = normalizeSubmittedTopics(props.stepInfo.topicDetail)
 
-  return topics.map((topic: TopicItem) => {
+  return topics.map((topic: TopicItem1) => {
     const studentAnswer = topic.studentAnswer ?? ''
     const correctAnswer = topic.correctAnswer
     const isCorrect = topic.isCorrect ?? true
@@ -151,6 +184,6 @@ const submittedAnswers = computed(() => {
       correctAnswerDisplay: correctAnswer ? getAnswerDisplayText(topicType, correctAnswer, topic.choices) : undefined,
       isCorrect,
     }
-  }).sort((a, b) => a.number - b.number)
+  }).sort((a: { number: number }, b: { number: number }) => a.number - b.number)
 })
 </script>
