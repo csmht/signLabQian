@@ -116,6 +116,45 @@ export function parseMultipleChoiceAnswer(answer: string): string[] {
   return answer.split('-').filter(a => a)
 }
 
+const TRUE_FALSE_TRUE_VALUES = new Set(['A', 'T', 'TRUE', '对', '正确'])
+const TRUE_FALSE_FALSE_VALUES = new Set(['B', 'F', 'FALSE', '错', '错误'])
+
+/**
+ * 归一化判断题答案
+ * 统一转换为学生端使用的 T(对) / F(错)
+ */
+export function normalizeTrueFalseAnswer(answer?: string): string {
+  const rawAnswer = answer?.trim()
+  if (!rawAnswer) return ''
+
+  if (TRUE_FALSE_TRUE_VALUES.has(rawAnswer) || TRUE_FALSE_TRUE_VALUES.has(rawAnswer.toUpperCase())) {
+    return 'T'
+  }
+
+  if (TRUE_FALSE_FALSE_VALUES.has(rawAnswer) || TRUE_FALSE_FALSE_VALUES.has(rawAnswer.toUpperCase())) {
+    return 'F'
+  }
+
+  return rawAnswer
+}
+
+/**
+ * 获取判断题答案显示文本
+ */
+export function getTrueFalseDisplayText(answer?: string): string {
+  const normalizedAnswer = normalizeTrueFalseAnswer(answer)
+
+  if (normalizedAnswer === 'T') {
+    return '对'
+  }
+
+  if (normalizedAnswer === 'F') {
+    return '错'
+  }
+
+  return answer?.trim() ?? ''
+}
+
 /**
  * 获取题目的默认答案
  */
@@ -196,7 +235,7 @@ export function getAnswerDisplayText(
     }
 
     case TOPIC_TYPE.TRUE_FALSE:
-      return answer === 'A' ? '对' : '错'
+      return getTrueFalseDisplayText(answer) || answer
 
     case TOPIC_TYPE.FILL_BLANK:
     case TOPIC_TYPE.SHORT_ANSWER:

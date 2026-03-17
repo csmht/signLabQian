@@ -2,18 +2,20 @@
   <div class="rounded-lg border border-gray-200 bg-white p-4">
     <div class="mb-3 flex items-center gap-2">
       <Tag :value="getTopicTypeName(topic.type)" :severity="getTopicTypeSeverity(topic.type)" />
-      <span class="text-sm text-gray-500">第 {{ topic.number }} 题</span>
-      <span v-if="topic.isCorrect !== undefined" class="ml-auto">
-        <Tag v-if="topic.isCorrect" value="正确" severity="success" />
-        <Tag v-else value="错误" severity="danger" />
-      </span>
+      <span class="text-sm text-gray-500">第 {{ props.index + 1 }} 题</span>
+      <template v-if="props.reviewMode">
+        <span v-if="topic.isCorrect !== undefined" class="ml-auto">
+          <Tag v-if="topic.isCorrect" value="正确" severity="success" />
+          <Tag v-else value="错误" severity="danger" />
+        </span>
+      </template>
     </div>
 
     <div class="mb-4 leading-relaxed text-gray-900" v-html="topic.content"></div>
 
     <div v-if="hasChoices" class="mb-4 space-y-2">
       <div
-        v-for="choice in topic.choices"
+        v-for="choice in displayChoices"
         :key="choice.optionKey"
         class="flex items-center gap-3 rounded-lg border p-3"
         :class="[getChoiceStyle(choice.optionKey), reviewMode ? 'cursor-default' : 'cursor-pointer hover:bg-gray-50']"
@@ -21,7 +23,7 @@
       >
         <RadioButton
           v-if="isSingleSelect"
-          :model-value="answer"
+          :model-value="singleSelectAnswer"
           :value="choice.optionKey"
           :disabled="reviewMode"
         />
@@ -59,12 +61,12 @@
     <div v-if="showReviewAnswer" class="mt-3 rounded bg-green-50 p-3 text-sm">
       <div class="font-medium text-green-800">
         <i class="pi pi-check-circle mr-1"></i>
-        正确答案：{{ topic.correctAnswer }}
+        正确答案：{{ reviewCorrectAnswerText }}
       </div>
       <div class="mt-1 text-gray-600">
         <span class="text-gray-500">你的答案：</span>
         <span :class="topic.isCorrect ? 'text-green-600' : 'text-red-600'">
-          {{ answer || '未作答' }}
+          {{ reviewStudentAnswerText || '未作答' }}
         </span>
       </div>
     </div>
@@ -75,10 +77,13 @@
 import { computed } from 'vue'
 import {
   TOPIC_TYPE,
+  TRUE_FALSE_OPTIONS,
   getTopicTypeName,
   getTopicTypeSeverity,
 } from '@/features/student/experiments/constants/topic'
 import {
+  getTrueFalseDisplayText,
+  normalizeTrueFalseAnswer,
   parseMultipleChoiceAnswer,
   sortMultipleChoiceAnswer,
 } from '@/features/student/experiments/utils/topic'
@@ -92,6 +97,7 @@ interface Props {
   topic: ClassroomQuizTopic
   answer?: string
   reviewMode?: boolean
+  index: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -103,14 +109,33 @@ const emit = defineEmits<{
   'update:answer': [value: string]
 }>()
 
-const hasChoices = computed(() => (props.topic.choices?.length ?? 0) > 0)
+const displayChoices = computed(() => {
+  if (props.topic.type === TOPIC_TYPE.TRUE_FALSE) {
+    return TRUE_FALSE_OPTIONS.map(option => ({
+      optionKey: option.value,
+      optionContent: option.label,
+    }))
+  }
+
+  return props.topic.choices ?? []
+})
+const hasChoices = computed(() => displayChoices.value.length > 0)
 const isSingleSelect = computed(() => SINGLE_SELECT_TYPES.includes(props.topic.type ?? 0))
 const isMultipleChoice = computed(() => props.topic.type === TOPIC_TYPE.MULTIPLE_CHOICE)
 const isTextAnswer = computed(() =>
   props.topic.type === TOPIC_TYPE.FILL_BLANK || props.topic.type === TOPIC_TYPE.SHORT_ANSWER
 )
+const singleSelectAnswer = computed(() => {
+  if (props.topic.type === TOPIC_TYPE.TRUE_FALSE) {
+    return normalizeTrueFalseAnswer(props.answer)
+  }
+
+  return props.answer
+})
 const multipleChoiceAnswer = computed(() => parseMultipleChoiceAnswer(props.answer))
 const showReviewAnswer = computed(() => props.reviewMode && !!props.topic.correctAnswer)
+const reviewCorrectAnswerText = computed(() => formatAnswerText(props.topic.correctAnswer))
+const reviewStudentAnswerText = computed(() => formatAnswerText(props.answer))
 
 const answerModel = computed({
   get: () => props.answer,
@@ -126,7 +151,7 @@ function getChoiceStyle(optionKey?: string) {
     return 'border-gray-200'
   }
 
-  if (isSingleSelect.value && props.answer === optionKey) {
+  if (isSingleSelect.value && singleSelectAnswer.value === optionKey) {
     return 'border-blue-500 bg-blue-50'
   }
 
@@ -158,5 +183,17 @@ function handleChoiceClick(optionKey?: string) {
     : [...currentAnswer, optionKey]
 
   emit('update:answer', sortMultipleChoiceAnswer(nextAnswer))
+}
+
+function formatAnswerText(answer?: string) {
+  if (!answer?.trim()) {
+    return ''
+  }
+
+  if (props.topic.type === TOPIC_TYPE.TRUE_FALSE) {
+    return getTrueFalseDisplayText(answer)
+  }
+
+  return answer.trim()
 }
 </script>

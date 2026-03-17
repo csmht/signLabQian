@@ -43,11 +43,12 @@
 
     <div class="space-y-4">
       <ClassroomQuizTopicCard
-        v-for="topic in topics"
+        v-for="(topic, index) in topics"
         :key="topic.topicId ?? topic.number"
         v-model:answer="topic.studentAnswer"
         :topic="topic"
         :review-mode="isAnswerReview"
+        :index="index"
       />
     </div>
 

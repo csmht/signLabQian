@@ -11,14 +11,14 @@
 
     <div v-if="hasChoices" class="mb-4 space-y-2">
       <div
-        v-for="choice in topic.choices"
+        v-for="choice in displayChoices"
         :key="choice.optionKey"
         class="flex items-center gap-3 rounded-lg border p-3"
         :class="getChoiceStyle(choice.optionKey)"
       >
         <RadioButton
           v-if="isSingleSelect"
-          :model-value="topic.correctAnswer"
+          :model-value="correctSingleSelectValue"
           :value="choice.optionKey"
           disabled
         />
@@ -61,10 +61,15 @@
 import { computed } from 'vue'
 import {
   TOPIC_TYPE,
+  TRUE_FALSE_OPTIONS,
   getTopicTypeName,
   getTopicTypeSeverity,
 } from '@/features/student/experiments/constants/topic'
-import { parseMultipleChoiceAnswer } from '@/features/student/experiments/utils/topic'
+import {
+  getTrueFalseDisplayText,
+  normalizeTrueFalseAnswer,
+  parseMultipleChoiceAnswer,
+} from '@/features/student/experiments/utils/topic'
 import type { StudentClassroomQuizDetailResponse } from '@/core/api/generated'
 
 type ClassroomQuizTopic = NonNullable<StudentClassroomQuizDetailResponse['topics']>[number]
@@ -77,14 +82,31 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const hasChoices = computed(() => (props.topic.choices?.length ?? 0) > 0)
+const displayChoices = computed(() => {
+  if (props.topic.type === TOPIC_TYPE.TRUE_FALSE) {
+    return TRUE_FALSE_OPTIONS.map(option => ({
+      optionKey: option.value,
+      optionContent: option.label,
+    }))
+  }
+
+  return props.topic.choices ?? []
+})
+const hasChoices = computed(() => displayChoices.value.length > 0)
 const isSingleSelect = computed(() => SINGLE_SELECT_TYPES.includes(props.topic.type ?? 0))
 const isMultipleChoice = computed(() => props.topic.type === TOPIC_TYPE.MULTIPLE_CHOICE)
+const correctSingleSelectValue = computed(() => {
+  if (props.topic.type === TOPIC_TYPE.TRUE_FALSE) {
+    return normalizeTrueFalseAnswer(props.topic.correctAnswer)
+  }
+
+  return props.topic.correctAnswer
+})
 
 const correctAnswerOptions = computed(() => parseAnswerOptions(props.topic.correctAnswer))
 const studentAnswerOptions = computed(() => parseAnswerOptions(props.topic.studentAnswer))
-const correctAnswerText = computed(() => props.topic.correctAnswer?.trim() || '无参考答案')
-const studentAnswerText = computed(() => props.topic.studentAnswer?.trim() || '未作答')
+const correctAnswerText = computed(() => formatAnswerText(props.topic.correctAnswer) || '无参考答案')
+const studentAnswerText = computed(() => formatAnswerText(props.topic.studentAnswer) || '未作答')
 const studentAnswerClass = computed(() => {
   if (!props.topic.studentAnswer?.trim()) {
     return 'text-gray-500'
@@ -104,6 +126,11 @@ const studentAnswerClass = computed(() => {
 function parseAnswerOptions(answer?: string) {
   if (!answer) {
     return []
+  }
+
+  if (props.topic.type === TOPIC_TYPE.TRUE_FALSE) {
+    const normalizedAnswer = normalizeTrueFalseAnswer(answer)
+    return normalizedAnswer ? [normalizedAnswer] : []
   }
 
   if (isMultipleChoice.value) {
@@ -142,5 +169,17 @@ function getChoiceLabelClass(optionKey?: string) {
   }
 
   return 'text-gray-700'
+}
+
+function formatAnswerText(answer?: string) {
+  if (!answer?.trim()) {
+    return ''
+  }
+
+  if (props.topic.type === TOPIC_TYPE.TRUE_FALSE) {
+    return getTrueFalseDisplayText(answer)
+  }
+
+  return answer.trim()
 }
 </script>

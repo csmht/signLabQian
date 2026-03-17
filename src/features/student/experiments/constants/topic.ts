@@ -38,6 +38,6 @@ export const CHOICE_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const
  * 判断题选项
  */
 export const TRUE_FALSE_OPTIONS = [
-  { label: '对', value: 'A' },
-  { label: '错', value: 'B' },
+  { label: '对', value: 'T' },
+  { label: '错', value: 'F' },
 ] as const
