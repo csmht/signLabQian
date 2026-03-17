@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 const LOGIN_URL = "/signlab/login";
 const STUDENT_CREDENTIALS = {
   username: "2021001",
-  password: "admin123",
+  password: "syjx@1001",
 };
 
 // Helper function for login
