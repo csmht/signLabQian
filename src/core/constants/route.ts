@@ -22,9 +22,9 @@ export const ROLE_PATH_PREFIXES = {
  * 类型基于 RouteNamedMap 约束，使用实际存在的路由路径
  */
 export const ROLE_HOME_PATHS = {
-  teacher: '/teacher/overview' as TeacherRoute,
+  teacher: '/teacher/overview/' as TeacherRoute,
   student: '/student' as StudentRoute,
-  admin: '/teacher/overview' as TeacherRoute,
+  admin: '/teacher/overview/' as TeacherRoute,
 } as const satisfies Record<UserRole, RoutePath>
 
 /**
