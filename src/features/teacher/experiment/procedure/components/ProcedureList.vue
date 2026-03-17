@@ -26,20 +26,6 @@
           {{ slotProps.data.proportion }}%
         </template>
       </Column>
-      <Column key="typeDetails" header="类型详情">
-        <template #body="slotProps">
-          <div v-if="slotProps.data.type === 1" class="text-xs space-y-1">
-            <div>视频: {{ slotProps.data.videoTitle || 'N/A' }}</div>
-            <div class="text-slate-500">时长: {{ formatDuration(slotProps.data.videoSeconds) }}</div>
-          </div>
-          <div v-else-if="slotProps.data.type === 2" class="text-xs">
-            <Tag :value="getDataCollectionTypeText(slotProps.data.dataCollectionType)" severity="info" />
-          </div>
-          <div v-else-if="slotProps.data.type === 3" class="text-xs">
-            <Tag :value="slotProps.data.isRandom ? '随机' : '指定'" severity="info" />
-          </div>
-        </template>
-      </Column>
       <Column key="isSkip" header="可跳过">
         <template #body="slotProps">
           <Tag :value="slotProps.data.isSkip ? '是' : '否'" :severity="slotProps.data.isSkip ? 'info' : 'secondary'" />
@@ -156,26 +142,5 @@ const getTypeSeverity = (type: number | undefined) => {
     3: 'warning',
   }
   return severityMap[type || 1] || 'secondary'
-}
-
-const getDataCollectionTypeText = (type: number | undefined) => {
-  const typeMap: Record<number, string> = {
-    1: '关键数据',
-    2: '表格数据',
-    3: '仅上传图片/文档',
-  }
-  return typeMap[type || 1] || '未知'
-}
-
-const formatDuration = (seconds: number | undefined) => {
-  if (!seconds) return '-'
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor((seconds % 3600) / 60)
-  const secs = seconds % 60
-
-  if (hours > 0) {
-    return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
-  }
-  return `${minutes}:${secs.toString().padStart(2, '0')}`
 }
 </script>
