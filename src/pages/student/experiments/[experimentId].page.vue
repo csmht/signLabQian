@@ -105,11 +105,14 @@ const currentClassExperimentId = computed(() => {
 
 // 进入课堂小测
 const handleEnterQuiz = () => {
-  if (!currentClassExperimentId.value) return
+  if (!currentClassExperimentId.value || !currentClassCode.value) return
   router.push({
     path: '/student/classroom-quiz',
     query: {
       classExperimentId: currentClassExperimentId.value,
+      classCode: currentClassCode.value,
+      experimentId,
+      courseId: courseId || undefined,
     },
   })
 }

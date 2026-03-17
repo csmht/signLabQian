@@ -84,40 +84,30 @@ import Dialog from 'primevue/dialog'
 import ProgressSpinner from 'primevue/progressspinner'
 import { useToast } from 'primevue/usetoast'
 import MobileLayout from '@/features/student/components/MobileLayout.vue'
-import { useQueryCurrentQuiz, useSubmitQuiz, useQueryQuizDetail } from '@/features/student/experiments/hooks'
+import { useQueryCurrentQuiz, useSubmitQuiz } from '@/features/student/experiments/hooks'
 import ClassroomQuizView from '@/features/student/experiments/components/ClassroomQuizView.vue'
 import ClassroomQuizResult from '@/features/student/experiments/components/ClassroomQuizResult.vue'
 
 const route = useRoute()
 const toast = useToast()
 
-// 从路由参数获取 classExperimentId 或 quizId
+// 从路由参数获取 classExperimentId
 const classExperimentId = computed(() => {
   const id = route.query.classExperimentId as string | undefined
   return id ? Number(id) : undefined
 })
 
-const quizId = computed(() => {
-  const id = route.query.quizId as string | undefined
-  return id ? Number(id) : undefined
+// 班级代码（从路由 query 获取）
+const classCode = computed(() => {
+  const code = route.query.classCode as string | undefined
+  return code || ''
 })
-
-// 班级代码（从 localStorage 或其他地方获取）
-const classCode = ref('') // TODO: 从用户信息中获取
-
-// 根据参数决定使用哪个查询
-// 优先使用 quizId（扫码进入），其次使用 classExperimentId
-const useQuizIdMode = computed(() => !!quizId.value)
 
 const quizQueryByClassExperimentId = useQueryCurrentQuiz(classExperimentId, {
-  enable: computed(() => !!classExperimentId.value && !useQuizIdMode.value)
+  enable: computed(() => !!classExperimentId.value)
 })
 
-const quizQueryByQuizId = useQueryQuizDetail(quizId, {
-  enable: computed(() => useQuizIdMode.value)
-})
-
-const quizQuery = computed(() => useQuizIdMode.value ? quizQueryByQuizId : quizQueryByClassExperimentId)
+const quizQuery = computed(() => quizQueryByClassExperimentId)
 const quizData = computed(() => quizQuery.value.data.value)
 
 // 提交答案
@@ -136,11 +126,7 @@ const handleSubmitQuiz = async (answers: { topicId?: number; answer?: string }[]
   })
 
   // 刷新数据
-  if (useQuizIdMode.value) {
-    quizQueryByQuizId.refetch()
-  } else {
-    quizQueryByClassExperimentId.refetch()
-  }
+  quizQueryByClassExperimentId.refetch()
 }
 
 const showResult = ref(false)

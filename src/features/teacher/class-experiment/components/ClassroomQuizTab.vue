@@ -86,7 +86,7 @@
             icon="pi pi-qrcode"
             size="small"
             outlined
-            @click="handleGenerateQR(quiz)"
+            @click="handleGenerateQR"
           />
         </div>
       </div>
@@ -127,6 +127,7 @@ import CreateClassroomQuizDialog from './CreateClassroomQuizDialog.vue'
 import ClassroomQuizStatisticsDialog from './ClassroomQuizStatisticsDialog.vue'
 
 interface Props {
+  classCode?: string
   classExperimentId?: number
 }
 
@@ -184,14 +185,14 @@ const handleViewStatistics = (quiz: ClassroomQuiz) => {
 const qrDialogVisible = ref(false)
 const qrCodeUrl = ref<string>()
 
-const handleGenerateQR = async (quiz: ClassroomQuiz) => {
-  if (!quiz.id) return
+const handleGenerateQR = () => {
+  if (!props.classExperimentId || !props.classCode) return
 
   try {
     // 构建二维码 URL（使用 VITE_PREFIX_PATH 作为基础路径）
     const prefixPath = import.meta.env.VITE_PREFIX_PATH || ''
     const baseURL = window.location.origin
-    qrCodeUrl.value = `${baseURL}${prefixPath}/student/classroom-quiz?quizId=${quiz.id}`
+    qrCodeUrl.value = `${baseURL}${prefixPath}/student/classroom-quiz?classExperimentId=${props.classExperimentId}&classCode=${encodeURIComponent(props.classCode)}`
     qrDialogVisible.value = true
   } catch (error) {
     toast.add({ severity: 'error', summary: '错误', detail: '生成二维码失败', life: 3000 })

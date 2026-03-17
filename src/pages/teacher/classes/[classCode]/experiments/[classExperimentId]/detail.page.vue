@@ -51,7 +51,11 @@
 
       <!-- 课堂小测 -->
       <TabPanel value="quiz" lazy>
-        <ClassroomQuizTab v-if="classExperimentId && activeTab === 'quiz'" :class-experiment-id="classExperimentId" />
+        <ClassroomQuizTab
+          v-if="classExperimentId && activeTab === 'quiz'"
+          :class-code="classCode"
+          :class-experiment-id="classExperimentId"
+        />
       </TabPanel>
     </TabPanels>
   </Tabs>

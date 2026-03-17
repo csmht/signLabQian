@@ -7,7 +7,6 @@ import { useMutation, useQuery } from '@tanstack/vue-query'
 import {
   getApiStudentClassroomQuizCurrent,
   postApiStudentClassroomQuizSubmit,
-  getApiStudentClassroomQuizByQuizId,
   getApiStudentClassroomQuizHistory,
 } from '@/core/api/generated'
 import type {
@@ -60,25 +59,6 @@ export function useSubmitQuiz() {
     onError: () => {
       toast.error('答案提交失败')
     },
-  })
-}
-
-/**
- * 查询已结束小测详情（含答案）
- */
-export function useQueryQuizDetail(
-  quizId: Ref<number | undefined>,
-  options?: { enable?: Ref<boolean> }
-) {
-  return useQuery({
-    queryKey: computed(() => ['quiz-detail', unref(quizId)]),
-    queryFn: () =>
-      getApiStudentClassroomQuizByQuizId({
-        path: { quizId: unref(quizId)! },
-        client,
-      }),
-    select: (res) => res.data?.data,
-    enabled: computed(() => !!unref(options?.enable) && !!unref(quizId)),
   })
 }
 
