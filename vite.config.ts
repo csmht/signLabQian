@@ -5,6 +5,52 @@ import Components from "unplugin-vue-components/vite";
 import { PrimeVueResolver } from "@primevue/auto-import-resolver";
 import tailwindcss from "@tailwindcss/vite";
 
+const PRIMEVUE_OPTIMIZE_DEPS = [
+  "primevue/accordion",
+  "primevue/accordioncontent",
+  "primevue/accordionheader",
+  "primevue/accordionpanel",
+  "primevue/avatar",
+  "primevue/badge",
+  "primevue/button",
+  "primevue/card",
+  "primevue/checkbox",
+  "primevue/column",
+  "primevue/confirmdialog",
+  "primevue/confirmationservice",
+  "primevue/config",
+  "primevue/datatable",
+  "primevue/datepicker",
+  "primevue/dialog",
+  "primevue/divider",
+  "primevue/fileupload",
+  "primevue/floatlabel",
+  "primevue/inputnumber",
+  "primevue/inputtext",
+  "primevue/menu",
+  "primevue/message",
+  "primevue/multiselect",
+  "primevue/password",
+  "primevue/popover",
+  "primevue/progressspinner",
+  "primevue/radiobutton",
+  "primevue/radiobuttongroup",
+  "primevue/ripple",
+  "primevue/select",
+  "primevue/tab",
+  "primevue/tablist",
+  "primevue/tabpanel",
+  "primevue/tabpanels",
+  "primevue/tabs",
+  "primevue/tag",
+  "primevue/textarea",
+  "primevue/toast",
+  "primevue/toastservice",
+  "primevue/tooltip",
+  "primevue/useconfirm",
+  "primevue/usetoast",
+] as const;
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // 加载环境变量
@@ -29,6 +75,9 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: mode === 'development',
     },
+    optimizeDeps: {
+      include: [...PRIMEVUE_OPTIMIZE_DEPS],
+    },
     server: {
       proxy: {
         [env.VITE_PROXY_PREFIX || '/api']: {
@@ -43,5 +92,6 @@ export default defineConfig(({ mode }) => {
         "@": "/src",
       },
     },
+
   };
 });
