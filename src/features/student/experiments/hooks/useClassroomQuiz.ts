@@ -16,6 +16,22 @@ import type {
 import client from '@/core/api/config'
 import { toast } from '@/core/utils/toast'
 
+function isExpectedCurrentQuizError(error: unknown) {
+  if (!(error instanceof Error)) {
+    return false
+  }
+
+  const message = error.message
+  return [
+    '暂无小测',
+    '没有进行中的小测',
+    '小测未开始',
+    '小测已结束',
+    '班级实验',
+    '不匹配',
+  ].some(keyword => message.includes(keyword))
+}
+
 /**
  * 查询当前进行中的小测
  */
@@ -25,15 +41,26 @@ export function useQueryCurrentQuiz(
 ) {
   return useQuery({
     queryKey: computed(() => ['current-classroom-quiz', unref(classExperimentId)]),
-    queryFn: () =>
-      getApiStudentClassroomQuizCurrent({
-        query: {
-          classExperimentId: unref(classExperimentId)!,
-        },
-        client,
-      }),
-    select: (res) => res.data?.data,
+    queryFn: async () => {
+      try {
+        const response = await getApiStudentClassroomQuizCurrent({
+          query: {
+            classExperimentId: unref(classExperimentId)!,
+          },
+          client,
+        })
+
+        return response.data?.data
+      } catch (error) {
+        if (isExpectedCurrentQuizError(error)) {
+          return undefined
+        }
+
+        throw error
+      }
+    },
     enabled: computed(() => !!unref(options?.enable) && !!unref(classExperimentId)),
+    retry: false,
   })
 }
 
@@ -42,22 +69,19 @@ export function useQueryCurrentQuiz(
  */
 export function useSubmitQuiz() {
   return useMutation({
-    mutationFn: (request: SubmitClassroomQuizAnswerRequest & { classCode: string }) =>
+    mutationFn: (request: SubmitClassroomQuizAnswerRequest & { classExperimentId: number }) =>
       postApiStudentClassroomQuizSubmit({
         body: {
           quizId: request.quizId,
           answers: request.answers,
         },
         query: {
-          classCode: request.classCode,
+          classExperimentId: request.classExperimentId,
         },
         client,
       }),
     onSuccess: () => {
       toast.success('答案提交成功')
-    },
-    onError: () => {
-      toast.error('答案提交失败')
     },
   })
 }

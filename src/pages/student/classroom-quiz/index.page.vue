@@ -42,7 +42,6 @@
       <ClassroomQuizView
         v-else-if="quizData.status === 1"
         :quiz-data="quizData"
-        :class-code="classCode"
         @submit="handleSubmitQuiz"
       />
 
@@ -87,6 +86,7 @@ import MobileLayout from '@/features/student/components/MobileLayout.vue'
 import { useQueryCurrentQuiz, useSubmitQuiz } from '@/features/student/experiments/hooks'
 import ClassroomQuizView from '@/features/student/experiments/components/ClassroomQuizView.vue'
 import ClassroomQuizResult from '@/features/student/experiments/components/ClassroomQuizResult.vue'
+import type { TopicAnswerItem } from '@/core/api/generated'
 
 const route = useRoute()
 const toast = useToast()
@@ -96,9 +96,6 @@ const classExperimentId = (() => {
   const id = route.query.classExperimentId as string | undefined
   return id ? Number(id) : undefined
 })()
-
-// 班级代码（从路由 query 获取）
-const classCode = (route.query.classCode as string | undefined) || ''
 
 const classExperimentIdRef = ref(classExperimentId)
 
@@ -112,16 +109,16 @@ const quizData = computed(() => quizQuery.value.data.value)
 // 提交答案
 const submitMutation = useSubmitQuiz()
 
-const handleSubmitQuiz = async (answers: { topicId?: number; answer?: string }[]) => {
-  if (!quizData.value?.quizId || !classCode) {
+const handleSubmitQuiz = async (answers: TopicAnswerItem[]) => {
+  if (!quizData.value?.quizId || !classExperimentId) {
     toast.add({ severity: 'error', summary: '错误', detail: '缺少必要参数', life: 3000 })
     return
   }
 
   await submitMutation.mutateAsync({
     quizId: quizData.value.quizId,
-    answers: answers as { topicId?: number; answer?: string }[],
-    classCode,
+    answers,
+    classExperimentId,
   })
 
   // 刷新数据
