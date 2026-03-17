@@ -2,11 +2,7 @@
   <MobileLayout title="我的课程">
     <div class="space-y-4">
       <!-- 课程列表 -->
-      <Card>
-        <template #content>
-          <CourseList @select="handleSelectCourse" />
-        </template>
-      </Card>
+      <CourseList @select="handleSelectCourse" />
     </div>
   </MobileLayout>
 </template>
