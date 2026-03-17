@@ -92,19 +92,18 @@ const route = useRoute()
 const toast = useToast()
 
 // 从路由参数获取 classExperimentId
-const classExperimentId = computed(() => {
+const classExperimentId = (() => {
   const id = route.query.classExperimentId as string | undefined
   return id ? Number(id) : undefined
-})
+})()
 
 // 班级代码（从路由 query 获取）
-const classCode = computed(() => {
-  const code = route.query.classCode as string | undefined
-  return code || ''
-})
+const classCode = (route.query.classCode as string | undefined) || ''
 
-const quizQueryByClassExperimentId = useQueryCurrentQuiz(classExperimentId, {
-  enable: computed(() => !!classExperimentId.value)
+const classExperimentIdRef = ref(classExperimentId)
+
+const quizQueryByClassExperimentId = useQueryCurrentQuiz(classExperimentIdRef, {
+  enable: ref(!!classExperimentId)
 })
 
 const quizQuery = computed(() => quizQueryByClassExperimentId)
@@ -114,7 +113,7 @@ const quizData = computed(() => quizQuery.value.data.value)
 const submitMutation = useSubmitQuiz()
 
 const handleSubmitQuiz = async (answers: { topicId?: number; answer?: string }[]) => {
-  if (!quizData.value?.quizId || !classCode.value) {
+  if (!quizData.value?.quizId || !classCode) {
     toast.add({ severity: 'error', summary: '错误', detail: '缺少必要参数', life: 3000 })
     return
   }
@@ -122,7 +121,7 @@ const handleSubmitQuiz = async (answers: { topicId?: number; answer?: string }[]
   await submitMutation.mutateAsync({
     quizId: quizData.value.quizId,
     answers: answers as { topicId?: number; answer?: string }[],
-    classCode: classCode.value,
+    classCode,
   })
 
   // 刷新数据
