@@ -55,7 +55,7 @@ export interface TableDataCollectionFields {
 export interface TopicProcedureFields {
   isRandom: boolean
   topicNumber: number | null
-  topicTags: string[]
+  topicTags: number[]
   teacherSelectedTopicIdsStr: string
 }
 
@@ -80,7 +80,7 @@ export interface ProcedureFormData extends BaseProcedureFields {
   // 题库答题步骤字段
   isRandom: boolean
   topicNumber: number | null
-  topicTags: string[]
+  topicTags: number[]
   teacherSelectedTopicIdsStr: string
 }
 

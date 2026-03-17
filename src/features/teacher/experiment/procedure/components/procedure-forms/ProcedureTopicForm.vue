@@ -19,48 +19,54 @@
         />
       </div>
 
-      <!-- 三类标签选择：学科、难度、自定义各选一个 -->
+      <!-- 三类标签选择：学科、难度、自定义支持多选 -->
       <div class="grid grid-cols-3 gap-3">
         <div>
           <label class="mb-2 block text-sm font-medium text-slate-700">
             学科标签 
           </label>
-          <Select
-            v-model="selectedSubjectTagId"
+          <MultiSelect
+            v-model="selectedSubjectTagIds"
             :options="subjectTagOptions"
             option-label="label"
             option-value="value"
             placeholder="请选择学科"
             :loading="isLoadingTags"
             class="w-full"
+            display="chip"
+            filter
           />
         </div>
         <div>
           <label class="mb-2 block text-sm font-medium text-slate-700">
             难度标签 
           </label>
-          <Select
-            v-model="selectedDifficultyTagId"
+          <MultiSelect
+            v-model="selectedDifficultyTagIds"
             :options="difficultyTagOptions"
             option-label="label"
             option-value="value"
             placeholder="请选择难度"
             :loading="isLoadingTags"
             class="w-full"
+            display="chip"
+            filter
           />
         </div>
         <div>
           <label class="mb-2 block text-sm font-medium text-slate-700">
             自定义标签 
           </label>
-          <Select
-            v-model="selectedCustomTagId"
+          <MultiSelect
+            v-model="selectedCustomTagIds"
             :options="customTagOptions"
             option-label="label"
             option-value="value"
             placeholder="请选择自定义标签"
             :loading="isLoadingTags"
             class="w-full"
+            display="chip"
+            filter
           />
         </div>
       </div>
@@ -157,33 +163,64 @@ watch(selectedTopics, (ids) => {
   teacherSelectedTopicIdsStr.value = ids.join(',')
 }, { deep: true })
 
-// 三类标签各选一个
-const selectedSubjectTagId = ref<number | null>(null)
-const selectedDifficultyTagId = ref<number | null>(null)
-const selectedCustomTagId = ref<number | null>(null)
+// 三类标签支持多选
+const selectedSubjectTagIds = ref<number[]>([])
+const selectedDifficultyTagIds = ref<number[]>([])
+const selectedCustomTagIds = ref<number[]>([])
+
+function isSameNumberArray(a: number[], b: number[]) {
+  return a.length === b.length && a.every((value, index) => value === b[index])
+}
+
+function collectTagIdsByType(ids: number[]) {
+  if (!tags.value) {
+    return {
+      subject: [] as number[],
+      difficulty: [] as number[],
+      custom: [] as number[],
+    }
+  }
+
+  const grouped = {
+    subject: [] as number[],
+    difficulty: [] as number[],
+    custom: [] as number[],
+  }
+
+  ids.forEach((id) => {
+    const tag = tags.value?.find(t => t.id === id)
+    if (!tag) return
+
+    if (tag.type === TAG_TYPE.SUBJECT) grouped.subject.push(id)
+    else if (tag.type === TAG_TYPE.DIFFICULTY) grouped.difficulty.push(id)
+    else if (tag.type === TAG_TYPE.CUSTOM) grouped.custom.push(id)
+  })
+
+  return grouped
+}
 
 // 初始化：从 topicTags 数组解析各类型标签
-watch(topicTags, (ids) => {
-  if (ids.length === 0) return
-  // 根据 tags 数据确定每个 ID 对应的类型
-  ids.forEach(id => {
-    const tag = tags.value?.find(t => t.id === id)
-    if (tag) {
-      if (tag.type === TAG_TYPE.SUBJECT) selectedSubjectTagId.value = id
-      else if (tag.type === TAG_TYPE.DIFFICULTY) selectedDifficultyTagId.value = id
-      else if (tag.type === TAG_TYPE.CUSTOM) selectedCustomTagId.value = id
-    }
-  })
-}, { immediate: true })
+watch([topicTags, tags], ([ids]) => {
+  const grouped = collectTagIdsByType(ids)
+
+  if (!isSameNumberArray(selectedSubjectTagIds.value, grouped.subject)) {
+    selectedSubjectTagIds.value = grouped.subject
+  }
+  if (!isSameNumberArray(selectedDifficultyTagIds.value, grouped.difficulty)) {
+    selectedDifficultyTagIds.value = grouped.difficulty
+  }
+  if (!isSameNumberArray(selectedCustomTagIds.value, grouped.custom)) {
+    selectedCustomTagIds.value = grouped.custom
+  }
+}, { immediate: true, deep: true })
 
 // 同步三类标签到父组件
-watch([selectedSubjectTagId, selectedDifficultyTagId, selectedCustomTagId], ([subject, difficulty, custom]) => {
-  const ids: number[] = []
-  if (subject !== null) ids.push(subject)
-  if (difficulty !== null) ids.push(difficulty)
-  if (custom !== null) ids.push(custom)
-  topicTags.value = ids
-})
+watch([selectedSubjectTagIds, selectedDifficultyTagIds, selectedCustomTagIds], ([subject, difficulty, custom]) => {
+  const ids = [...subject, ...difficulty, ...custom]
+  if (!isSameNumberArray(topicTags.value, ids)) {
+    topicTags.value = ids
+  }
+}, { deep: true })
 
 // 按类型过滤标签选项
 const subjectTagOptions = computed(() => {
