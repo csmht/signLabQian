@@ -48,8 +48,8 @@
       <Column key="timeConfig" header="时间配置">
         <template #body="slotProps">
           <div class="text-xs space-y-1">
-            <div class="text-slate-600">上课后 {{ slotProps.data.offsetMinutes ?? 0 }} 分钟</div>
-            <div class="text-slate-600">持续 {{ slotProps.data.durationMinutes ?? '-' }} 分钟</div>
+            <div class="text-slate-600">{{ formatOffsetDescription(slotProps.data.offsetMinutes ?? 0) }}</div>
+            <div class="text-slate-600">{{ formatDurationDescription(slotProps.data.durationMinutes) }}</div>
           </div>
         </template>
       </Column>
@@ -81,6 +81,7 @@ import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 import { useDeleteProcedure } from '@/features/teacher/experiment/procedure/hooks/useMutateProcedureDelete'
+import { formatDurationDescription, formatOffsetDescription } from '@/features/teacher/experiment/utils'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import ProcedureFormDialog from './ProcedureFormDialog.vue'
 
