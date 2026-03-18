@@ -21,31 +21,31 @@
     <TabPanels>
       <!-- 签到管理 -->
       <TabPanel value="attendance" lazy>
-        <AttendanceTab v-if="classCode && experimentIdForQuery && activeTab === 'attendance'" :class-experiment-id="classExperimentId" />
+        <AttendanceTab v-if="activeTab === 'attendance'" :class-experiment-id="classExperimentId" />
       </TabPanel>
 
       <!-- 学生批改 -->
       <TabPanel value="grading" lazy>
-        <GradingTab v-if="classCode && courseId && experimentIdForStats && activeTab === 'grading'"
-          :class-code="classCode" :course-id="courseId" :experiment-id="experimentIdForStats" :enable="true" />
+        <GradingTab v-if="classCode && courseId && experimentId && activeTab === 'grading'"
+          :class-code="classCode" :course-id="courseId" :experiment-id="experimentId" :enable="true" />
       </TabPanel>
 
       <!-- 步骤列表 -->
       <TabPanel value="procedures" lazy>
-        <ProcedureListTab v-if="experimentIdForStats && activeTab === 'procedures'"
-          :experiment-id="experimentIdForStats" :class-experiment-id="classExperimentId" :class-code="classCode" />
+        <ProcedureListTab v-if="experimentId && activeTab === 'procedures'"
+          :experiment-id="experimentId" :class-experiment-id="classExperimentId" :class-code="classCode" />
       </TabPanel>
 
       <!-- 延长记录 -->
       <TabPanel value="extensions" lazy>
-        <ExtensionRecordsTab v-if="experimentIdForStats && activeTab === 'extensions'"
-          :experiment-id="experimentIdForStats" :class-experiment-id="classExperimentId" />
+        <ExtensionRecordsTab v-if="experimentId && activeTab === 'extensions'"
+          :experiment-id="experimentId" :class-experiment-id="classExperimentId" />
       </TabPanel>
 
       <!-- 步骤统计 -->
       <TabPanel value="statistics" lazy>
-        <StatisticsTab v-if="classCode && experimentIdForStats && activeTab === 'statistics'" :class-code="classCode"
-          :experiment-id="experimentIdForStats" :enable="true" />
+        <StatisticsTab v-if="classCode && experimentId && activeTab === 'statistics'" :class-code="classCode"
+          :experiment-id="experimentId" :enable="true" />
       </TabPanel>
 
       <!-- 课堂小测 -->
@@ -134,13 +134,8 @@ const activeTab = computed({
     })
   }
 })
-// 实验 ID(用于查询)
-const experimentIdForQuery = computed(() => {
-  const id = route.query.experimentId
-  return id ? String(id) : ''
-})
 
-const experimentIdForStats = computed(() => {
+const experimentId = computed(() => {
   const id = route.query.experimentId
   return id ? Number(id) : undefined
 })

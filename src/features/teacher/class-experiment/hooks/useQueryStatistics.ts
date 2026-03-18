@@ -14,7 +14,6 @@ import client from '@/core/api/config'
 export function useQueryStatistics(
   classCode: Ref<string | undefined>,
   experimentId: Ref<number | undefined>,
-  options?: { enable?: Ref<boolean> }
 ) {
   return useQuery({
     queryKey: computed(() => ['class-experiment-statistics', unref(classCode), unref(experimentId)]),
@@ -27,7 +26,7 @@ export function useQueryStatistics(
         client,
       }),
     select: (res): ClassExperimentStatisticsResponse | undefined => res.data?.data,
-    enabled: computed(() => !!unref(options?.enable) && !!unref(classCode) && !!unref(experimentId)),
+    enabled: computed(() =>  !!unref(classCode) && !!unref(experimentId)),
   })
 }
 

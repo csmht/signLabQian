@@ -159,7 +159,6 @@ import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/pr
 interface Props {
   classCode: string
   experimentId?: number
-  enable: boolean
 }
 
 const props = defineProps<Props>()
@@ -184,7 +183,6 @@ const emit = defineEmits<{
 const statisticsQuery = useQueryStatistics(
   computed(() => props.classCode),
   computed(() => props.experimentId),
-  { enable: computed(() => props.enable) }
 )
 
 const proceduresQuery = useQueryProceduresByExperiment(computed(() => props.experimentId))
