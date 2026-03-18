@@ -10,7 +10,7 @@ import type { RouteNamedMap } from "vue-router/auto-routes";
 type PublicRoute = keyof RouteNamedMap & ("/" | "/login");
 export const baseURL = import.meta.env.DEV
   ? import.meta.env.VITE_PROXY_PREFIX
-  : import.meta.env.VITE_BASE_API;
+  : import.meta.env.VITE_BACK_API;
 /**
  * 创建 axios 实例
  */
