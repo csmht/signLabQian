@@ -86,7 +86,6 @@ export function useEndClassroomQuiz() {
  */
 export function useQueryClassroomQuizStatistics(
   quizId: Ref<number | undefined>,
-  options?: { enable?: Ref<boolean> }
 ) {
   return useQuery({
     queryKey: computed(() => ['classroom-quiz-statistics', unref(quizId)]),
@@ -96,7 +95,7 @@ export function useQueryClassroomQuizStatistics(
         client,
       }),
     select: (res) => res.data?.data,
-    enabled: computed(() => !!unref(options?.enable) && !!unref(quizId)),
+    enabled: computed(() => !!unref(quizId)),
   })
 }
 

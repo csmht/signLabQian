@@ -3,7 +3,7 @@
     <div v-if="statisticsQuery.isLoading.value" class="flex justify-center p-8">
       <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
     </div>
-    <div v-else-if="!statisticsData" class="text-center p-8 text-slate-500">
+    <div v-else-if="!statisticsQuery.data.value" class="text-center p-8 text-slate-500">
       暂无统计数据
     </div>
     <div v-else class="space-y-6">
@@ -11,36 +11,36 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="rounded-lg bg-slate-50 p-4">
           <div class="text-sm text-slate-500">总参与人数</div>
-          <div class="text-2xl font-bold text-slate-900">{{ statisticsData.totalParticipants || 0 }}</div>
+          <div class="text-2xl font-bold text-slate-900">{{ statisticsQuery.data.value?.totalParticipants  }}</div>
         </div>
         <div class="rounded-lg bg-slate-50 p-4">
           <div class="text-sm text-slate-500">已提交人数</div>
-          <div class="text-2xl font-bold text-slate-900">{{ statisticsData.submittedCount || 0 }}</div>
+          <div class="text-2xl font-bold text-slate-900">{{ statisticsQuery.data.value?.submittedCount  }}</div>
         </div>
         <div class="rounded-lg bg-slate-50 p-4">
           <div class="text-sm text-slate-500">完成率</div>
-          <div class="text-2xl font-bold text-slate-900">{{ formatPercent(statisticsData.completionRate) }}</div>
+          <div class="text-2xl font-bold text-slate-900">{{ formatPercent(statisticsQuery.data.value?.completionRate) }}</div>
         </div>
         <div class="rounded-lg bg-slate-50 p-4">
           <div class="text-sm text-slate-500">平均分</div>
-          <div class="text-2xl font-bold text-slate-900">{{ statisticsData.averageScore?.toFixed(1) || '0.0' }}</div>
+          <div class="text-2xl font-bold text-slate-900">{{ statisticsQuery.data.value?.averageScore?.toFixed(1)  }}</div>
         </div>
         <div class="rounded-lg bg-slate-50 p-4">
           <div class="text-sm text-slate-500">正确率</div>
-          <div class="text-2xl font-bold text-slate-900">{{ formatPercent(statisticsData.correctRate) }}</div>
+          <div class="text-2xl font-bold text-slate-900">{{ formatPercent(statisticsQuery.data.value?.correctRate) }}</div>
         </div>
         <div class="rounded-lg bg-slate-50 p-4">
           <div class="text-sm text-slate-500">状态</div>
-          <div class="text-lg font-medium" :class="getStatusColor(statisticsData.status)">
-            {{ getStatusText(statisticsData.status) }}
+          <div class="text-lg font-medium" :class="getStatusColor(statisticsQuery.data.value?.status)">
+            {{ getStatusText(statisticsQuery.data.value?.status) }}
           </div>
         </div>
       </div>
 
       <!-- 题目统计 -->
-      <div v-if="statisticsData.topicStatistics && statisticsData.topicStatistics.length > 0">
+      <div v-if="statisticsQuery.data.value?.topicStatistics && statisticsQuery.data.value.topicStatistics.length > 0">
         <h3 class="text-lg font-semibold text-slate-900 mb-3">题目统计</h3>
-        <DataTable :value="statisticsData.topicStatistics" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
+        <DataTable :value="statisticsQuery.data.value.topicStatistics" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
           <Column field="number" header="题号" style="width: 80px" />
           <Column field="type" header="题型" style="width: 100px">
             <template #body="slotProps">
@@ -66,9 +66,9 @@
       </div>
 
       <!-- 学生答题列表 -->
-      <div v-if="statisticsData.studentAnswers && statisticsData.studentAnswers.length > 0">
+      <div v-if="statisticsQuery.data.value?.studentAnswers && statisticsQuery.data.value.studentAnswers.length > 0">
         <h3 class="text-lg font-semibold text-slate-900 mb-3">学生答题列表</h3>
-        <DataTable :value="statisticsData.studentAnswers" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
+        <DataTable :value="statisticsQuery.data.value.studentAnswers" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
           <Column field="studentUsername" header="学号" style="width: 120px" />
           <Column field="classCode" header="班级" style="width: 100px" />
           <Column field="score" header="得分" style="width: 80px">
@@ -139,7 +139,7 @@
 
       <!-- 题目详情 -->
       <div v-if="detailData.topics && detailData.topics.length > 0" class="space-y-4">
-        <div v-for="topic in detailData.topics" :key="topic.topicId" class="rounded-lg border p-4">
+        <div v-for="topic in detailData.topics.filter(t=>t.studentAnswer !== null)" :key="topic.topicId" class="rounded-lg border p-4">
           <div class="mb-2 flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="rounded bg-slate-100 px-2 py-1 text-sm font-medium">{{ topic.number }}</span>
@@ -151,6 +151,16 @@
             </span>
           </div>
           <div class="mb-2 text-sm" v-html="topic.content"></div>
+          <div v-if="topic.choices && topic.choices.length > 0" class="mb-3 space-y-2 text-sm">
+            <div
+              v-for="choice in topic.choices"
+              :key="choice.optionKey"
+              class="flex items-start gap-2 rounded-md bg-slate-50 px-3 py-2"
+            >
+              <span class="font-medium text-slate-700">{{ choice.optionKey }}.</span>
+              <span class="flex-1 text-slate-700" v-html="choice.optionContent"></span>
+            </div>
+          </div>
           <div class="grid grid-cols-2 gap-4 text-sm">
             <div>
               <span class="text-slate-500">正确答案：</span>
@@ -189,10 +199,7 @@ const visible = defineModel<boolean>('visible', { default: false })
 
 const statisticsQuery = useQueryClassroomQuizStatistics(
   computed(() => props.quizId),
-  { enable: visible }
 )
-
-const statisticsData = computed(() => statisticsQuery.data.value)
 
 const detailVisible = ref(false)
 const currentStudentUsername = ref<string>()
