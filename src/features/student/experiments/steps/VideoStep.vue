@@ -5,7 +5,7 @@
       <template #content>
         <div class="space-y-2">
           <h3 class="text-base font-medium text-gray-900">{{ stepInfo?.remark || '观看实验视频' }}</h3>
-          <p class="text-sm text-gray-600">请完整观看视频，不可倍速或拖动进度条</p>
+          <p class="text-sm text-gray-600">已观看部分可回退、倍速与快进，未观看部分仅支持 1 倍速顺序播放</p>
         </div>
       </template>
     </Card>
@@ -18,7 +18,7 @@
             ref="videoRef"
             :src="videoUrl"
             controls
-            controlsList="nodownload noremoteplayback noplaybackrate noplaybackstatus"
+            controlsList="nodownload noremoteplayback"
             disablePictureInPicture
             class="w-full h-full"
             @loadedmetadata="handleVideoLoaded"
@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useQueryVideoPlayKey } from '@/features/teacher/video/hooks'
 import { useQueryProcedureDetail, useMarkVideoViewed, useQueryStudentExperimentDetail } from '../hooks'
 import { VIDEO_CONFIG } from '../constants/config'
@@ -80,6 +80,19 @@ interface Props {
   experimentId: number
   classCode: string
 }
+
+function handleGestureStart(event: Event) {
+  event.preventDefault()
+}
+
+onMounted(() => {
+  // 禁止页面缩放（防止移动端用户通过缩放来拖动进度条）
+  document.addEventListener('gesturestart', handleGestureStart)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('gesturestart', handleGestureStart)
+})
 
 const props = defineProps<Props>()
 
@@ -118,11 +131,17 @@ const videoRef = ref<HTMLVideoElement | null>(null)
 // 播放进度
 const progress = ref(0)
 
-// 记录合法的播放位置（用于防止拖动）
-const lastValidTime = ref(0)
+// 已观看的最远位置
+const maxWatchedTime = ref(0)
+
+// 标记程序内部触发的回退，避免 seek 事件循环
+const isCorrectingSeek = ref(false)
+
+// 记录被拦截快进前是否正在播放
+const shouldResumeAfterBlockedSeek = ref(false)
 
 // 是否完成
-const isCompleted = computed(() => stepInfo.value?.isLocked ?? false)
+const isCompleted = computed(() => stepInfo.value?.isCompleted ?? stepInfo.value?.isLocked ?? false)
 
 // 标记已观看 hook
 const markVideoViewed = useMarkVideoViewed()
@@ -132,8 +151,12 @@ const markVideoViewed = useMarkVideoViewed()
  */
 function handleVideoLoaded() {
   if (!videoRef.value) return
-  lastValidTime.value = 0
+
+  maxWatchedTime.value = 0
   progress.value = 0
+  isCorrectingSeek.value = false
+  shouldResumeAfterBlockedSeek.value = false
+  videoRef.value.playbackRate = 1
 }
 
 /**
@@ -142,38 +165,84 @@ function handleVideoLoaded() {
 function handleTimeUpdate() {
   if (!videoRef.value) return
 
-  const currentTime = videoRef.value.currentTime
-  const duration = videoRef.value.duration
+  const video = videoRef.value
+  const currentTime = video.currentTime
+  const duration = video.duration
 
-  // 更新合法播放位置
-  lastValidTime.value = currentTime
+  // 进入未观看区域时强制恢复为 1x
+  if (!canUseEnhancedPlayback(currentTime) && video.playbackRate !== 1) {
+    video.playbackRate = 1
+  }
 
-  // 计算播放进度百分比
-  progress.value = Math.round((currentTime / duration) * 100)
+  if (!video.seeking && currentTime > maxWatchedTime.value) {
+    maxWatchedTime.value = currentTime
+  }
+
+  progress.value = duration > 0 ? Math.round((currentTime / duration) * 100) : 0
+}
+
+function canSeekTo(time: number) {
+  return isCompleted.value || time <= maxWatchedTime.value + VIDEO_CONFIG.SEEK_TOLERANCE
+}
+
+function canUseEnhancedPlayback(time: number) {
+  return isCompleted.value || time < maxWatchedTime.value
 }
 
 /**
- * 防止拖动进度条（静默强制执行）
+ * 允许回退到已观看区域，禁止快进到未观看区域
  */
 function handleSeeking() {
   if (!videoRef.value) return
 
-  // 静默恢复到合法位置，不显示提示
-  if (Math.abs(videoRef.value.currentTime - lastValidTime.value) > VIDEO_CONFIG.SEEK_TOLERANCE) {
-    videoRef.value.currentTime = lastValidTime.value
+  const video = videoRef.value
+
+  if (isCorrectingSeek.value) {
+    return
   }
+
+  const targetTime = video.currentTime
+  if (canSeekTo(targetTime)) {
+    return
+  }
+
+  shouldResumeAfterBlockedSeek.value = !video.paused && !video.ended
+
+  if (shouldResumeAfterBlockedSeek.value) {
+    video.pause()
+  }
+
+  if (video.playbackRate !== 1) {
+    video.playbackRate = 1
+  }
+
+  isCorrectingSeek.value = true
+  video.currentTime = maxWatchedTime.value
 }
 
 /**
- * 拖动完成后再次确认位置
+ * 内部纠正 seek 后恢复状态
  */
 function handleSeeked() {
   if (!videoRef.value) return
 
-  // 双重保险：确保恢复到合法位置
-  if (Math.abs(videoRef.value.currentTime - lastValidTime.value) > VIDEO_CONFIG.SEEK_TOLERANCE) {
-    videoRef.value.currentTime = lastValidTime.value
+  const video = videoRef.value
+
+  if (!isCorrectingSeek.value) {
+    return
   }
+
+  isCorrectingSeek.value = false
+
+  if (shouldResumeAfterBlockedSeek.value) {
+    shouldResumeAfterBlockedSeek.value = false
+    void video.play().catch(() => {
+      // 浏览器可能阻止自动恢复播放，这里静默忽略
+    })
+    return
+  }
+
+  shouldResumeAfterBlockedSeek.value = false
 }
 
 /**
@@ -192,8 +261,7 @@ function handleKeyDown(event: KeyboardEvent) {
 function handleRateChange() {
   if (!videoRef.value) return
 
-  // 静默强制保持 1x 倍速，不显示提示
-  if (videoRef.value.playbackRate !== 1) {
+  if (!canUseEnhancedPlayback(videoRef.value.currentTime) && videoRef.value.playbackRate !== 1) {
     videoRef.value.playbackRate = 1
   }
 }
