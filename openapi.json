@@ -3281,64 +3281,6 @@
         ]
       }
     },
-    "/api/teacher/students/{studentUsername}/experiments/{experimentId}/procedures": {
-      "get": {
-        "summary": "查询学生在指定班级实验中的步骤完成情况",
-        "deprecated": false,
-        "description": "",
-        "tags": [
-          "教师学生查询控制器"
-        ],
-        "parameters": [
-          {
-            "name": "studentUsername",
-            "in": "path",
-            "description": "学生用户名",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "experimentId",
-            "in": "path",
-            "description": "实验ID",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "classCode",
-            "in": "query",
-            "description": "班级编号",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseStudentProcedureCompletionResponse",
-                  "description": "步骤完成情况"
-                }
-              }
-            },
-            "headers": {}
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
     "/api/teacher/students/{studentUsername}/procedures/{procedureId}": {
       "get": {
         "summary": "查询学生在指定步骤的完成详情",
@@ -3384,55 +3326,6 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseStudentProcedureDetailCompletionResponse",
                   "description": "步骤完成详情"
-                }
-              }
-            },
-            "headers": {}
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/teacher/students/classes/{classCode}/experiments/{experimentId}/statistics": {
-      "get": {
-        "summary": "查询班级实验完成统计",
-        "deprecated": false,
-        "description": "",
-        "tags": [
-          "教师学生查询控制器"
-        ],
-        "parameters": [
-          {
-            "name": "classCode",
-            "in": "path",
-            "description": "班级编号",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "experimentId",
-            "in": "path",
-            "description": "实验ID",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseClassExperimentStatisticsResponse",
-                  "description": "班级实验完成统计"
                 }
               }
             },
@@ -4205,64 +4098,6 @@
         ]
       }
     },
-    "/api/teacher/procedure-submissions/class/{classCode}": {
-      "get": {
-        "summary": "查询班级的实验步骤列表",
-        "deprecated": false,
-        "description": "",
-        "tags": [
-          "教师实验步骤批改控制器"
-        ],
-        "parameters": [
-          {
-            "name": "classCode",
-            "in": "path",
-            "description": "班级编号",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "experimentId",
-            "in": "query",
-            "description": "实验ID（可选）",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "submissionStatus",
-            "in": "query",
-            "description": "提交状态（可选）",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListStudentProcedureSubmissionResponse",
-                  "description": "实验步骤列表"
-                }
-              }
-            },
-            "headers": {}
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
     "/api/teacher/procedure-submissions/{submissionId}": {
       "get": {
         "summary": "查看实验步骤详情",
@@ -4389,55 +4224,6 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseListStudentProcedureSubmissionResponse",
                   "description": "实验步骤列表"
-                }
-              }
-            },
-            "headers": {}
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/teacher/attendance/list": {
-      "get": {
-        "summary": "查询指定班级实验的签到情况",
-        "deprecated": false,
-        "description": "返回分类后的签到列表：非跨班签到、跨班签到、未签到",
-        "tags": [
-          "教师签到记录控制器"
-        ],
-        "parameters": [
-          {
-            "name": "classCode",
-            "in": "query",
-            "description": "班级ID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "experimentId",
-            "in": "query",
-            "description": "实验ID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseAttendanceListResponse",
-                  "description": "签到列表响应"
                 }
               }
             },
