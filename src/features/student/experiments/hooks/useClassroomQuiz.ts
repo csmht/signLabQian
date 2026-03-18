@@ -17,21 +17,6 @@ import type {
 import client from '@/core/api/config'
 import { toast } from '@/core/utils/toast'
 
-function isExpectedCurrentQuizError(error: unknown) {
-  if (!(error instanceof Error)) {
-    return false
-  }
-
-  const message = error.message
-  return [
-    '暂无小测',
-    '没有进行中的小测',
-    '小测未开始',
-    '小测已结束',
-    '班级实验',
-    '不匹配',
-  ].some(keyword => message.includes(keyword))
-}
 
 /**
  * 查询当前进行中的小测
@@ -43,25 +28,17 @@ export function useQueryCurrentQuiz(
   return useQuery({
     queryKey: computed(() => ['current-classroom-quiz', unref(classExperimentId)]),
     queryFn: async () => {
-      try {
-        const response = await getApiStudentClassroomQuizCurrent({
-          query: {
-            classExperimentId: unref(classExperimentId)!,
-          },
-          client,
-        })
-
-        return response.data?.data
-      } catch (error) {
-        if (isExpectedCurrentQuizError(error)) {
-          return undefined
-        }
-
-        throw error
-      }
+      const response = await getApiStudentClassroomQuizCurrent({
+        query: {
+          classExperimentId: unref(classExperimentId)!,
+        },
+        client,
+      })
+      return response
     },
     enabled: computed(() => !!unref(options?.enable) && !!unref(classExperimentId)),
     retry: false,
+    select: (res) => res.data?.data,
   })
 }
 
