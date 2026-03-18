@@ -41,21 +41,35 @@
       <div v-if="statisticsQuery.data.value?.topicStatistics && statisticsQuery.data.value.topicStatistics.length > 0">
         <h3 class="text-lg font-semibold text-slate-900 mb-3">题目统计</h3>
         <DataTable :value="statisticsQuery.data.value.topicStatistics" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
-          <Column field="number" header="题号" style="width: 80px" />
-          <Column field="type" header="题型" style="width: 100px">
-            <template #body="slotProps">
-              {{ getTopicTypeText(slotProps.data.type) }}
+          <Column field="type" header="题型" >
+            <template #body="slotProps:{data: TopicStatistics}">
+              <Tag>{{ getTopicTypeText(slotProps.data.type) }}</Tag>
             </template>
           </Column>
           <Column field="content" header="题目内容">
             <template #body="slotProps">
-              <div class="line-clamp-2 text-sm">{{ stripHtml(slotProps.data.content) }}</div>
+              <div class="space-y-2 py-1">
+                <div class="line-clamp-2 text-sm">{{ stripHtml(slotProps.data.content) }}</div>
+                <div
+                  v-if="isChoiceTopic(slotProps.data.type) && getTopicChoices(slotProps.data).length > 0"
+                  class="space-y-1 text-xs text-slate-600"
+                >
+                  <div
+                    v-for="choice in getTopicChoices(slotProps.data)"
+                    :key="choice.optionKey"
+                    class="flex items-start gap-2 rounded bg-slate-50 px-2 py-1"
+                  >
+                    <span class="font-medium text-slate-700">{{ choice.optionKey }}.</span>
+                    <span class="flex-1" v-html="choice.optionContent"></span>
+                  </div>
+                </div>
+              </div>
             </template>
           </Column>
-          <Column field="correctAnswer" header="正确答案" style="width: 120px" />
-          <Column field="correctCount" header="答对人数" style="width: 100px" />
-          <Column field="incorrectCount" header="答错人数" style="width: 100px" />
-          <Column field="correctRate" header="正确率" style="width: 100px">
+          <Column field="correctAnswer" header="正确答案"  />
+          <Column field="correctCount" header="答对人数"  />
+          <Column field="incorrectCount" header="答错人数"  />
+          <Column field="correctRate" header="正确率" >
             <template #body="slotProps">
               <span :class="slotProps.data.correctRate && slotProps.data.correctRate >= 0.6 ? 'text-green-600' : 'text-red-600'">
                 {{ formatPercent(slotProps.data.correctRate) }}
@@ -73,7 +87,7 @@
           <Column field="classCode" header="班级" style="width: 100px" />
           <Column field="score" header="得分" style="width: 80px">
             <template #body="slotProps">
-              <span class="font-medium">{{ slotProps.data.score?.toFixed(1) || '0.0' }}</span>
+              <span class="font-medium">{{ slotProps.data.score?.toFixed(1) }}</span>
             </template>
           </Column>
           <Column field="isCorrect" header="全对" style="width: 80px">
@@ -189,6 +203,7 @@ import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 import Dialog from 'primevue/dialog'
 import dayjs from 'dayjs'
+import type { TopicChoice, TopicStatistics } from '@/core/api/generated'
 import { useQueryClassroomQuizStatistics, useQueryStudentQuizDetail } from '../hooks/useClassroomQuiz'
 
 const props = defineProps<{
@@ -214,7 +229,7 @@ const detailData = computed(() => detailQuery.data.value)
 
 const formatPercent = (value?: number | null) => {
   if (value === undefined || value === null) return '0%'
-  return `${(value * 100).toFixed(1)}%`
+  return `${value}%`
 }
 
 const getStatusText = (status?: number) => {
@@ -244,6 +259,16 @@ const getTopicTypeText = (type?: number) => {
     case 5: return '简答题'
     default: return '未知'
   }
+}
+
+type TopicStatisticsWithChoices = TopicStatistics & {
+  choices?: TopicChoice[]
+}
+
+const isChoiceTopic = (type?: number) => type === 1 || type === 2
+
+const getTopicChoices = (topic?: TopicStatistics | null) => {
+  return (topic as TopicStatisticsWithChoices | undefined)?.choices ?? []
 }
 
 const stripHtml = (html?: string) => {
