@@ -21,8 +21,7 @@
     <TabPanels>
       <!-- 签到管理 -->
       <TabPanel value="attendance" lazy>
-        <AttendanceTab v-if="classCode && experimentIdForQuery && activeTab === 'attendance'" :class-code="classCode"
-          :experiment-id="experimentIdForQuery" :enable="true" :class-experiment-id="classExperimentId" />
+        <AttendanceTab v-if="classCode && experimentIdForQuery && activeTab === 'attendance'" :class-experiment-id="classExperimentId" />
       </TabPanel>
 
       <!-- 学生批改 -->

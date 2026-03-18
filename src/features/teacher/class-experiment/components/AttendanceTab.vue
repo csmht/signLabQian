@@ -112,16 +112,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { StudentAttendanceInfo, AttendanceListResponse } from '@/core/api/generated'
-import { useQueryAttendanceList } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
+import { useQueryAttendanceListByClassExperimentId } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
 import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attendance/hooks/useMutateAttendanceUpdate'
 import { ATTENDANCE_STATUS, ATTENDANCE_STATUS_OPTIONS } from '@/features/teacher/experiment/attendance/constants'
 import PublishAttendanceDialog from '@/features/teacher/class-experiment/components/PublishAttendanceDialog.vue'
 import dayjs from 'dayjs'
 
 interface Props {
-  classCode: string
-  experimentId: string
-  enable: boolean
   classExperimentId: number
 }
 
@@ -129,11 +126,7 @@ const props = defineProps<Props>()
 
 const publishDialogVisible = ref(false)
 
-const attendanceList = useQueryAttendanceList({
-  classCode: computed(() => props.classCode),
-  experimentId: computed(() => props.experimentId),
-  enable: computed(() => props.enable),
-})
+const attendanceList = useQueryAttendanceListByClassExperimentId(props.classExperimentId)
 
 const updateMutation = useUpdateAttendanceSuccess()
 
