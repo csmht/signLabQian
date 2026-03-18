@@ -11,7 +11,6 @@ import {
   getApiTeacherStudentsByStudentUsernameProceduresTopicByProcedureIdUncompleted,
   getApiTeacherStudentsByStudentUsernameProceduresTimedQuizByProcedureIdCompleted,
   getApiTeacherStudentsByStudentUsernameProceduresTimedQuizByProcedureIdUncompleted,
-  getApiTeacherStudentsByStudentUsernameProceduresByProcedureId,
 } from '@/core/api/generated'
 import { type Ref, unref, computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -63,45 +62,3 @@ export function useQueryStudentProcedureDetail(
     enabled: computed(() => unref(options?.enable) && !!unref(studentUsername) && !!unref(procedureId) && !!unref(courseId) && !!unref(experimentId)),
   })
 }
-
-/**
- * 查询学生步骤完成详情（通用 API，用于批改时查看详情）
- * @param studentUsername 学生用户名
- * @param procedureId 步骤 ID
- * @param classCode 班级编号
- * @param options 配置选项
- */
-export function useQueryStudentProcedureCompletionDetail(
-  studentUsername: Ref<string | undefined>,
-  procedureId: Ref<number | undefined>,
-  classCode: Ref<string | undefined>,
-  options?: { enable?: Ref<boolean> },
-) {
-  return useQuery({
-    queryKey: computed(() => [
-      'student-procedure-completion-detail',
-      unref(studentUsername),
-      unref(procedureId),
-      unref(classCode),
-    ]),
-    queryFn: () =>
-      getApiTeacherStudentsByStudentUsernameProceduresByProcedureId({
-        path: {
-          studentUsername: unref(studentUsername)!,
-          procedureId: unref(procedureId)!,
-        },
-        query: { classCode: unref(classCode)! },
-        client,
-      }),
-    select: (res) => res.data?.data,
-    enabled: computed(
-      () =>
-        !!unref(options?.enable) &&
-        !!unref(studentUsername) &&
-        !!unref(procedureId) &&
-        !!unref(classCode),
-    ),
-  })
-}
-
-

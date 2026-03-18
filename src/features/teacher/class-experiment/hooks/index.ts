@@ -5,7 +5,7 @@
 export { useQueryClassExperiments } from './useQueryClassExperiments'
 export { useQueryClassStudents } from './useQueryClassStudents'
 export { useQueryStudentSubmissions } from './useQueryStudentSubmissions'
-export { useQueryStudentProcedureDetail, useQueryStudentProcedureCompletionDetail } from './useQueryStudentProcedureDetail'
+export { useQueryStudentProcedureDetail } from './useQueryStudentProcedureDetail'
 export { useQuerySubmissionDetail } from './useQuerySubmissionDetail'
 export { useGradeSubmission } from './useGradeSubmission'
 export { useStudentList } from './useStudentList'
