@@ -29,7 +29,7 @@
         <Column key="actions" header="操作">
           <template #body="slotProps">
             <div class="flex gap-2">
-              <Button icon="pi-pencil" outlined size="small"
+              <Button icon="pi pi-pencil" outlined size="small"
                 @click="navigateToExperimentEdit(router, slotProps.data)" />
               <Button icon="pi pi-trash" outlined severity="danger" size="small" @click="handleDelete(slotProps.data)"
                 :loading="deleteMutation.isPending.value" />
