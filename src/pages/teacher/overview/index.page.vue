@@ -30,16 +30,17 @@
                 <p class="text-sm text-slate-600">课程总数</p>
                 <p class="text-xl font-bold text-slate-900">
                   <span v-if="isLoading">...</span>
-                  <span v-else>{{ courses?.total ?? 0 }}</span>
+                  <span v-else data-testid="course-total">{{ courses?.total ?? 0 }}</span>
                 </p>
               </div>
             </div>
             <Button v-if="courses && courses.total > 5" label="查看更多" size="small" text
               @click="router.push('/teacher/courses')" />
           </div>
-          <div class="space-y-2">
+          <div class="space-y-2" data-testid="course-preview-list">
             <div v-if="isLoading" class="text-sm text-slate-400">加载中...</div>
             <div v-else-if="courses?.records?.length" v-for="course in courses.records" :key="course.id"
+              data-testid="course-preview-item"
               class="flex items-center justify-between rounded-lg border border-slate-100 p-2 hover:bg-slate-50 cursor-pointer"
               @click="handleViewCourse(course)">
               <span class="text-sm text-slate-700">{{ course.courseName }}</span>
@@ -64,16 +65,17 @@
                 <p class="text-sm text-slate-600">实验总数</p>
                 <p class="text-xl font-bold text-slate-900">
                   <span v-if="isLoading">...</span>
-                  <span v-else>{{ experiments?.total ?? 0 }}</span>
+                  <span v-else data-testid="experiment-total">{{ experiments?.total ?? 0 }}</span>
                 </p>
               </div>
             </div>
             <Button v-if="experiments && experiments.total > 5" label="查看更多" size="small" text
               @click="router.push('/teacher/experiments')" />
           </div>
-          <div class="space-y-2">
+          <div class="space-y-2" data-testid="experiment-preview-list">
             <div v-if="isLoading" class="text-sm text-slate-400">加载中...</div>
             <div v-else-if="experiments?.records?.length" v-for="experiment in experiments.records" :key="experiment.id"
+              data-testid="experiment-preview-item"
               class="flex items-center justify-between rounded-lg border border-slate-100 p-2 hover:bg-slate-50 cursor-pointer"
               @click="handleViewExperiment(experiment)">
               <span class="text-sm text-slate-700">{{ experiment.experimentName }}</span>
@@ -98,16 +100,17 @@
                 <p class="text-sm text-slate-600">班级总数</p>
                 <p class="text-xl font-bold text-slate-900">
                   <span v-if="isLoading">...</span>
-                  <span v-else>{{ classes?.total ?? 0 }}</span>
+                  <span v-else data-testid="class-total">{{ classes?.total ?? 0 }}</span>
                 </p>
               </div>
             </div>
             <Button v-if="classes && classes.total > 5" label="查看更多" size="small" text
               @click="router.push('/teacher/classes')" />
           </div>
-          <div class="space-y-2">
+          <div class="space-y-2" data-testid="class-preview-list">
             <div v-if="isLoading" class="text-sm text-slate-400">加载中...</div>
             <div v-else-if="classes?.records?.length" v-for="cls in classes.records" :key="cls.classCode"
+              data-testid="class-preview-item"
               class="flex items-center justify-between rounded-lg border border-slate-100 p-2 hover:bg-slate-50 cursor-pointer"
               @click="handleViewClass(cls)">
               <span class="text-sm text-slate-700">{{ cls.className }}</span>

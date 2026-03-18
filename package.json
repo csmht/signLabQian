@@ -14,7 +14,10 @@
     "typecheck:test": "vue-tsc -b tsconfig.tests.json",
     "gen": "tsx scripts/generate-api.ts",
     "check:invisible": "python3 scripts/detect-invisible-chars.py",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm test:e2e:api && pnpm test:e2e:interaction && pnpm test:e2e:mock",
+    "test:e2e:api": "playwright test -c playwright.api.config.ts",
+    "test:e2e:interaction": "playwright test -c playwright.interaction.config.ts",
+    "test:e2e:mock": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug"
   },

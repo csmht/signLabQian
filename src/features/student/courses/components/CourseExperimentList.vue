@@ -4,10 +4,15 @@
       <ProgressSpinner />
     </div>
 
-    <div v-else-if="experiments && experiments.length > 0" class="space-y-3">
+    <div
+      v-else-if="experiments && experiments.length > 0"
+      class="space-y-3"
+      data-testid="student-course-experiment-list"
+    >
       <Card
         v-for="experiment in experiments"
         :key="experiment.experimentId"
+        data-testid="student-course-experiment-item"
         class="cursor-pointer active:scale-[0.98] transition-transform"
         @click="handleSelect(experiment.experimentId!)"
       >
@@ -51,7 +56,7 @@
       </Card>
     </div>
 
-    <div v-else class="text-center py-12">
+    <div v-else class="text-center py-12" data-testid="student-course-experiment-empty">
       <i class="pi pi-folder-open text-4xl text-gray-300 mb-3" />
       <p class="text-sm text-gray-500">暂无实验</p>
     </div>

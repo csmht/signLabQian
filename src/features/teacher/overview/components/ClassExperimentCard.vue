@@ -2,7 +2,7 @@
   <Card :class="[
     'transition-all duration-200',
     'cursor-pointer hover:shadow-md',
-  ]" @click="handleClick">
+  ]" data-testid="class-experiment-card" @click="handleClick">
     <template #content>
       <div class="space-y-3">
         <!-- 头部：实验名称 + 状态 -->

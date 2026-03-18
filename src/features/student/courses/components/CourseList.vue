@@ -4,10 +4,11 @@
       <ProgressSpinner />
     </div>
 
-    <div v-else-if="courses && courses.length > 0" class="space-y-3">
+    <div v-else-if="courses && courses.length > 0" class="space-y-3" data-testid="student-course-list">
       <Card
         v-for="course in courses"
         :key="course.courseId"
+        data-testid="student-course-item"
         class="cursor-pointer active:scale-[0.98] transition-transform"
         @click="$emit('select', course.courseId!)"
       >
@@ -45,7 +46,7 @@
       </Card>
     </div>
 
-    <div v-else class="text-center py-12">
+    <div v-else class="text-center py-12" data-testid="student-course-empty">
       <i class="pi pi-book text-4xl text-gray-300 mb-3" />
       <p class="text-sm text-gray-500">暂无课程</p>
       <p class="text-xs text-gray-400 mt-1">请先加入班级</p>

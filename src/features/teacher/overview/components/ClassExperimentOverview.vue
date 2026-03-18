@@ -12,7 +12,7 @@
             <div class="space-y-4">
               <div class="flex items-center justify-between text-sm text-slate-600">
                 <span>今日日期：{{ todayDateString }}</span>
-                <span v-if="todayExperiments.length > 0" class="text-slate-400">
+                <span v-if="todayExperiments.length > 0" class="text-slate-400" data-testid="today-experiment-count">
                   共 {{ todayExperiments.length }} 个实验
                 </span>
               </div>
@@ -24,7 +24,7 @@
                 <i class="pi pi-calendar text-4xl mb-2" />
                 <span>今日暂无实验</span>
               </div>
-              <div v-else class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div v-else class="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-testid="today-experiment-list">
                 <ClassExperimentCard
                   v-for="exp in todayExperiments"
                   :key="exp.classExperimentId"
