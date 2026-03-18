@@ -17,8 +17,6 @@ export const ATTENDANCE_STATUS = {
   MAKEUP: 2, // 补签
   LATE: 3, // 迟到
   CROSS_CLASS: 4, // 跨班签到
-  ABSENT: 5, // 未签到
-  EXCUSED: 6, // 请假
 } as const
 
 /**
@@ -29,7 +27,6 @@ export const ATTENDANCE_STATUS_OPTIONS = [
   { label: '补签', value: ATTENDANCE_STATUS.MAKEUP, severity: 'info' },
   { label: '迟到', value: ATTENDANCE_STATUS.LATE, severity: 'warning' },
   { label: '跨班签到', value: ATTENDANCE_STATUS.CROSS_CLASS, severity: 'secondary' },
-  { label: '未签到', value: ATTENDANCE_STATUS.ABSENT, severity: 'danger' },
 ]
 
 /**
@@ -37,6 +34,5 @@ export const ATTENDANCE_STATUS_OPTIONS = [
  */
 export const NOT_ATTENDANCE_STATUS_OPTIONS = [
   { label: '补签', value: ATTENDANCE_STATUS.MAKEUP, severity: 'info' },
-  { label: '请假', value: ATTENDANCE_STATUS.EXCUSED, severity: 'info' },
 ]
 

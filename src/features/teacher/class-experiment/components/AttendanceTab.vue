@@ -30,7 +30,9 @@
           </Column>
           <Column key="attendanceStatus" header="签到状态">
             <template #body="slotProps">
-              <span>{{ getAttendanceStatusLabel(slotProps.data.attendanceStatus) }}</span>
+              <Tag :severity="getAttendanceStatus(slotProps.data.attendanceStatus)?.severity">
+                {{ getAttendanceStatus(slotProps.data.attendanceStatus)?.label }}
+              </Tag>
             </template>
           </Column>
         </DataTable>
@@ -58,7 +60,9 @@
           </Column>
           <Column key="attendanceStatus" header="签到状态">
             <template #body="slotProps">
-              <span>{{ getAttendanceStatusLabel(slotProps.data.attendanceStatus) }}</span>
+              <Tag :severity="getAttendanceStatus(slotProps.data.attendanceStatus)?.severity">
+                {{ getAttendanceStatus(slotProps.data.attendanceStatus)?.label }}
+              </Tag>
             </template>
           </Column>
         </DataTable>
@@ -152,8 +156,7 @@ const handleMakeupAttendance = (student: StudentAttendanceInfo) => {
   })
 }
 
-const getAttendanceStatusLabel = (status: number | undefined): string => {
-  const option = ATTENDANCE_STATUS_OPTIONS.find((opt) => opt.value === status)
-  return option?.label || '-'
+function getAttendanceStatus(status: number | undefined) {
+  return ATTENDANCE_STATUS_OPTIONS.find((opt) => opt.value === status)
 }
 </script>
