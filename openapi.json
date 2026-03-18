@@ -5,14 +5,98 @@
     "description": "",
     "version": "1.0.0"
   },
-  "tags": [],
+  "tags": [
+    {
+      "name": "QrController"
+    },
+    {
+      "name": "用户认证控制器"
+    },
+    {
+      "name": "微信绑定控制器"
+    },
+    {
+      "name": "下载控制器"
+    },
+    {
+      "name": "资源控制器"
+    },
+    {
+      "name": "Excel测试导入控制器"
+    },
+    {
+      "name": "教师班级管理控制器"
+    },
+    {
+      "name": "教师课程管理控制器"
+    },
+    {
+      "name": "教师端标签管理控制器"
+    },
+    {
+      "name": "教师成绩管理控制器"
+    },
+    {
+      "name": "教师端题目管理控制器"
+    },
+    {
+      "name": "教师视频管理控制器"
+    },
+    {
+      "name": "教师数据导出控制器"
+    },
+    {
+      "name": "教师学生查询控制器"
+    },
+    {
+      "name": "教师实验步骤批改控制器"
+    },
+    {
+      "name": "教师签到记录控制器"
+    },
+    {
+      "name": "教师实验管理控制器"
+    },
+    {
+      "name": "教师课堂小测控制器"
+    },
+    {
+      "name": "教师创建实验步骤控制器"
+    },
+    {
+      "name": "教师步骤时间延长控制器"
+    },
+    {
+      "name": "教师班级学生步骤详情查询控制器"
+    },
+    {
+      "name": "学生控制器"
+    },
+    {
+      "name": "学生成绩查询控制器"
+    },
+    {
+      "name": "学生实验步骤提交控制器"
+    },
+    {
+      "name": "学生签到记录控制器"
+    },
+    {
+      "name": "学生实验控制器"
+    },
+    {
+      "name": "学生课堂小测控制器"
+    }
+  ],
   "paths": {
     "/api/qr/teacher": {
       "get": {
         "summary": "获取签到二维码",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "QrController"
+        ],
         "parameters": [
           {
             "name": "classExperimentId",
@@ -51,7 +135,9 @@
         "summary": "根据班级代码和实验ID获取签到二维码",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "QrController"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -98,7 +184,9 @@
         "summary": "学生扫码签到（GET请求）",
         "deprecated": false,
         "description": "学生扫码后自动跳转到此接口",
-        "tags": [],
+        "tags": [
+          "QrController"
+        ],
         "parameters": [
           {
             "name": "key",
@@ -137,7 +225,9 @@
         "summary": "用户登录接口",
         "deprecated": false,
         "description": "支持用户名密码登录，首次登录需设置密码\n登录时可选择绑定微信账号",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -175,7 +265,9 @@
         "summary": "管理员重置用户密码",
         "deprecated": false,
         "description": "仅管理员可调用，密码重置为\"syjx@学号后四位\"",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -216,7 +308,9 @@
         "summary": "用户设置密码",
         "deprecated": false,
         "description": "用户首次登录或修改密码时使用，密码必须为6位数字",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -254,7 +348,9 @@
         "summary": "检查用户状态",
         "deprecated": false,
         "description": "返回用户是否存在、是否已设置密码、用户角色等信息",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [
           {
             "name": "username",
@@ -292,7 +388,9 @@
         "summary": "检查用户微信绑定状态",
         "deprecated": false,
         "description": "返回用户是否已绑定微信、微信昵称、头像等信息",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [
           {
             "name": "username",
@@ -330,7 +428,9 @@
         "summary": "学生解绑微信",
         "deprecated": false,
         "description": "学生可解除与微信的绑定关系\n需要学生角色权限",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -358,7 +458,9 @@
         "summary": "调试接口：查询用户详细信息",
         "deprecated": false,
         "description": "用于开发调试，返回用户的完整信息",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [
           {
             "name": "username",
@@ -396,7 +498,9 @@
         "summary": "数据库连接测试接口",
         "deprecated": false,
         "description": "用于测试数据库连接是否正常",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -424,7 +528,9 @@
         "summary": "通过微信openid直接登录",
         "deprecated": false,
         "description": "适用于已绑定微信的用户快速登录",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -462,7 +568,9 @@
         "summary": "通过微信授权码登录",
         "deprecated": false,
         "description": "推荐方式：通过微信授权code获取openid后登录",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -500,7 +608,9 @@
         "summary": "getUser",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "用户认证控制器"
+        ],
         "parameters": [
           {
             "name": "size",
@@ -593,7 +703,9 @@
         "summary": "获取微信绑定状态",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "微信绑定控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -621,7 +733,9 @@
         "summary": "绑定微信账号",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "微信绑定控制器"
+        ],
         "parameters": [
           {
             "name": "code",
@@ -659,7 +773,9 @@
         "summary": "解绑微信账号",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "微信绑定控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -687,7 +803,9 @@
         "summary": "通过微信code登录",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "微信绑定控制器"
+        ],
         "parameters": [
           {
             "name": "code",
@@ -725,7 +843,9 @@
         "summary": "根据播放密钥播放视频（流式传输，禁止拖拽）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "下载控制器"
+        ],
         "parameters": [
           {
             "name": "playKey",
@@ -763,7 +883,9 @@
         "summary": "根据密钥下载视频",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "下载控制器"
+        ],
         "parameters": [
           {
             "name": "key",
@@ -801,7 +923,9 @@
         "summary": "根据密钥下载文件",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "下载控制器"
+        ],
         "parameters": [
           {
             "name": "key",
@@ -839,7 +963,9 @@
         "summary": "根据视频ID获取下载密钥",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "资源控制器"
+        ],
         "parameters": [
           {
             "name": "videoId",
@@ -877,7 +1003,9 @@
         "summary": "根据文件ID获取下载密钥",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "资源控制器"
+        ],
         "parameters": [
           {
             "name": "fileType",
@@ -924,7 +1052,9 @@
         "summary": "根据视频ID获取播放密钥",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "资源控制器"
+        ],
         "parameters": [
           {
             "name": "videoId",
@@ -962,7 +1092,9 @@
         "summary": "批量导入用户",
         "deprecated": false,
         "description": "通过上传 Excel 文件批量导入用户",
-        "tags": [],
+        "tags": [
+          "Excel测试导入控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1009,7 +1141,9 @@
         "summary": "获取用户导入模板",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "Excel测试导入控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -1037,7 +1171,9 @@
         "summary": "批量导入学生及班级信息",
         "deprecated": false,
         "description": "通过上传 Excel 文件一次性导入学生和对应的班级信息\n导入顺序：1.导入学生 -> 2.导入班级 -> 3.绑定关系",
-        "tags": [],
+        "tags": [
+          "Excel测试导入控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1084,7 +1220,9 @@
         "summary": "获取学生班级导入模板",
         "deprecated": false,
         "description": "班级编号由系统自动生成，无需在Excel中填写",
-        "tags": [],
+        "tags": [
+          "Excel测试导入控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -1112,7 +1250,9 @@
         "summary": "批量导入班级课程实验",
         "deprecated": false,
         "description": "通过上传 Excel 文件一次性导入班级、课程、实验、课次信息\n支持合班上课（同一时间多个班级）",
-        "tags": [],
+        "tags": [
+          "Excel测试导入控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1159,7 +1299,9 @@
         "summary": "获取班级课程实验导入模板",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "Excel测试导入控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -1187,7 +1329,9 @@
         "summary": "查询班级列表（分页或列表）",
         "deprecated": false,
         "description": "支持根据班级代码、班级名称、创建者进行查询",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1225,7 +1369,9 @@
         "summary": "根据ID查询班级（包含实验信息）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -1263,7 +1409,9 @@
         "summary": "根据班级代码查询班级（包含实验信息）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -1301,7 +1449,9 @@
         "summary": "创建班级(单个)",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1339,7 +1489,9 @@
         "summary": "批量添加班级",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1377,7 +1529,9 @@
         "summary": "更新班级信息",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -1423,7 +1577,9 @@
         "summary": "删除班级",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -1461,7 +1617,9 @@
         "summary": "查询班级的所有学生（分页）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -1509,7 +1667,9 @@
         "summary": "批量绑定学生到班级",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -1557,7 +1717,9 @@
         "summary": "批量解绑学生",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -1608,7 +1770,9 @@
         "summary": "批量绑定班级到实验",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1646,7 +1810,9 @@
         "summary": "查询教师的课次列表（分页）",
         "deprecated": false,
         "description": "按照实验开始时间降序排序",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1684,7 +1850,9 @@
         "summary": "批量解绑班级",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [
           {
             "name": "experimentId",
@@ -1735,7 +1903,9 @@
         "summary": "查询指定实验参与的所有班级",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级管理控制器"
+        ],
         "parameters": [
           {
             "name": "experimentId",
@@ -1773,7 +1943,9 @@
         "summary": "分页查询课程列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课程管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1811,7 +1983,9 @@
         "summary": "根据ID查询课程",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课程管理控制器"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -1847,7 +2021,9 @@
         "summary": "更新课程",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课程管理控制器"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -1893,7 +2069,9 @@
         "summary": "删除课程",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课程管理控制器"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -1931,7 +2109,9 @@
         "summary": "创建课程",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课程管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -1969,7 +2149,9 @@
         "summary": "按类型查询标签",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端标签管理控制器"
+        ],
         "parameters": [
           {
             "name": "type",
@@ -2005,7 +2187,9 @@
         "summary": "创建标签",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端标签管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2041,7 +2225,9 @@
         "summary": "更新标签",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端标签管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2079,7 +2265,9 @@
         "summary": "删除标签",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端标签管理控制器"
+        ],
         "parameters": [
           {
             "name": "tagId",
@@ -2117,7 +2305,9 @@
         "summary": "查询课程的所有学生成绩",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师成绩管理控制器"
+        ],
         "parameters": [
           {
             "name": "courseId",
@@ -2164,7 +2354,9 @@
         "summary": "根据ID查询成绩详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师成绩管理控制器"
+        ],
         "parameters": [
           {
             "name": "gradeId",
@@ -2200,7 +2392,9 @@
         "summary": "删除成绩",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师成绩管理控制器"
+        ],
         "parameters": [
           {
             "name": "gradeId",
@@ -2238,7 +2432,9 @@
         "summary": "创建或更新课程成绩",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师成绩管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2276,7 +2472,9 @@
         "summary": "审核成绩",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师成绩管理控制器"
+        ],
         "parameters": [
           {
             "name": "gradeId",
@@ -2314,7 +2512,9 @@
         "summary": "创建题目",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端题目管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2350,7 +2550,9 @@
         "summary": "更新题目",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端题目管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2388,7 +2590,9 @@
         "summary": "删除题目（软删除）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端题目管理控制器"
+        ],
         "parameters": [
           {
             "name": "topicId",
@@ -2424,7 +2628,9 @@
         "summary": "查询题目详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端题目管理控制器"
+        ],
         "parameters": [
           {
             "name": "topicId",
@@ -2462,7 +2668,9 @@
         "summary": "批量删除题目",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端题目管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2500,7 +2708,9 @@
         "summary": "查询题目列表（分页，支持多条件筛选）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端题目管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2538,7 +2748,9 @@
         "summary": "获取题目统计信息",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端题目管理控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -2566,7 +2778,9 @@
         "summary": "Excel批量上传题目",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端题目管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2613,7 +2827,9 @@
         "summary": "下载题目导入模板",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师端题目管理控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -2641,7 +2857,9 @@
         "summary": "上传教学视频",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师视频管理控制器"
+        ],
         "parameters": [
           {
             "name": "title",
@@ -2707,7 +2925,9 @@
         "summary": "删除视频",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师视频管理控制器"
+        ],
         "parameters": [
           {
             "name": "videoId",
@@ -2743,7 +2963,9 @@
         "summary": "获取视频信息",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师视频管理控制器"
+        ],
         "parameters": [
           {
             "name": "videoId",
@@ -2781,7 +3003,9 @@
         "summary": "查询视频列表(分页或列表)",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师视频管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2819,7 +3043,9 @@
         "summary": "导出课程成绩",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师数据导出控制器"
+        ],
         "parameters": [
           {
             "name": "courseId",
@@ -2866,7 +3092,9 @@
         "summary": "导出考勤记录",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师数据导出控制器"
+        ],
         "parameters": [
           {
             "name": "courseId",
@@ -2922,7 +3150,9 @@
         "summary": "导出课程实验成绩表",
         "deprecated": false,
         "description": "包含班级、用户名、姓名、各实验成绩、课程总成绩",
-        "tags": [],
+        "tags": [
+          "教师数据导出控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2960,7 +3190,9 @@
         "summary": "导出课程考勤表",
         "deprecated": false,
         "description": "包含班级、用户名、姓名、各实验考勤状态",
-        "tags": [],
+        "tags": [
+          "教师数据导出控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -2998,7 +3230,9 @@
         "summary": "查询学生列表（支持过滤）",
         "deprecated": false,
         "description": "可以按班级代码和学生类型过滤",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -3054,7 +3288,9 @@
         "summary": "查询学生在指定班级实验中的步骤完成情况",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3110,7 +3346,9 @@
         "summary": "查询学生在指定步骤的完成详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3161,142 +3399,14 @@
         ]
       }
     },
-    "/api/teacher/students/{studentUsername}/procedures/{procedureId}/completed": {
-      "get": {
-        "summary": "查询指定学生已提交的步骤详情（带答案）",
-        "deprecated": false,
-        "description": "",
-        "tags": [],
-        "parameters": [
-          {
-            "name": "studentUsername",
-            "in": "path",
-            "description": "学生用户名",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "procedureId",
-            "in": "path",
-            "description": "步骤ID",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "courseId",
-            "in": "query",
-            "description": "课程ID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "experimentId",
-            "in": "query",
-            "description": "实验ID",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseStudentProcedureDetailWithAnswerResponse",
-                  "description": "步骤详情（带答案）"
-                }
-              }
-            },
-            "headers": {}
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/api/teacher/students/{studentUsername}/procedures/{procedureId}/uncompleted": {
-      "get": {
-        "summary": "查询指定学生未提交的步骤详情",
-        "deprecated": false,
-        "description": "",
-        "tags": [],
-        "parameters": [
-          {
-            "name": "studentUsername",
-            "in": "path",
-            "description": "学生用户名",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "procedureId",
-            "in": "path",
-            "description": "步骤ID",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "courseId",
-            "in": "query",
-            "description": "课程ID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "experimentId",
-            "in": "query",
-            "description": "实验ID",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseStudentProcedureDetailWithoutAnswerResponse",
-                  "description": "步骤详情（不含答案）"
-                }
-              }
-            },
-            "headers": {}
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
     "/api/teacher/students/classes/{classCode}/experiments/{experimentId}/statistics": {
       "get": {
         "summary": "查询班级实验完成统计",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -3343,7 +3453,9 @@
         "summary": "查询学生已提交的视频观看步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3408,7 +3520,9 @@
         "summary": "查询学生未提交的视频观看步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3473,7 +3587,9 @@
         "summary": "查询学生已提交的数据收集步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3538,7 +3654,9 @@
         "summary": "查询学生未提交的数据收集步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3603,7 +3721,9 @@
         "summary": "查询学生已提交的题库答题步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3668,7 +3788,9 @@
         "summary": "查询学生未提交的题库答题步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3733,7 +3855,9 @@
         "summary": "查询学生已提交的限时答题步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3798,7 +3922,9 @@
         "summary": "查询学生未提交的限时答题步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师学生查询控制器"
+        ],
         "parameters": [
           {
             "name": "studentUsername",
@@ -3863,7 +3989,9 @@
         "summary": "查询班级的实验步骤列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验步骤批改控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -3919,7 +4047,9 @@
         "summary": "查看实验步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验步骤批改控制器"
+        ],
         "parameters": [
           {
             "name": "submissionId",
@@ -3957,7 +4087,9 @@
         "summary": "批改实验步骤",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验步骤批改控制器"
+        ],
         "parameters": [
           {
             "name": "submissionId",
@@ -4005,7 +4137,9 @@
         "summary": "查询指定班级实验的签到情况",
         "deprecated": false,
         "description": "返回分类后的签到列表：非跨班签到、跨班签到、未签到",
-        "tags": [],
+        "tags": [
+          "教师签到记录控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -4052,7 +4186,9 @@
         "summary": "修改签到状态",
         "deprecated": false,
         "description": "支持修改已签到学生的状态，或为未签到学生添加签到记录",
-        "tags": [],
+        "tags": [
+          "教师签到记录控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -4090,7 +4226,9 @@
         "summary": "根据课程ID和实验ID查询签到记录",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师签到记录控制器"
+        ],
         "parameters": [
           {
             "name": "courseId",
@@ -4137,7 +4275,9 @@
         "summary": "统计指定课程和实验的已签到学生数量",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师签到记录控制器"
+        ],
         "parameters": [
           {
             "name": "courseId",
@@ -4184,7 +4324,9 @@
         "summary": "查询跨班签到学生",
         "deprecated": false,
         "description": "查询指定班级实验中跨班签到的学生列表",
-        "tags": [],
+        "tags": [
+          "教师签到记录控制器"
+        ],
         "parameters": [
           {
             "name": "classExperimentId",
@@ -4222,7 +4364,9 @@
         "summary": "通过班级实验ID查询签到列表",
         "deprecated": false,
         "description": "返回分类后的签到列表：非跨班签到、跨班签到、未签到",
-        "tags": [],
+        "tags": [
+          "教师签到记录控制器"
+        ],
         "parameters": [
           {
             "name": "classExperimentId",
@@ -4260,7 +4404,9 @@
         "summary": "创建实验",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -4296,7 +4442,9 @@
         "summary": "修改实验",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验管理控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -4332,7 +4480,9 @@
         "summary": "查询所有实验列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验管理控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -4360,7 +4510,9 @@
         "summary": "删除实验",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验管理控制器"
+        ],
         "parameters": [
           {
             "name": "experimentId",
@@ -4396,7 +4548,9 @@
         "summary": "查询实验详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验管理控制器"
+        ],
         "parameters": [
           {
             "name": "experimentId",
@@ -4434,7 +4588,9 @@
         "summary": "根据课程ID查询实验列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验管理控制器"
+        ],
         "parameters": [
           {
             "name": "courseId",
@@ -4472,7 +4628,9 @@
         "summary": "分页组合查询实验列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验管理控制器"
+        ],
         "parameters": [
           {
             "name": "current",
@@ -4549,7 +4707,9 @@
         "summary": "教师查询班级实验列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验管理控制器"
+        ],
         "parameters": [
           {
             "name": "current",
@@ -4644,7 +4804,9 @@
         "summary": "根据班级代码查询该班级关联的所有实验详情（按课程分组）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师实验管理控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -4682,7 +4844,9 @@
         "summary": "创建课堂小测",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课堂小测控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -4690,6 +4854,19 @@
               "schema": {
                 "$ref": "#/components/schemas/CreateClassroomQuizRequest",
                 "description": ""
+              },
+              "example": {
+                "classExperimentId": 1,
+                "quizTitle": "t",
+                "quizDescription": "t",
+                "isRandom": true,
+                "topicNumber": 5,
+                "topicTypes": [
+                  1,
+                  2,
+                  3
+                ],
+                "quizTimeLimit": 525600
               }
             }
           }
@@ -4720,7 +4897,9 @@
         "summary": "开始小测",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课堂小测控制器"
+        ],
         "parameters": [
           {
             "name": "quizId",
@@ -4758,7 +4937,9 @@
         "summary": "结束小测",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课堂小测控制器"
+        ],
         "parameters": [
           {
             "name": "quizId",
@@ -4796,7 +4977,9 @@
         "summary": "查询小测统计",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课堂小测控制器"
+        ],
         "parameters": [
           {
             "name": "quizId",
@@ -4833,7 +5016,9 @@
         "summary": "查询指定学生答题详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课堂小测控制器"
+        ],
         "parameters": [
           {
             "name": "quizId",
@@ -4879,7 +5064,9 @@
         "summary": "查询教师发布的历史小测列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师课堂小测控制器"
+        ],
         "parameters": [
           {
             "name": "classExperimentId",
@@ -4916,7 +5103,9 @@
         "summary": "创建视频观看步骤",
         "deprecated": false,
         "description": "步骤类型：type=1（观看视频）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -4952,7 +5141,9 @@
         "summary": "修改视频观看步骤",
         "deprecated": false,
         "description": "步骤类型：type=1（观看视频）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -4990,7 +5181,9 @@
         "summary": "创建数据收集步骤",
         "deprecated": false,
         "description": "步骤类型：type=2（数据收集）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5026,7 +5219,9 @@
         "summary": "修改数据收集步骤",
         "deprecated": false,
         "description": "步骤类型：type=2（数据收集）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5064,7 +5259,9 @@
         "summary": "创建题库练习步骤",
         "deprecated": false,
         "description": "步骤类型：type=3（题库答题）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5100,7 +5297,9 @@
         "summary": "修改题库练习步骤",
         "deprecated": false,
         "description": "步骤类型：type=3（题库答题）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5138,7 +5337,9 @@
         "summary": "插入视频观看步骤",
         "deprecated": false,
         "description": "步骤类型：type=1（观看视频）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5176,7 +5377,9 @@
         "summary": "插入数据收集步骤",
         "deprecated": false,
         "description": "步骤类型：type=2（数据收集）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5214,7 +5417,9 @@
         "summary": "插入题库练习步骤",
         "deprecated": false,
         "description": "步骤类型：type=3（题库答题）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5252,7 +5457,9 @@
         "summary": "创建限时答题步骤",
         "deprecated": false,
         "description": "步骤类型：type=5（限时答题）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5288,7 +5495,9 @@
         "summary": "修改限时答题步骤",
         "deprecated": false,
         "description": "步骤类型：type=5（限时答题）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5326,7 +5535,9 @@
         "summary": "插入限时答题步骤",
         "deprecated": false,
         "description": "步骤类型：type=5（限时答题）",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5364,7 +5575,9 @@
         "summary": "删除指定步骤",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [
           {
             "name": "procedureId",
@@ -5400,7 +5613,9 @@
         "summary": "查询单个步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [
           {
             "name": "procedureId",
@@ -5447,7 +5662,9 @@
         "summary": "查询实验的所有步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师创建实验步骤控制器"
+        ],
         "parameters": [
           {
             "name": "experimentId",
@@ -5494,7 +5711,9 @@
         "summary": "批量延长学生步骤时间",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师步骤时间延长控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5530,7 +5749,9 @@
         "summary": "分页筛选查询延长记录",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师步骤时间延长控制器"
+        ],
         "parameters": [
           {
             "name": "current",
@@ -5617,7 +5838,9 @@
         "summary": "按实验ID批量延长（延长该实验下所有步骤）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师步骤时间延长控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5655,7 +5878,9 @@
         "summary": "更新延长记录",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师步骤时间延长控制器"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -5700,7 +5925,9 @@
         "summary": "删除延长记录",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师步骤时间延长控制器"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -5738,7 +5965,9 @@
         "summary": "查询班级学生已提交的视频观看步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级学生步骤详情查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -5812,7 +6041,9 @@
         "summary": "查询班级学生未提交的视频观看步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级学生步骤详情查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -5886,7 +6117,9 @@
         "summary": "查询班级学生已提交的数据收集步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级学生步骤详情查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -5960,7 +6193,9 @@
         "summary": "查询班级学生未提交的数据收集步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级学生步骤详情查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -6034,7 +6269,9 @@
         "summary": "查询班级学生已提交的题库答题步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级学生步骤详情查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -6108,7 +6345,9 @@
         "summary": "查询班级学生未提交的题库答题步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级学生步骤详情查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -6182,7 +6421,9 @@
         "summary": "查询班级学生已提交的限时答题步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级学生步骤详情查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -6256,7 +6497,9 @@
         "summary": "查询班级学生未提交的限时答题步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "教师班级学生步骤详情查询控制器"
+        ],
         "parameters": [
           {
             "name": "classCode",
@@ -6330,7 +6573,9 @@
         "summary": "查询班级列表",
         "deprecated": false,
         "description": "查询当前登录学生已绑定的所有班级",
-        "tags": [],
+        "tags": [
+          "学生控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -6358,7 +6603,9 @@
         "summary": "查询学生的所有课程成绩",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生成绩查询控制器"
+        ],
         "parameters": [
           {
             "name": "semester",
@@ -6396,7 +6643,9 @@
         "summary": "根据ID查询成绩详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生成绩查询控制器"
+        ],
         "parameters": [
           {
             "name": "gradeId",
@@ -6434,7 +6683,9 @@
         "summary": "查询学生的课次列表（分页）",
         "deprecated": false,
         "description": "按照实验开始时间降序排序",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -6472,7 +6723,9 @@
         "summary": "查询学生的步骤提交列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [
           {
             "name": "experimentId",
@@ -6510,7 +6763,9 @@
         "summary": "按实验查询步骤提交",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [
           {
             "name": "experimentId",
@@ -6548,7 +6803,9 @@
         "summary": "查询已提交的步骤详情（带答案）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [
           {
             "name": "courseId",
@@ -6585,7 +6842,7 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseStudentProcedureDetailWithAnswerResponse",
-                  "description": "步骤详情（带答案）"
+                  "description": "步骤详情（带答案）\n 注意：需要判断当前时间是否超过步骤的endTime\n - 题库答题步骤：如果未超过endTime，correctAnswer和isCorrect字段设为null\n - 数据收集步骤：如果未超过endTime，correctAnswer字段设为null\n - 如果已超过endTime，才返回正确答案"
                 }
               }
             },
@@ -6604,7 +6861,9 @@
         "summary": "查询未提交的步骤详情",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [
           {
             "name": "courseId",
@@ -6660,7 +6919,9 @@
         "summary": "标记视频已观看",
         "deprecated": false,
         "description": "步骤类型：type=1（观看视频）\n学生观看完视频后调用此接口标记为已观看",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [
           {
             "name": "procedureId",
@@ -6707,7 +6968,9 @@
         "summary": "完成题库练习步骤",
         "deprecated": false,
         "description": "步骤类型：type=3（题库答题）\n学生完成题库练习后调用此接口提交答案",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -6745,7 +7008,9 @@
         "summary": "完成数据收集步骤",
         "deprecated": false,
         "description": "步骤类型：type=2（数据收集）\n学生完成数据收集后调用此接口提交数据和文件",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [
           {
             "name": "procedureId",
@@ -6831,7 +7096,9 @@
         "summary": "修改题库练习步骤",
         "deprecated": false,
         "description": "步骤类型：type=3（题库答题）",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -6869,7 +7136,9 @@
         "summary": "修改数据收集步骤",
         "deprecated": false,
         "description": "步骤类型：type=2（数据收集）",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [
           {
             "name": "procedureId",
@@ -6964,7 +7233,9 @@
         "summary": "提交限时答题答案",
         "deprecated": false,
         "description": "步骤类型：type=5（限时答题）",
-        "tags": [],
+        "tags": [
+          "学生实验步骤提交控制器"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -7002,7 +7273,9 @@
         "summary": "查询学生的签到记录列表",
         "deprecated": false,
         "description": "返回当前登录学生的所有签到记录",
-        "tags": [],
+        "tags": [
+          "学生签到记录控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -7030,7 +7303,9 @@
         "summary": "查询学生的签到统计",
         "deprecated": false,
         "description": "返回当前登录学生的签到统计信息",
-        "tags": [],
+        "tags": [
+          "学生签到记录控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -7058,7 +7333,9 @@
         "summary": "查询单个签到记录",
         "deprecated": false,
         "description": "返回当前登录学生的最近一次签到记录",
-        "tags": [],
+        "tags": [
+          "学生签到记录控制器"
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -7086,7 +7363,9 @@
         "summary": "查询学生实验详情",
         "deprecated": false,
         "description": "返回实验基本信息及步骤列表（包含是否可做标识）",
-        "tags": [],
+        "tags": [
+          "学生实验控制器"
+        ],
         "parameters": [
           {
             "name": "experimentId",
@@ -7133,7 +7412,9 @@
         "summary": "学生查询班级实验列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生实验控制器"
+        ],
         "parameters": [
           {
             "name": "current",
@@ -7228,7 +7509,9 @@
         "summary": "查询当前课次的进行中小测",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生课堂小测控制器"
+        ],
         "parameters": [
           {
             "name": "classExperimentId",
@@ -7265,7 +7548,9 @@
         "summary": "提交小测答案",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生课堂小测控制器"
+        ],
         "parameters": [
           {
             "name": "classExperimentId",
@@ -7313,7 +7598,9 @@
         "summary": "查询已结束的小测（含正确答案和自己的答案）",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生课堂小测控制器"
+        ],
         "parameters": [
           {
             "name": "quizId",
@@ -7350,7 +7637,9 @@
         "summary": "查询历史小测列表",
         "deprecated": false,
         "description": "",
-        "tags": [],
+        "tags": [
+          "学生课堂小测控制器"
+        ],
         "parameters": [
           {
             "name": "classExperimentId",

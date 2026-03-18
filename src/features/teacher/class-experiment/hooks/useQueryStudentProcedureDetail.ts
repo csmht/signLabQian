@@ -12,8 +12,6 @@ import {
   getApiTeacherStudentsByStudentUsernameProceduresTimedQuizByProcedureIdCompleted,
   getApiTeacherStudentsByStudentUsernameProceduresTimedQuizByProcedureIdUncompleted,
   getApiTeacherStudentsByStudentUsernameProceduresByProcedureId,
-  getApiTeacherStudentsByStudentUsernameProceduresByProcedureIdUncompleted,
-  getApiTeacherStudentsByStudentUsernameProceduresByProcedureIdCompleted,
 } from '@/core/api/generated'
 import { type Ref, unref, computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -106,96 +104,4 @@ export function useQueryStudentProcedureCompletionDetail(
   })
 }
 
-/**
- * 查询学生未提交的步骤详情
- * @param studentUsername 学生用户名
- * @param procedureId 步骤 ID
- * @param courseId 课程 ID
- * @param experimentId 实验 ID
- * @param options 配置选项
- */
-export function useQueryStudentProcedureUncompleted(
-  studentUsername: Ref<string | undefined>,
-  procedureId: Ref<number | undefined>,
-  courseId: Ref<string | undefined>,
-  experimentId: Ref<number | undefined>,
-  options?: { enable?: Ref<boolean> },
-) {
-  return useQuery({
-    queryKey: computed(() => [
-      'student-procedure-uncompleted',
-      unref(studentUsername),
-      unref(procedureId),
-      unref(courseId),
-      unref(experimentId),
-    ]),
-    queryFn: () =>
-      getApiTeacherStudentsByStudentUsernameProceduresByProcedureIdUncompleted({
-        path: {
-          studentUsername: unref(studentUsername)!,
-          procedureId: unref(procedureId)!,
-        },
-        query: {
-          courseId: unref(courseId)!,
-          experimentId: unref(experimentId)!,
-        },
-        client,
-      }),
-    select: (res) => res.data?.data,
-    enabled: computed(
-      () =>
-        !!unref(options?.enable) &&
-        !!unref(studentUsername) &&
-        !!unref(procedureId) &&
-        !!unref(courseId) &&
-        !!unref(experimentId),
-    ),
-  })
-}
 
-/**
- * 查询学生已提交的步骤详情（带答案）
- * @param studentUsername 学生用户名
- * @param procedureId 步骤 ID
- * @param courseId 课程 ID
- * @param experimentId 实验 ID
- * @param options 配置选项
- */
-export function useQueryStudentProcedureCompleted(
-  studentUsername: Ref<string | undefined>,
-  procedureId: Ref<number | undefined>,
-  courseId: Ref<string | undefined>,
-  experimentId: Ref<number | undefined>,
-  options?: { enable?: Ref<boolean> },
-) {
-  return useQuery({
-    queryKey: computed(() => [
-      'student-procedure-completed',
-      unref(studentUsername),
-      unref(procedureId),
-      unref(courseId),
-      unref(experimentId),
-    ]),
-    queryFn: () =>
-      getApiTeacherStudentsByStudentUsernameProceduresByProcedureIdCompleted({
-        path: {
-          studentUsername: unref(studentUsername)!,
-          procedureId: unref(procedureId)!,
-        },
-        query: {
-          courseId: unref(courseId)!,
-          experimentId: unref(experimentId)!,
-        },
-        client,
-      }),
-    select: (res) => res.data?.data,
-    enabled: computed(
-      () =>
-        !!unref(options?.enable) &&
-        !!unref(studentUsername) &&
-        !!unref(procedureId) &&
-        !!unref(courseId) &&
-        !!unref(experimentId),
-    ),
-  })
-}

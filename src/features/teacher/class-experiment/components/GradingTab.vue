@@ -135,7 +135,6 @@ const props = defineProps<Props>()
 const statisticsQuery = useQueryStatistics(
   computed(() => props.classCode),
   computed(() => props.experimentId),
-  { enable: computed(() => props.enable) }
 )
 
 const statisticsData = computed(() => statisticsQuery.data.value)
