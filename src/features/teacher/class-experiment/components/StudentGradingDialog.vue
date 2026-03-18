@@ -112,29 +112,24 @@ import GradeDialog from './GradeDialog.vue'
 // ==================== 对话框状态 ====================
 const visible = ref(false)
 const classExperiment = ref<ExperimentInfo>()
-const classCodeRef = ref<string>('')
+const classExperimentId = ref<number>()
 
 interface OpenOptions {
   classExperiment: ExperimentInfo
-  classCode: string
 }
 
 function open(options: OpenOptions) {
   classExperiment.value = options.classExperiment
-  classCodeRef.value = options.classCode
+  classExperimentId.value = options.classExperiment.classExperimentId
   visible.value = true
 }
 
 defineExpose({ open })
 
 // ==================== 数据查询 ====================
-const classCode = computed(() => classCodeRef.value)
 const courseId = computed(() => classExperiment.value?.courseId)
 const experimentId = computed(() => classExperiment.value?.experimentId ? Number(classExperiment.value.experimentId) : undefined)
-const students = useQueryStudentSubmissions(classCode, {
-  enable: computed(() => !!classCode.value),
-  experimentId,
-})
+const students = useQueryStudentSubmissions(classExperimentId)
 const gradeDialogRef = ref<InstanceType<typeof GradeDialog>>()
 const detailDialogRef = ref<InstanceType<typeof ProcedureDetailDialog>>()
 
@@ -157,7 +152,7 @@ const selectedStudentSubmissions = computed<StudentProcedureSubmissionResponse[]
 
 // ==================== 批改对话框 ====================
 const openGradeDialog = (submission: StudentProcedureSubmissionResponse) => {
-  if (!submission.procedureId || !selectedStudent.value || !classCodeRef.value || !courseId.value || !experimentId.value) return
+  if (!submission.procedureId || !selectedStudent.value || !courseId.value || !experimentId.value) return
 
   const studentUsername = submission.studentUsername || selectedStudent.value.studentUsername
   if (!studentUsername) return
@@ -168,7 +163,7 @@ const openGradeDialog = (submission: StudentProcedureSubmissionResponse) => {
   gradeDialogRef.value?.open({
     procedureId: submission.procedureId,
     studentUsername: studentUsername,
-    classCode: classCodeRef.value,
+    classCode: '',
     courseId: courseId.value,
     experimentId: experimentId.value,
     procedureType,
@@ -179,7 +174,7 @@ const openGradeDialog = (submission: StudentProcedureSubmissionResponse) => {
 
 // ==================== 查看详情 ====================
 const viewSubmissionDetail = (submission: StudentProcedureSubmissionResponse) => {
-  if (!submission.procedureId || !submission.studentUsername || !classCodeRef.value || !courseId.value || !experimentId.value) return
+  if (!submission.procedureId || !submission.studentUsername || !courseId.value || !experimentId.value) return
 
   // 默认使用类型 1（视频），后续可以从统计数据获取
   const procedureType = 1
@@ -187,7 +182,7 @@ const viewSubmissionDetail = (submission: StudentProcedureSubmissionResponse) =>
   detailDialogRef.value?.open({
     procedureId: submission.procedureId,
     studentUsername: submission.studentUsername,
-    classCode: classCodeRef.value,
+    classCode: '',
     courseId: courseId.value,
     experimentId: experimentId.value,
     procedureType,

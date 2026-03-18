@@ -26,8 +26,14 @@
 
       <!-- 学生批改 -->
       <TabPanel value="grading" lazy>
-        <GradingTab v-if="classCode && courseId && experimentId && activeTab === 'grading'"
-          :class-code="classCode" :course-id="courseId" :experiment-id="experimentId" :enable="true" />
+        <GradingTab
+          v-if="classCode && classExperimentId && courseId && experimentId && activeTab === 'grading'"
+          :class-code="classCode"
+          :class-experiment-id="classExperimentId"
+          :course-id="courseId"
+          :experiment-id="experimentId"
+          :enable="true"
+        />
       </TabPanel>
 
       <!-- 步骤列表 -->
@@ -44,8 +50,11 @@
 
       <!-- 步骤统计 -->
       <TabPanel value="statistics" lazy>
-        <StatisticsTab v-if="classCode && experimentId && activeTab === 'statistics'" :class-code="classCode"
-          :experiment-id="experimentId" :enable="true" />
+        <StatisticsTab
+          v-if="classExperimentId && experimentId && activeTab === 'statistics'"
+          :class-experiment-id="classExperimentId"
+          :experiment-id="experimentId"
+        />
       </TabPanel>
 
       <!-- 课堂小测 -->

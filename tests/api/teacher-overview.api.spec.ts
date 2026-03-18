@@ -1,9 +1,14 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import type {
+  ApiResponseClassExperimentStatisticsResponse,
+  ApiResponseListStudentProcedureSubmissionResponse,
   ApiResponseListExperimentResponse,
   ApiResponsePageResponseClassExperimentDetailResponse,
   ApiResponsePageResponseClassResponse,
   ApiResponsePageResponseCourseResponse,
+  ApiResponseStudentProcedureCompletionResponse,
+  ApiResponseStudentProcedureDetailCompletionResponse,
+  ClassExperimentDetailResponse,
   LoginResponse,
 } from "../../src/core/api/generated/types.gen";
 import {
@@ -12,6 +17,16 @@ import {
   missingTeacherCredentialsMessage,
 } from "./helpers/auth";
 import { expectNonEmptyString, expectSuccessEnvelope } from "./helpers/contracts";
+
+function getClassExperimentRecords(
+  body: ApiResponsePageResponseClassExperimentDetailResponse
+): ClassExperimentDetailResponse[] {
+  const data = body.data;
+  if (Array.isArray(data)) {
+    return data;
+  }
+  return data?.records ?? [];
+}
 
 test.describe("教师概览 API", () => {
   test.skip(!hasTeacherCredentials, missingTeacherCredentialsMessage);
@@ -120,5 +135,103 @@ test.describe("教师概览 API", () => {
       expectNonEmptyString(firstSchedule.classCode, "classCode");
       expectNonEmptyString(firstSchedule.startTime, "startTime");
     }
+  });
+
+  test("班级实验相关教师接口支持新的 classExperimentId 和签到查询参数", async () => {
+    const classExperimentsResponse = await api.get(
+      "/api/teacher/experiments/class-experiments",
+      {
+        params: {
+          pageable: false,
+        },
+      }
+    );
+
+    expect(classExperimentsResponse.ok()).toBeTruthy();
+
+    const classExperimentsBody =
+      (await classExperimentsResponse.json()) as ApiResponsePageResponseClassExperimentDetailResponse;
+    expectSuccessEnvelope(classExperimentsBody);
+
+    const scenario = getClassExperimentRecords(classExperimentsBody).find(
+      (record) =>
+        record.classExperimentId &&
+        record.classCode &&
+        record.experimentId !== undefined
+    );
+
+    test.skip(!scenario, "当前教师没有可用于班级实验接口验证的数据");
+
+    const classExperimentId = scenario!.classExperimentId!;
+
+    const submissionsResponse = await api.get("/api/teacher/procedure-submissions/class", {
+      params: {
+        classExperimentId,
+      },
+    });
+    expect(submissionsResponse.ok()).toBeTruthy();
+
+    const submissionsBody =
+      (await submissionsResponse.json()) as ApiResponseListStudentProcedureSubmissionResponse;
+    expectSuccessEnvelope(submissionsBody);
+    expect(Array.isArray(submissionsBody.data)).toBeTruthy();
+
+    const statisticsResponse = await api.get(
+      "/api/teacher/students/classes/experiments/statistics",
+      {
+        params: {
+          classExperimentId,
+        },
+      }
+    );
+    expect(statisticsResponse.ok()).toBeTruthy();
+
+    const statisticsBody =
+      (await statisticsResponse.json()) as ApiResponseClassExperimentStatisticsResponse;
+    expectSuccessEnvelope(statisticsBody);
+    expect(statisticsBody.data?.totalStudents).toBeGreaterThanOrEqual(0);
+    expect(Array.isArray(statisticsBody.data?.procedureStatistics)).toBeTruthy();
+
+    const studentUsername =
+      statisticsBody.data?.studentCompletions?.find((student) => student.studentUsername)
+        ?.studentUsername ??
+      submissionsBody.data?.find((submission) => submission.studentUsername)?.studentUsername;
+
+    test.skip(!studentUsername, "当前班级实验没有可用于教师学生步骤查询的学生数据");
+
+    const completionResponse = await api.get(
+      `/api/teacher/students/${studentUsername}/experiments/procedures`,
+      {
+        params: {
+          classExperimentId,
+        },
+      }
+    );
+    expect(completionResponse.ok()).toBeTruthy();
+
+    const completionBody =
+      (await completionResponse.json()) as ApiResponseStudentProcedureCompletionResponse;
+    expectSuccessEnvelope(completionBody);
+    expect(completionBody.data?.studentUsername).toBe(studentUsername);
+    expect(Array.isArray(completionBody.data?.procedures)).toBeTruthy();
+
+    const procedureId = completionBody.data?.procedures?.find((procedure) => procedure.id)?.id;
+    test.skip(!procedureId, "当前学生没有可用于详情查询的步骤数据");
+
+    const procedureDetailResponse = await api.get(
+      `/api/teacher/students/${studentUsername}/procedures/${procedureId}`,
+      {
+        params: {
+          classExperimentId,
+        },
+      }
+    );
+    expect(procedureDetailResponse.ok()).toBeTruthy();
+
+    const procedureDetailBody =
+      (await procedureDetailResponse.json()) as ApiResponseStudentProcedureDetailCompletionResponse;
+    expectSuccessEnvelope(procedureDetailBody);
+    expect(procedureDetailBody.data?.studentUsername).toBe(studentUsername);
+    expect(procedureDetailBody.data?.procedureId).toBe(procedureId);
   });
 });

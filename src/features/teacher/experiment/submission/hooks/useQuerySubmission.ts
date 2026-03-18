@@ -1,5 +1,5 @@
 import {
-  getApiTeacherProcedureSubmissionsClassByClassCode,
+  getApiTeacherProcedureSubmissionsClass,
   getApiTeacherProcedureSubmissionsBySubmissionId,
 } from "@/core/api/generated";
 import { type Ref, unref, computed } from "vue";
@@ -10,18 +10,20 @@ import client from "@/core/api/config";
  * 查询班级的步骤提交列表
  */
 export function useQuerySubmissionsByClass(
-  classCode: Ref<string>,
+  classExperimentId: Ref<number | undefined>,
   options?: { enable?: Ref<boolean> },
 ) {
   return useQuery({
-    queryKey: computed(() => ["submissions", "class", unref(classCode)]),
+    queryKey: computed(() => ["submissions", "class", unref(classExperimentId)]),
     queryFn: () =>
-      getApiTeacherProcedureSubmissionsClassByClassCode({
-        path: { classCode: unref(classCode) },
+      getApiTeacherProcedureSubmissionsClass({
+        query: { classExperimentId: unref(classExperimentId)! },
         client,
       }),
     select: (res) => res.data?.data,
-    enabled: computed(() => unref(options?.enable)),
+    enabled: computed(
+      () => !!unref(options?.enable) && !!unref(classExperimentId),
+    ),
   });
 }
 

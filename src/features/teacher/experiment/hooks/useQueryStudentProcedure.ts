@@ -1,5 +1,5 @@
 import { type Ref, unref, computed } from "vue";
-import { getApiTeacherStudentsByStudentUsernameExperimentsByExperimentIdProcedures } from "@/core/api/generated";
+import { getApiTeacherStudentsByStudentUsernameExperimentsProcedures } from "@/core/api/generated";
 import { useQuery } from "@tanstack/vue-query";
 import client from "@/core/api/config";
 
@@ -8,20 +8,22 @@ import client from "@/core/api/config";
  */
 export function useQueryStudentProcedures(
   studentUsername: Ref<string>,
-  experimentId: Ref<number>,
-  classCode: Ref<string>,
+  classExperimentId: Ref<number>,
   options?: { enable?: Ref<boolean> },
 ) {
   return useQuery({
-    queryKey: computed(() => ["student-procedures", unref(studentUsername), unref(experimentId), unref(classCode)]),
+    queryKey: computed(() => [
+      "student-procedures",
+      unref(studentUsername),
+      unref(classExperimentId),
+    ]),
     queryFn: () =>
-      getApiTeacherStudentsByStudentUsernameExperimentsByExperimentIdProcedures({
+      getApiTeacherStudentsByStudentUsernameExperimentsProcedures({
         path: {
           studentUsername: unref(studentUsername),
-          experimentId: unref(experimentId),
         },
         query: {
-          classCode: unref(classCode),
+          classExperimentId: unref(classExperimentId),
         },
         client,
       }),

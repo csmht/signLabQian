@@ -1,23 +1,25 @@
 import { type Ref, unref, computed } from "vue";
-import { getApiTeacherProcedureSubmissionsClassByClassCode } from "@/core/api/generated";
+import { getApiTeacherProcedureSubmissionsClass } from "@/core/api/generated";
 import { useQuery } from "@tanstack/vue-query";
 import client from "@/core/api/config";
 
 /**
- * 根据班级编号查询该班级的提交记录列表
+ * 根据班级实验 ID 查询提交记录列表
  */
 export function useQueryCourseSubmissions(
-  classCode: Ref<string>,
+  classExperimentId: Ref<number | undefined>,
   options?: { enable?: Ref<boolean> },
 ) {
   return useQuery({
-    queryKey: computed(() => ["courses", "submissions", unref(classCode)]),
+    queryKey: computed(() => ["courses", "submissions", unref(classExperimentId)]),
     queryFn: () =>
-      getApiTeacherProcedureSubmissionsClassByClassCode({
-        path: { classCode: unref(classCode) },
+      getApiTeacherProcedureSubmissionsClass({
+        query: { classExperimentId: unref(classExperimentId)! },
         client,
       }),
     select: (res) => res.data?.data,
-    enabled: computed(() => unref(options?.enable)),
+    enabled: computed(
+      () => !!unref(options?.enable) && !!unref(classExperimentId),
+    ),
   });
 }

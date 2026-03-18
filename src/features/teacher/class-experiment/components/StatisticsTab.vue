@@ -157,7 +157,7 @@ import { getProcedureTypeText, formatCompletionRate } from '@/features/teacher/c
 import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 
 interface Props {
-  classCode: string
+  classExperimentId: number
   experimentId?: number
 }
 
@@ -181,11 +181,12 @@ const emit = defineEmits<{
 }>()
 
 const statisticsQuery = useQueryStatistics(
-  computed(() => props.classCode),
-  computed(() => props.experimentId),
+  computed(() => props.classExperimentId),
 )
 
-const proceduresQuery = useQueryProceduresByExperiment(computed(() => props.experimentId))
+const proceduresQuery = useQueryProceduresByExperiment(computed(() => props.experimentId), {
+  classExperimentId: computed(() => props.classExperimentId),
+})
 
 const statisticsData = computed(() => statisticsQuery.data.value)
 

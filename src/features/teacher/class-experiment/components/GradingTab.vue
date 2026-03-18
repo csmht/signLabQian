@@ -124,6 +124,7 @@ import { useQueryStatistics } from '../hooks/useQueryStatistics'
 
 interface Props {
   classCode: string
+  classExperimentId: number
   courseId?: string
   experimentId?: number
   enable: boolean
@@ -133,8 +134,7 @@ const props = defineProps<Props>()
 
 // 查询统计数据
 const statisticsQuery = useQueryStatistics(
-  computed(() => props.classCode),
-  computed(() => props.experimentId),
+  computed(() => props.classExperimentId),
 )
 
 const statisticsData = computed(() => statisticsQuery.data.value)
@@ -173,11 +173,8 @@ const studentsList = computed(() => {
   }))
 })
 
-// 查询学生提交 - 使用 classCode 查询
-const studentSubmissions = useQueryStudentSubmissions(computed(() => props.classCode), {
-  enable: computed(() => props.enable && !!props.classCode),
-  experimentId: computed(() => props.experimentId),
-})
+// 查询学生提交 - 使用 classExperimentId 查询
+const studentSubmissions = useQueryStudentSubmissions(props.classExperimentId)
 
 // 根据学号获取学生完成情况
 const getStudentCompletion = (studentUsername: string) => {
