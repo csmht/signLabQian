@@ -1,62 +1,23 @@
 <template>
-  <Card>
-    <template #content>
-      <div class="space-y-3">
-        <div class="relative aspect-video bg-black rounded overflow-hidden">
-          <video
-            v-if="videoUrl"
-            ref="videoRef"
-            :src="videoUrl"
-            controls
-            controlsList="nodownload noplaybackrate noremoteplayback"
-            disablePictureInPicture
-            class="w-full h-full"
-            @loadedmetadata="handleVideoLoaded"
-            @timeupdate="handleTimeUpdate"
-            @seeking="handleSeeking"
-            @seeked="handleSeeked"
-            @ratechange="handleRateChange"
-            @ended="handleEnded"
-            @keydown.prevent="handleKeyDown"
-            @wheel.prevent
-            @contextmenu.prevent
-          >
-            您的浏览器不支持视频播放
-          </video>
+  <template v-if="!isPseudoFullscreen">
+    <VideoPlaybackSurface v-bind="surfaceProps" @ended="handleEnded" @seek="handleSeek"
+      @toggle-playback="handleTogglePlayback" @toggle-fullscreen="fullscreen.togglePseudoFullscreen" />
+  </template>
 
-          <div v-else class="flex items-center justify-center h-full text-white">
-            <span v-if="isLoading">正在加载视频...</span>
-            <span v-else>无视频源</span>
-          </div>
-
-          <div
-            v-if="isLoading && videoUrl"
-            class="absolute inset-0 flex items-center justify-center bg-black/60 text-white"
-          >
-            <span>正在加载视频...</span>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between">
-          <span class="text-xs text-gray-500">已观看进度</span>
-          <div class="flex items-center gap-2">
-            <div class="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
-              <div
-                class="h-full bg-blue-500 transition-all duration-300"
-                :style="{ width: `${progress}%` }"
-              />
-            </div>
-            <span class="text-xs text-gray-600 w-12 text-right">{{ progress }}%</span>
-          </div>
-        </div>
+  <Teleport v-else to="body">
+    <div :class="overlayClasses">
+      <div :class="surfaceClasses" :style="surfaceStyle">
+        <VideoPlaybackSurface v-bind="fullscreenSurfaceProps" @ended="handleEnded" @seek="handleSeek"
+          @toggle-playback="handleTogglePlayback" @toggle-fullscreen="fullscreen.togglePseudoFullscreen" />
       </div>
-    </template>
-  </Card>
+    </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { toRef, watch } from 'vue'
-import { useVideoPlaybackGuard } from '../../hooks'
+import { computed, toRef, watch } from 'vue'
+import { usePseudoFullscreen, useVideoPlaybackGuard } from '../../hooks'
+import VideoPlaybackSurface from './VideoPlaybackSurface.vue'
 
 interface Props {
   videoId: number
@@ -66,14 +27,23 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-
 const emit = defineEmits<{
   ended: []
 }>()
 
+const fullscreen = usePseudoFullscreen()
+const isPseudoFullscreen = fullscreen.isPseudoFullscreen
+const overlayClasses = fullscreen.overlayClasses
+const surfaceClasses = fullscreen.surfaceClasses
+const surfaceStyle = fullscreen.surfaceStyle
+
 const {
   videoRef,
   progress,
+  currentTime,
+  duration,
+  isPlaying,
+  allowedSeekTime,
   resetPlaybackState,
   handleVideoLoaded,
   handleTimeUpdate,
@@ -81,8 +51,42 @@ const {
   handleSeeked,
   handleKeyDown,
   handleRateChange,
+  handlePlay,
+  handlePause,
+  togglePlayback,
+  seekTo,
   markPlaybackComplete,
 } = useVideoPlaybackGuard(toRef(props, 'isCompleted'), toRef(props, 'videoId'))
+
+const baseSurfaceProps = computed(() => ({
+  videoElementRef: videoRef,
+  videoUrl: props.videoUrl,
+  isLoading: props.isLoading,
+  isCompleted: props.isCompleted,
+  isPlaying: isPlaying.value,
+  currentTime: currentTime.value,
+  duration: duration.value,
+  allowedSeekTime: allowedSeekTime.value,
+  progress: progress.value,
+  onLoadedMetadata: handleVideoLoaded,
+  onTimeUpdate: handleTimeUpdate,
+  onSeeking: handleSeeking,
+  onSeeked: handleSeeked,
+  onRateChange: handleRateChange,
+  onPlay: handlePlay,
+  onPause: handlePause,
+  onKeyDown: handleKeyDown,
+}))
+
+const surfaceProps = computed(() => ({
+  ...baseSurfaceProps.value,
+  isPseudoFullscreen: false,
+}))
+
+const fullscreenSurfaceProps = computed(() => ({
+  ...baseSurfaceProps.value,
+  isPseudoFullscreen: true,
+}))
 
 watch(
   () => props.videoUrl,
@@ -99,5 +103,13 @@ watch(
 function handleEnded() {
   markPlaybackComplete()
   emit('ended')
+}
+
+function handleSeek(time: number) {
+  seekTo(time)
+}
+
+function handleTogglePlayback() {
+  void togglePlayback()
 }
 </script>
