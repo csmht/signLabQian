@@ -68,8 +68,16 @@ const navItems = [
   { path: '/student/profile', icon: 'pi pi-user', label: '我的' },
 ]
 
+const activeNavPath = computed(() => {
+  const matchedItem = [...navItems]
+    .sort((a, b) => b.path.length - a.path.length)
+    .find((item) => route.path === item.path || route.path.startsWith(item.path + '/'))
+
+  return matchedItem?.path ?? ''
+})
+
 const isActive = (path: string) => {
-  return route.path === path || route.path.startsWith(path + '/')
+  return activeNavPath.value === path
 }
 
 const showBottomNav = computed(() =>
