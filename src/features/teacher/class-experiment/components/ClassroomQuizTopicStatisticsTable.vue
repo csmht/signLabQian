@@ -1,0 +1,55 @@
+<template>
+  <div v-if="topics.length > 0">
+    <h3 class="mb-3 text-lg font-semibold text-slate-900">题目统计</h3>
+    <DataTable :value="topics" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
+      <Column field="type" header="题型">
+        <template #body="slotProps: { data: TopicStatistics }">
+          <Tag>{{ getQuizTopicTypeText(slotProps.data.type) }}</Tag>
+        </template>
+      </Column>
+      <Column field="content" header="题目内容">
+        <template #body="slotProps: { data: TopicStatistics }">
+          <div class="space-y-2 py-1">
+            <div class="line-clamp-2 text-sm">{{ stripHtml(slotProps.data.content) }}</div>
+            <ClassroomQuizTopicChoices
+              v-if="isChoiceTopic(slotProps.data.type) && getQuizTopicChoices(slotProps.data).length > 0"
+              :choices="getQuizTopicChoices(slotProps.data)"
+              compact
+            />
+          </div>
+        </template>
+      </Column>
+      <Column field="correctAnswer" header="正确答案" />
+      <Column field="correctCount" header="答对人数" />
+      <Column field="incorrectCount" header="答错人数" />
+      <Column field="correctRate" header="正确率">
+        <template #body="slotProps: { data: TopicStatistics }">
+          <span :class="slotProps.data.correctRate && slotProps.data.correctRate >= 0.6 ? 'text-green-600' : 'text-red-600'">
+            {{ formatQuizPercent(slotProps.data.correctRate) }}
+          </span>
+        </template>
+      </Column>
+    </DataTable>
+  </div>
+</template>
+
+<script setup lang="ts">
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
+import Tag from 'primevue/tag'
+import type { TopicStatistics } from '@/core/api/generated'
+import ClassroomQuizTopicChoices from './ClassroomQuizTopicChoices.vue'
+import {
+  formatQuizPercent,
+  getQuizTopicChoices,
+  getQuizTopicTypeText,
+  isChoiceTopic,
+  stripHtml,
+} from '../utils/classroomQuiz'
+
+withDefaults(defineProps<{
+  topics?: TopicStatistics[]
+}>(), {
+  topics: () => [],
+})
+</script>
