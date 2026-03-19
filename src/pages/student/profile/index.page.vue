@@ -16,39 +16,6 @@
         </template>
       </Card>
 
-      <!-- 功能菜单 -->
-      <Card>
-        <template #content>
-          <div class="space-y-1">
-            <div
-              class="flex items-center justify-between py-3 px-2 cursor-pointer active:bg-gray-50 rounded"
-              @click="handleMenuClick('grades')"
-            >
-              <div class="flex items-center gap-3">
-                <i class="pi pi-chart-bar text-purple-600" />
-                <span class="text-sm text-gray-900">我的成绩</span>
-              </div>
-              <i class="pi pi-chevron-right text-gray-400 text-sm" />
-            </div>
-
-            <Divider />
-
-            <div
-              class="flex items-center justify-between py-3 px-2 cursor-pointer active:bg-gray-50 rounded"
-              @click="handleMenuClick('attendance')"
-            >
-              <div class="flex items-center gap-3">
-                <i class="pi pi-clock text-orange-600" />
-                <span class="text-sm text-gray-900">考勤记录</span>
-              </div>
-              <i class="pi pi-chevron-right text-gray-400 text-sm" />
-            </div>
-
-            <Divider />
-          </div>
-        </template>
-      </Card>
-
       <!-- 设置菜单 -->
       <Card>
         <template #content>
