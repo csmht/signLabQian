@@ -26,7 +26,7 @@ export function getSubmissionStatusText(
  */
 export function getSubmissionStatusSeverity(
   status?: StudentProcedureSubmissionResponse['isGraded']
-): 'success' | 'info' | 'warning' | 'danger' {
+): 'success' | 'info' | 'warn' | 'danger' {
   if (status === undefined || status === null) {
     return SUBMISSION_STATUS_SEVERITY[SUBMISSION_STATUS.NOT_GRADED]
   }

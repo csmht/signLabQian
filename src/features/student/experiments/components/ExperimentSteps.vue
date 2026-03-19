@@ -75,7 +75,7 @@ import { useRouter } from 'vue-router'
 import { stepTimeValidation, getStepStatusText, getStepStatusSeverity, getInaccessibleReason } from '@/features/student/experiments/utils'
 import { useQueryStudentExperimentDetail } from '../hooks'
 import type { StudentProcedureDetailResponse } from '@/core/api/generated'
-import { WARNING_THRESHOLD_MINUTES, STEP_STATUS } from '@/features/student/experiments/constants'
+import { warn_THRESHOLD_MINUTES, STEP_STATUS } from '@/features/student/experiments/constants'
 import { getStepStatus } from '@/features/student/experiments/utils/stepStatus'
 
 interface Props {
@@ -175,12 +175,12 @@ function getStepClass(step: StudentProcedureDetailResponse): string {
 /**
  * 获取步骤时间状态严重性
  */
-function getStepTimeSeverity(step: StudentProcedureDetailResponse): 'success' | 'info' | 'warning' | 'danger' {
+function getStepTimeSeverity(step: StudentProcedureDetailResponse): 'success' | 'info' | 'warn' | 'danger' {
   const validation = getTimeValidation(step)
   if (!validation) return 'info'
   if (validation.isEnded) return 'danger'
   if (validation.isNotStarted) return 'info'
-  if (validation.remainingMinutes < WARNING_THRESHOLD_MINUTES) return 'warning'
+  if (validation.remainingMinutes < warn_THRESHOLD_MINUTES) return 'warn'
   return 'success'
 }
 

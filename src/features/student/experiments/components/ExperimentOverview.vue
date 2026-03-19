@@ -127,7 +127,7 @@ const progressSeverity = computed(() => {
   const { completed, total } = calculateProgress(recentSubmissions.value)
   if (total === 0) return 'info'
   if (completed === 0) return 'info'
-  if (completed < total) return 'warning'
+  if (completed < total) return 'warn'
   return 'success'
 })
 

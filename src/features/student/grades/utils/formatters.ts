@@ -9,11 +9,11 @@
  */
 export function getGradeSeverity(
   gradeNumeric?: number
-): 'success' | 'info' | 'warning' | 'danger' {
+): 'success' | 'info' | 'warn' | 'danger' {
   if (!gradeNumeric) return 'info'
   if (gradeNumeric >= 90) return 'success'
   if (gradeNumeric >= 80) return 'info'
-  if (gradeNumeric >= 60) return 'warning'
+  if (gradeNumeric >= 60) return 'warn'
   return 'danger'
 }
 

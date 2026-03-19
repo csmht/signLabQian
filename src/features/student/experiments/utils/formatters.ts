@@ -12,12 +12,12 @@ import { stepTimeValidation, type StepTimeConfig } from './validators'
  */
 export function getSubmissionTypeSeverity(
   type: string
-): 'success' | 'info' | 'warning' | 'danger' {
-  const severityMap: Record<string, 'success' | 'info' | 'warning' | 'danger'> =
+): 'success' | 'info' | 'warn' | 'danger' {
+  const severityMap: Record<string, 'success' | 'info' | 'warn' | 'danger'> =
     {
       实验报告: 'info',
       数据文件: 'success',
-      其他: 'warning',
+      其他: 'warn',
     }
   return severityMap[type] || 'info'
 }

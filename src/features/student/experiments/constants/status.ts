@@ -32,7 +32,7 @@ export const SUBMISSION_STATUS_TEXT: Record<SubmissionStatus, string> = {
  */
 export const SUBMISSION_STATUS_SEVERITY: Record<
   SubmissionStatus,
-  'success' | 'info' | 'warning' | 'danger'
+  'success' | 'info' | 'warn' | 'danger'
 > = {
   [SUBMISSION_STATUS.NOT_GRADED]: 'info',
   [SUBMISSION_STATUS.TEACHER_GRADED]: 'info',
@@ -73,8 +73,8 @@ export const STEP_STATUS_TEXT: Record<StepStatus, string> = {
 /**
  * 步骤状态严重程度映射
  */
-export const STEP_STATUS_SEVERITY: Record<StepStatus, 'success' | 'info' | 'warning' | 'danger'> = {
+export const STEP_STATUS_SEVERITY: Record<StepStatus, 'success' | 'info' | 'warn' | 'danger'> = {
   [STEP_STATUS.COMPLETED]: 'success',
-  [STEP_STATUS.IN_PROGRESS]: 'warning',
+  [STEP_STATUS.IN_PROGRESS]: 'warn',
   [STEP_STATUS.INACCESSIBLE]: 'danger',
 }

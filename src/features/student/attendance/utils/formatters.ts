@@ -24,10 +24,10 @@ export function getAttendanceStatusText(status?: number): string {
  */
 export function getAttendanceStatusSeverity(
   status?: number
-): 'success' | 'info' | 'warning' | 'danger' {
-  const severityMap: Record<number, 'success' | 'info' | 'warning' | 'danger'> = {
+): 'success' | 'info' | 'warn' | 'danger' {
+  const severityMap: Record<number, 'success' | 'info' | 'warn' | 'danger'> = {
     0: 'success',
-    1: 'warning',
+    1: 'warn',
     2: 'info',
     3: 'danger',
   }

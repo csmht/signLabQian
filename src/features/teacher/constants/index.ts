@@ -57,7 +57,7 @@ export {
 // 签到状态选项
 export const ATTENDANCE_STATUS_OPTIONS = [
   { label: '正常签到', value: 1, severity: 'success' },
-  { label: '迟到', value: 2, severity: 'warning' },
+  { label: '迟到', value: 2, severity: 'warn' },
   { label: '请假', value: 3, severity: 'info' },
   { label: '未签到', value: 4, severity: 'danger' },
 ]

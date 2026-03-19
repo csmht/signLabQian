@@ -60,7 +60,7 @@
               <p class="font-medium">
                 <Tag
                   :value="grade.isApproved ? '已审核' : '未审核'"
-                  :severity="grade.isApproved ? 'success' : 'warning'"
+                  :severity="grade.isApproved ? 'success' : 'warn'"
                 />
               </p>
             </div>

@@ -35,7 +35,7 @@ export function getStepStatusText(step: StudentProcedureDetailResponse): string 
 /**
  * 获取步骤状态严重程度
  */
-export function getStepStatusSeverity(step: StudentProcedureDetailResponse): 'success' | 'info' | 'warning' | 'danger' {
+export function getStepStatusSeverity(step: StudentProcedureDetailResponse): 'success' | 'info' | 'warn' | 'danger' {
   const status = getStepStatus(step)
   return STEP_STATUS_SEVERITY[status]
 }

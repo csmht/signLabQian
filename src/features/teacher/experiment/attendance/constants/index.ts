@@ -25,7 +25,7 @@ export const ATTENDANCE_STATUS = {
 export const ATTENDANCE_STATUS_OPTIONS = [
   { label: '正常签到', value: ATTENDANCE_STATUS.NORMAL, severity: 'success' },
   { label: '补签', value: ATTENDANCE_STATUS.MAKEUP, severity: 'info' },
-  { label: '迟到', value: ATTENDANCE_STATUS.LATE, severity: 'warning' },
+  { label: '迟到', value: ATTENDANCE_STATUS.LATE, severity: 'warn' },
   { label: '跨班签到', value: ATTENDANCE_STATUS.CROSS_CLASS, severity: 'secondary' },
 ]
 

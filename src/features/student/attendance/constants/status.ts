@@ -32,10 +32,10 @@ export const ATTENDANCE_STATUS_TEXT: Record<AttendanceStatus, string> = {
  */
 export const ATTENDANCE_STATUS_SEVERITY: Record<
   AttendanceStatus,
-  'success' | 'info' | 'warning' | 'danger'
+  'success' | 'info' | 'warn' | 'danger'
 > = {
   0: 'success',
-  1: 'warning',
+  1: 'warn',
   2: 'info',
   3: 'danger',
 }
@@ -53,7 +53,7 @@ export function getAttendanceStatusText(status?: number): string {
  */
 export function getAttendanceStatusSeverity(
   status?: number
-): 'success' | 'info' | 'warning' | 'danger' {
+): 'success' | 'info' | 'warn' | 'danger' {
   if (status === undefined) return 'info'
   return ATTENDANCE_STATUS_SEVERITY[status as AttendanceStatus] || 'info'
 }

@@ -29,7 +29,7 @@ export interface PaginationParams {
  */
 export interface TableAction {
   label: string
-  type?: 'primary' | 'success' | 'warning' | 'danger' | 'info'
+  type?: 'primary' | 'success' | 'warn' | 'danger' | 'info'
   icon?: string
   onClick: (row: any) => void
   show?: (row: any) => boolean

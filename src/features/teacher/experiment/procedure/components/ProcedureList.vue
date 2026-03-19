@@ -139,7 +139,7 @@ const getTypeSeverity = (type: number | undefined) => {
   const severityMap: Record<number, string> = {
     1: 'info',
     2: 'success',
-    3: 'warning',
+    3: 'warn',
   }
   return severityMap[type || 1] || 'secondary'
 }

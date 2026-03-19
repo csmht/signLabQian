@@ -56,7 +56,7 @@ export const EXPERIMENT_FORM_FIELDS: FormFieldConfig[] = [
 export const EXPERIMENT_STATUS_OPTIONS: Array<{
   label: string
   value: ExperimentStatus
-  severity: 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast'
+  severity: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast'
 }> = [
   { label: '草稿', value: 'draft', severity: 'secondary' },
   { label: '已发布', value: 'published', severity: 'success' },

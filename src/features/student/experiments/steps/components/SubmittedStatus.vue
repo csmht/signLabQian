@@ -124,12 +124,6 @@
           </div>
         </div>
 
-        <!-- 仅上传类型展示 -->
-        <div v-else-if="type === DATA_COLLECTION_TYPE.UPLOAD_ONLY" class="text-center py-4 bg-blue-50 rounded border border-blue-200">
-          <i class="pi pi-upload text-blue-500 text-3xl mb-2" />
-          <p class="text-sm text-blue-700">已上传图片/文档</p>
-        </div>
-
         <!-- 照片展示 -->
         <div v-if="submittedData.photos && submittedData.photos.length > 0" class="mt-4">
           <h4 class="text-sm font-medium text-slate-700 mb-2">实验照片</h4>
