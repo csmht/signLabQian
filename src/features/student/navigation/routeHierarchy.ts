@@ -79,6 +79,11 @@ export const STUDENT_ROUTE_HIERARCHY: Record<string, (params: Record<string, str
     path: '/student/profile',
   }),
 
+  // 修改密码 → 设置
+  '/student/profile/password': () => ({
+    path: '/student/profile/settings',
+  }),
+
   // 个人中心 → 首页（无需返回按钮）
   '/student/profile': () => ({
     path: '/student',

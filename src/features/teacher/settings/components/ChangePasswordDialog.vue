@@ -17,7 +17,7 @@
             toggleMask
             class="w-full"
             inputClass="w-full"
-            placeholder="请输入6位数字密码"
+            placeholder="请输入新密码"
           />
         </div>
         <div>

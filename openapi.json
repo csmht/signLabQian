@@ -305,7 +305,7 @@
       "post": {
         "summary": "用户设置密码",
         "deprecated": false,
-        "description": "用户首次登录或修改密码时使用，密码必须为6位数字",
+        "description": "用户首次登录或修改密码时使用",
         "tags": [
           "用户认证控制器"
         ],
@@ -14646,7 +14646,7 @@
         "properties": {
           "password": {
             "type": "string",
-            "description": "新密码（必须为6位数字）"
+            "description": "新密码"
           },
           "confirmPassword": {
             "type": "string",
