@@ -5,7 +5,7 @@
       <template #content>
         <div class="space-y-2">
           <h3 class="text-base font-medium text-gray-900">{{ stepInfo?.remark || '观看实验视频' }}</h3>
-          <p class="text-sm text-gray-600">已观看部分可回退、倍速与快进，未观看部分仅支持 1 倍速顺序播放</p>
+          <p class="text-sm text-gray-600">支持回退重看，不允许快进或倍速播放</p>
         </div>
       </template>
     </Card>
@@ -14,7 +14,7 @@
     <VideoPlaybackCard
       v-if="stepInfo?.videoId"
       :video-url="videoUrl"
-      :is-loading="isLoadingKey"
+      :is-loading="isLoadingVideo"
       :is-completed="isCompleted"
       @ended="handleVideoEnded"
     />
@@ -35,8 +35,9 @@
 import { computed } from 'vue'
 import { useQueryVideoPlayKey } from '@/features/teacher/video/hooks'
 import { useQueryProcedureDetail, useMarkVideoViewed, useQueryStudentExperimentDetail } from '../hooks'
-import { baseURL } from '@/core/api/config'
+import { buildVideoPlayUrl } from '@/features/shared/utils'
 import { toast } from '@/core/utils/toast'
+import type { VideoDetail1, VideoDetail2 } from '@/core/api/generated'
 import VideoPlaybackCard from './components/VideoPlaybackCard.vue'
 
 interface Props {
@@ -47,6 +48,10 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+
+function getInlinePlayKey(videoDetail?: VideoDetail1 | VideoDetail2) {
+  return videoDetail && 'playKey' in videoDetail ? videoDetail.playKey : undefined
+}
 
 // 获取步骤详情（从实验详情的步骤列表中查找）
 const { procedureDetail: stepInfo } = useQueryProcedureDetail(
@@ -71,14 +76,12 @@ const { data: playKey, isLoading: isLoadingKey } = useQueryVideoPlayKey(
 
 // 视频播放 URL
 const videoUrl = computed(() => {
-  if (playKey.value) {
-    return `${baseURL}${playKey.value}`
-  }
-  return ''
+  return buildVideoPlayUrl(getInlinePlayKey(stepInfo.value?.videoDetail) || playKey.value)
 })
 
 // 是否完成
 const isCompleted = computed(() => stepInfo.value?.isCompleted ?? stepInfo.value?.isLocked ?? false)
+const isLoadingVideo = computed(() => !videoUrl.value && isLoadingKey.value)
 
 // 标记已观看 hook
 const markVideoViewed = useMarkVideoViewed()

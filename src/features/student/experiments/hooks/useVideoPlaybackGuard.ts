@@ -3,8 +3,9 @@ import { VIDEO_CONFIG } from '../constants/config'
 
 export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
   const videoRef = ref<HTMLVideoElement | null>(null)
-  const progress = ref(0)
+  const progress = ref(isCompleted.value ? 100 : 0)
   const maxWatchedTime = ref(0)
+  const lastAllowedTime = ref(0)
   const isCorrectingSeek = ref(false)
   const shouldResumeAfterBlockedSeek = ref(false)
 
@@ -12,27 +13,42 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
     event.preventDefault()
   }
 
-  function resetPlaybackState() {
-    progress.value = 0
-    maxWatchedTime.value = 0
-    isCorrectingSeek.value = false
-    shouldResumeAfterBlockedSeek.value = false
+  function enforceNormalPlaybackRate() {
+    if (!videoRef.value) return
 
-    if (videoRef.value) {
+    if (videoRef.value.playbackRate !== 1) {
       videoRef.value.playbackRate = 1
+    }
+
+    if (videoRef.value.defaultPlaybackRate !== 1) {
+      videoRef.value.defaultPlaybackRate = 1
     }
   }
 
-  function canSeekTo(time: number) {
-    return isCompleted.value || time <= maxWatchedTime.value + VIDEO_CONFIG.SEEK_TOLERANCE
+  function syncProgress(duration: number) {
+    progress.value = duration > 0 ? Math.round((maxWatchedTime.value / duration) * 100) : 0
   }
 
-  function canUseEnhancedPlayback(time: number) {
-    return isCompleted.value || time < maxWatchedTime.value
+  function resetPlaybackState() {
+    progress.value = isCompleted.value ? 100 : 0
+    maxWatchedTime.value = 0
+    lastAllowedTime.value = 0
+    isCorrectingSeek.value = false
+    shouldResumeAfterBlockedSeek.value = false
+    enforceNormalPlaybackRate()
   }
 
   function handleVideoLoaded() {
+    if (!videoRef.value) return
+
     resetPlaybackState()
+    lastAllowedTime.value = videoRef.value.currentTime
+
+    if (isCompleted.value && Number.isFinite(videoRef.value.duration) && videoRef.value.duration > 0) {
+      maxWatchedTime.value = videoRef.value.duration
+    }
+
+    syncProgress(videoRef.value.duration)
   }
 
   function handleTimeUpdate() {
@@ -40,17 +56,18 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
 
     const video = videoRef.value
     const currentTime = video.currentTime
-    const duration = video.duration
 
-    if (!canUseEnhancedPlayback(currentTime) && video.playbackRate !== 1) {
-      video.playbackRate = 1
-    }
+    enforceNormalPlaybackRate()
 
     if (!video.seeking && currentTime > maxWatchedTime.value) {
       maxWatchedTime.value = currentTime
     }
 
-    progress.value = duration > 0 ? Math.round((currentTime / duration) * 100) : 0
+    if (!video.seeking) {
+      lastAllowedTime.value = currentTime
+    }
+
+    syncProgress(video.duration)
   }
 
   function handleSeeking() {
@@ -62,7 +79,8 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
       return
     }
 
-    if (canSeekTo(video.currentTime)) {
+    if (video.currentTime <= lastAllowedTime.value + VIDEO_CONFIG.SEEK_TOLERANCE) {
+      lastAllowedTime.value = video.currentTime
       return
     }
 
@@ -72,12 +90,9 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
       video.pause()
     }
 
-    if (video.playbackRate !== 1) {
-      video.playbackRate = 1
-    }
-
+    enforceNormalPlaybackRate()
     isCorrectingSeek.value = true
-    video.currentTime = maxWatchedTime.value
+    video.currentTime = lastAllowedTime.value
   }
 
   function handleSeeked() {
@@ -105,11 +120,7 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
   }
 
   function handleRateChange() {
-    if (!videoRef.value) return
-
-    if (!canUseEnhancedPlayback(videoRef.value.currentTime) && videoRef.value.playbackRate !== 1) {
-      videoRef.value.playbackRate = 1
-    }
+    enforceNormalPlaybackRate()
   }
 
   function markPlaybackComplete() {

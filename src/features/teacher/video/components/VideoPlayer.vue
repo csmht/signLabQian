@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useQueryVideoPlayKey } from '@/features/teacher/video/hooks'
-import { baseURL } from '@/core/api/config'
+import { buildVideoPlayUrl } from '@/features/shared/utils'
 
 interface Props {
   videoId?: number
@@ -36,9 +36,8 @@ const { data: playKey, isLoading: isLoadingKey } = useQueryVideoPlayKey(
 const playUrl = computed(() => {
   if (!props.videoId) return null
 
-  // ✅ 优先使用查询到的 playKey
   if (playKey.value) {
-    return `${baseURL}${playKey.value}`
+    return buildVideoPlayUrl(playKey.value)
   }
 
   // 如果正在加载密钥，暂时返回 null

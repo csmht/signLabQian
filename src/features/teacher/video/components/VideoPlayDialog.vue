@@ -27,7 +27,7 @@ import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 
 import { useQueryVideoPlayKey } from '@/features/teacher/video/hooks'
-import { baseURL } from '@/core/api/config'
+import { buildVideoPlayUrl } from '@/features/shared/utils'
 
 // ✅ 状态封装在组件内部
 const visible = ref(false)
@@ -40,9 +40,8 @@ const { data: playKey, isLoading: isLoadingKey } = useQueryVideoPlayKey(videoId)
 const playUrl = computed(() => {
   if (!videoId.value) return null
 
-  // ✅ 优先使用查询到的 playKey
   if (playKey.value) {
-    return `${baseURL}${playKey.value}`
+    return buildVideoPlayUrl(playKey.value)
   }
 
   // 如果正在加载密钥，暂时返回 null

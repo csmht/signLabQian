@@ -838,7 +838,7 @@
     },
     "/api/download/play/{playKey}": {
       "get": {
-        "summary": "根据播放密钥播放视频（流式传输，禁止拖拽）",
+        "summary": "根据播放密钥播放视频（支持范围请求和拖拽进度）",
         "deprecated": false,
         "description": "",
         "tags": [
@@ -930,7 +930,6 @@
             "in": "path",
             "description": "加密的下载密钥",
             "required": true,
-            "example": "7fHog5fCUwq36RJotAeG2COzWnEu2fozAuedb4rjUZFYnZ7L906Zy0M-IwuOfjmpFcqFfF_lcNKJQp5i5_7V5g",
             "schema": {
               "type": "string"
             }

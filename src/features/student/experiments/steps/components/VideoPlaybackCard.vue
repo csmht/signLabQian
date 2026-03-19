@@ -8,7 +8,7 @@
             ref="videoRef"
             :src="videoUrl"
             controls
-            controlsList="nodownload noremoteplayback"
+            controlsList="nodownload noplaybackrate noremoteplayback"
             disablePictureInPicture
             class="w-full h-full"
             @loadedmetadata="handleVideoLoaded"
@@ -38,7 +38,7 @@
         </div>
 
         <div class="flex items-center justify-between">
-          <span class="text-xs text-gray-500">播放进度</span>
+          <span class="text-xs text-gray-500">已观看进度</span>
           <div class="flex items-center gap-2">
             <div class="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
               <div
