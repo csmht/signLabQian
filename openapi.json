@@ -930,6 +930,7 @@
             "in": "path",
             "description": "加密的下载密钥",
             "required": true,
+            "example": "7fHog5fCUwq36RJotAeG2COzWnEu2fozAuedb4rjUZFYnZ7L906Zy0M-IwuOfjmpFcqFfF_lcNKJQp5i5_7V5g",
             "schema": {
               "type": "string"
             }
@@ -5665,15 +5666,6 @@
             "in": "path",
             "description": "步骤ID",
             "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "classExperimentId",
-            "in": "query",
-            "description": "班级实验ID(可选,用于查询时间配置)",
-            "required": false,
             "schema": {
               "type": "integer"
             }
