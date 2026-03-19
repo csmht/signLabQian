@@ -4,4 +4,5 @@
 
 export * from './submission'
 export * from './statistics'
+export * from './classroomQuiz'
 export * from './router'
