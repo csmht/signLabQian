@@ -35,17 +35,16 @@ export function useQueryProceduresByExperiment(
  * 查询单个步骤详情
  */
 export function useQueryProcedureById(
-  procedureId: Ref<number>,
-  options?: { enable?: Ref<boolean> },
+  procedureId: Ref<number | undefined>,
 ) {
   return useQuery({
     queryKey: computed(() => ["procedure", unref(procedureId)]),
     queryFn: () =>
       getApiTeacherProceduresByProcedureId({
-        path: { procedureId: unref(procedureId) },
+        path: { procedureId: unref(procedureId)! },
         client,
       }),
     select: (res) => res.data?.data,
-    enabled: computed(() => unref(options?.enable)),
+    enabled: computed(() => !!unref(procedureId)),
   });
 }

@@ -63,8 +63,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
+import { useToast } from 'primevue/usetoast'
 import { PROCEDURE_TYPE_OPTIONS, PROCEDURE_TYPE } from '@/features/teacher/experiment/procedure/constants'
+import { useQueryProcedureById } from '@/features/teacher/experiment/procedure/hooks'
 import ProcedureVideoFormDialog from './procedure-forms/ProcedureVideoFormDialog.vue'
 import ProcedureDataCollectionFormDialog from './procedure-forms/ProcedureDataCollectionFormDialog.vue'
 import ProcedureTopicFormDialog from './procedure-forms/ProcedureTopicFormDialog.vue'
@@ -80,6 +82,7 @@ interface Emits {
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
+const toast = useToast()
 
 // 类型定义
 type ProcedureType = (typeof PROCEDURE_TYPE)[keyof typeof PROCEDURE_TYPE]
@@ -94,6 +97,9 @@ const topicDialogRef = ref<InstanceType<typeof ProcedureTopicFormDialog>>()
 
 // 类型选择对话框的可见性
 const typeSelectVisible = ref(false)
+const editingProcedureId = ref<number>()
+
+const procedureDetailQuery = useQueryProcedureById(editingProcedureId)
 
 // 打开添加对话框
 function open() {
@@ -101,26 +107,43 @@ function open() {
   typeSelectVisible.value = true
 }
 
-// 打开编辑对话框
-function openEdit(procedure: TeacherProcedureDetailResponse) {
+async function openProcedureEditor(procedure: TeacherProcedureDetailResponse) {
   // 根据步骤类型打开对应的对话框
   const type = procedure.type
 
   if (type === PROCEDURE_TYPE.VIDEO) {
     procedureType.value = PROCEDURE_TYPE.VIDEO
-    setTimeout(() => {
-      videoDialogRef.value?.openEdit(procedure)
-    }, 0)
+    await nextTick()
+    videoDialogRef.value?.openEdit(procedure)
   } else if (type === PROCEDURE_TYPE.DATA_COLLECTION) {
     procedureType.value = PROCEDURE_TYPE.DATA_COLLECTION
-    setTimeout(() => {
-      dataCollectionDialogRef.value?.openEdit(procedure)
-    }, 0)
+    await nextTick()
+    dataCollectionDialogRef.value?.openEdit(procedure)
   } else if (type === PROCEDURE_TYPE.TOPIC) {
     procedureType.value = PROCEDURE_TYPE.TOPIC
-    setTimeout(() => {
-      topicDialogRef.value?.openEdit(procedure)
-    }, 0)
+    await nextTick()
+    topicDialogRef.value?.openEdit(procedure)
+  }
+}
+
+// 打开编辑对话框
+async function openEdit(procedure: TeacherProcedureDetailResponse) {
+  if (!procedure.id) {
+    return
+  }
+
+  editingProcedureId.value = procedure.id
+
+  try {
+    const { data } = await procedureDetailQuery.refetch()
+    await openProcedureEditor(data ?? procedure)
+  } catch {
+    toast.add({
+      severity: 'error',
+      summary: '加载失败',
+      detail: '步骤详情获取失败，请稍后重试',
+      life: 3000,
+    })
   }
 }
 
