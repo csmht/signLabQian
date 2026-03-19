@@ -75,6 +75,11 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
 
     const video = videoRef.value
 
+    if (isCompleted.value) {
+      lastAllowedTime.value = video.currentTime
+      return
+    }
+
     if (isCorrectingSeek.value) {
       return
     }

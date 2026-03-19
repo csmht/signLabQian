@@ -12,7 +12,7 @@
 
     <!-- 视频播放器 -->
     <VideoPlaybackCard
-      v-if="stepInfo?.videoId"
+      v-if="videoId"
       :video-url="videoUrl"
       :is-loading="isLoadingVideo"
       :is-completed="isCompleted"
@@ -53,6 +53,10 @@ function getInlinePlayKey(videoDetail?: VideoDetail1 | VideoDetail2) {
   return videoDetail && 'playKey' in videoDetail ? videoDetail.playKey : undefined
 }
 
+function getVideoId(videoDetail?: VideoDetail1 | VideoDetail2) {
+  return videoDetail?.id
+}
+
 // 获取步骤详情（从实验详情的步骤列表中查找）
 const { procedureDetail: stepInfo } = useQueryProcedureDetail(
   computed(() => props.stepId),
@@ -70,9 +74,9 @@ const { query: experimentQuery } = useQueryStudentExperimentDetail(
 )
 
 // 视频播放密钥
-const { data: playKey, isLoading: isLoadingKey } = useQueryVideoPlayKey(
-  computed(() => stepInfo.value?.videoId)
-)
+const videoId = computed(() => stepInfo.value?.videoId || getVideoId(stepInfo.value?.videoDetail))
+
+const { data: playKey, isLoading: isLoadingKey } = useQueryVideoPlayKey(videoId)
 
 // 视频播放 URL
 const videoUrl = computed(() => {
@@ -80,7 +84,7 @@ const videoUrl = computed(() => {
 })
 
 // 是否完成
-const isCompleted = computed(() => stepInfo.value?.isCompleted ?? stepInfo.value?.isLocked ?? false)
+const isCompleted = computed(() => stepInfo.value?.isCompleted ?? false)
 const isLoadingVideo = computed(() => !videoUrl.value && isLoadingKey.value)
 
 // 标记已观看 hook
