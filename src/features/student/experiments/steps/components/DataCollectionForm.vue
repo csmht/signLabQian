@@ -78,9 +78,28 @@
         severity="primary"
         :loading="isSubmitting"
         :disabled="!isFormValid"
-        @click="handleSubmit"
+        @click="handleConfirmSubmit"
       />
     </div>
+
+    <Dialog v-model:visible="confirmDialogVisible" header="确认提交" :modal="true">
+      <div class="space-y-3">
+        <p>请确认是否提交当前采集数据？</p>
+        <p class="text-sm text-gray-500">
+          提交后将保存本次填写内容和上传的文件。
+        </p>
+      </div>
+      <template #footer>
+        <Button label="取消" outlined :disabled="isSubmitting" @click="confirmDialogVisible = false" />
+        <Button
+          label="确认提交"
+          severity="primary"
+          :loading="isSubmitting"
+          :disabled="!isFormValid || !classCode"
+          @click="handleSubmit"
+        />
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -117,6 +136,7 @@ const emit = defineEmits<{
 
 // 完成数据采集 hook
 const submitDataCollection = useSubmitDataCollection()
+const confirmDialogVisible = ref(false)
 
 // 表单数据
 const formData = ref<DataCollectionFormData>({
@@ -190,6 +210,14 @@ const isFormValid = computed(() => {
 })
 
 // 处理提交
+function handleConfirmSubmit() {
+  if (!isFormValid.value || !props.classCode || isSubmitting.value) {
+    return
+  }
+
+  confirmDialogVisible.value = true
+}
+
 async function handleSubmit() {
   if (!isFormValid.value || !props.classCode) {
     return
@@ -227,6 +255,7 @@ async function handleSubmit() {
     classCode: props.classCode,
     data: params,
   })
+  confirmDialogVisible.value = false
   emit('submitted')
 }
 </script>
