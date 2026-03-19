@@ -91,7 +91,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { StudentProcedureDetailResponse, StudentProcedureDetailWithAnswerResponse, TopicItem1, TopicItem3 } from '@/core/api/generated'
+import type {
+  StudentProcedureDetailResponse,
+  StudentProcedureDetailWithAnswerResponse,
+  TopicDetail5,
+  TopicItem1,
+  TopicItem3,
+} from '@/core/api/generated'
 import { getTopicTypeName, getTopicTypeSeverity } from '../../constants/topic'
 import { getAnswerDisplayText, parseTopicChoices, parseMultipleChoiceAnswer } from '../../utils/topic'
 
@@ -101,16 +107,27 @@ type MergedStepInfo = StudentProcedureDetailResponse & {
 }
 
 function normalizeSubmittedTopics(topicDetail?: MergedStepInfo['topicDetail']): TopicItem1[] {
-  if (!topicDetail?.topics) {
+  if (!topicDetail) {
     return []
   }
 
-  return topicDetail.topics.map(normalizeSubmittedTopic)
+  const legacyTopics =
+    'topics' in (topicDetail as object) && Array.isArray((topicDetail as { topics?: Array<TopicItem1 | TopicItem3> }).topics)
+      ? (topicDetail as { topics: Array<TopicItem1 | TopicItem3> }).topics
+      : undefined
+
+  if (legacyTopics) {
+    return legacyTopics.map(normalizeSubmittedTopic)
+  }
+
+  return [normalizeSubmittedTopic(topicDetail)]
 }
 
-function normalizeSubmittedTopic(topic: TopicItem1 | TopicItem3): TopicItem1 {
+function normalizeSubmittedTopic(topic: TopicItem1 | TopicItem3 | TopicDetail5): TopicItem1 {
+  const id = 'topicId' in topic ? topic.topicId : 'id' in topic ? topic.id : undefined
+
   return {
-    id: topic.id,
+    id,
     number: topic.number,
     type: topic.type,
     content: topic.content,
@@ -118,7 +135,7 @@ function normalizeSubmittedTopic(topic: TopicItem1 | TopicItem3): TopicItem1 {
     studentAnswer: topic.studentAnswer,
     correctAnswer: topic.correctAnswer,
     isCorrect: topic.isCorrect,
-    score: topic.score,
+    score: 'score' in topic ? topic.score : undefined,
   }
 }
 

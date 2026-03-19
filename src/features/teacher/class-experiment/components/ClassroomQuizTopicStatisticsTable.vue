@@ -4,7 +4,10 @@
     <DataTable :value="topics" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
       <Column field="type" header="题型">
         <template #body="slotProps: { data: TopicStatistics }">
-          <Tag>{{ getQuizTopicTypeText(slotProps.data.type) }}</Tag>
+          <Tag
+            :value="getQuizTopicTypeText(slotProps.data.type)"
+            :severity="getTopicTypeSeverity(slotProps.data.type)"
+          />
         </template>
       </Column>
       <Column field="content" header="题目内容">
@@ -20,6 +23,7 @@
         </template>
       </Column>
       <Column field="correctAnswer" header="正确答案" />
+      <Column field="answerCount" header="答题人数" />
       <Column field="correctCount" header="答对人数" />
       <Column field="incorrectCount" header="答错人数" />
       <Column field="correctRate" header="正确率">
@@ -38,6 +42,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Tag from 'primevue/tag'
 import type { TopicStatistics } from '@/core/api/generated'
+import { getTopicTypeSeverity } from '@/features/teacher/topic/constants'
 import ClassroomQuizTopicChoices from './ClassroomQuizTopicChoices.vue'
 import {
   formatQuizPercent,

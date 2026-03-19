@@ -1,12 +1,8 @@
 import type { TopicChoice, TopicStatistics } from '@/core/api/generated'
 
-type TopicStatisticsWithChoices = TopicStatistics & {
-  choices?: TopicChoice[]
-}
-
 export function formatQuizPercent(value?: number | null): string {
   if (value === undefined || value === null) return '0%'
-  return `${(value * 100).toFixed(1)}%`
+  return `${value}%`
 }
 
 export function formatQuizScore(value?: number | null, fallback = '0.0'): string {
@@ -48,7 +44,7 @@ export function isChoiceTopic(type?: number): boolean {
 }
 
 export function getQuizTopicChoices(topic?: TopicStatistics | null): TopicChoice[] {
-  return (topic as TopicStatisticsWithChoices | undefined)?.choices ?? []
+  return topic?.choices ?? []
 }
 
 export function stripHtml(html?: string): string {

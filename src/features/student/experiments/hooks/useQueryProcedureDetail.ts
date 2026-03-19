@@ -10,6 +10,7 @@ import type {
   StudentExperimentDetailResponse,
   StudentProcedureDetailWithAnswerResponse,
   StudentProcedureDetailWithoutAnswerResponse,
+  TopicDetail5,
   TopicItem1,
   TopicItem2,
   TopicItem3,
@@ -30,9 +31,20 @@ type MergedProcedureDetail = StudentProcedureDetailResponse & {
   isAfterEndTime?: boolean
 }
 
-function normalizeProcedureTopic(topic: TopicItem1 | TopicItem2 | TopicItem3): TopicItem1 {
+type TopicDetailWithTopics = {
+  topics: Array<TopicItem1 | TopicItem2 | TopicItem3>
+}
+
+function hasTopicsArray(detail: MergedProcedureDetail['topicDetail']): detail is TopicDetailWithTopics {
+  return !!detail && 'topics' in detail && Array.isArray(detail.topics)
+}
+
+function normalizeProcedureTopic(topic: TopicItem1 | TopicItem2 | TopicItem3 | TopicDetail5): TopicItem1 {
+  const id = 'topicId' in topic ? topic.topicId : 'id' in topic ? topic.id : undefined
+
   return {
     ...topic,
+    id,
     studentAnswer: 'studentAnswer' in topic ? topic.studentAnswer : undefined,
     correctAnswer: 'correctAnswer' in topic ? topic.correctAnswer : undefined,
     isCorrect: 'isCorrect' in topic ? topic.isCorrect : undefined,
@@ -182,8 +194,12 @@ export function useQueryProcedureDetail(
     if (!detail) return []
 
     // 优先使用 topicDetail（题库答题类型3）
-    if (detail.topicDetail?.topics) {
+    if (hasTopicsArray(detail.topicDetail)) {
       return detail.topicDetail.topics.map(normalizeProcedureTopic)
+    }
+
+    if (detail.topicDetail) {
+      return [normalizeProcedureTopic(detail.topicDetail)]
     }
 
     // 限时答题类型5
