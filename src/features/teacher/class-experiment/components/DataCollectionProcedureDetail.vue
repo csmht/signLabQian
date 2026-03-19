@@ -216,12 +216,12 @@ const tableHeaders = computed(() => {
 // 获取图片 URL
 function getPhotoUrl(downloadKey?: string): string {
   if (!downloadKey) return ''
-  return `${baseURL}${downloadKey}`
+  return `${baseURL}/api/download/file/${encodeURIComponent(downloadKey)}`
 }
 
 // 获取文档 URL
 function getDocUrl(downloadKey?: string): string {
   if (!downloadKey) return ''
-  return `${baseURL}${downloadKey}`
+  return `${baseURL}/api/download/file/${encodeURIComponent(downloadKey)}`
 }
 </script>
