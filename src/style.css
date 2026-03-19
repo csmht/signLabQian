@@ -26,3 +26,32 @@ body {
   height: 100%;
 }
 
+@media (max-width: 640px) {
+  .p-toast {
+    width: calc(100vw - 1rem) !important;
+    max-width: 28rem;
+  }
+
+  .p-toast.p-toast-top-right,
+  .p-toast.p-toast-top-left,
+  .p-toast.p-toast-top-center {
+    top: max(0.75rem, env(safe-area-inset-top)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+  }
+
+  .p-toast.p-toast-bottom-right,
+  .p-toast.p-toast-bottom-left,
+  .p-toast.p-toast-bottom-center {
+    bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+  }
+
+  .p-toast .p-toast-message-content {
+    padding-inline: 0.875rem;
+  }
+}
+
