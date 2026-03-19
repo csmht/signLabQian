@@ -34,14 +34,14 @@ const visible = ref(false)
 const videoId = ref<number | undefined>(undefined)
 
 // ✅ 使用 hook 获取播放密钥
-const { data: playKey, isLoading: isLoadingKey } = useQueryVideoPlayKey(videoId)
+const { data, isLoading: isLoadingKey } = useQueryVideoPlayKey(videoId)
 
 // 使用 playKey 构建播放 URL
 const playUrl = computed(() => {
   if (!videoId.value) return null
 
-  if (playKey.value) {
-    return buildVideoPlayUrl(playKey.value)
+  if (data.value?.playKey) {
+    return buildVideoPlayUrl(data.value.playUrl)
   }
 
   // 如果正在加载密钥，暂时返回 null

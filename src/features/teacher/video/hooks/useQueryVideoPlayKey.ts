@@ -16,8 +16,11 @@ export function useQueryVideoPlayKey(videoId: Ref<number | undefined>) {
       },
     }),
     select: (res) => {
-      const data = res.data?.data as { key?: string; downloadUrl?: string } | undefined
-      return data?.key || data?.downloadUrl || ''
+      const data = res.data?.data
+      return data as {
+        playKey:string
+        playUrl: string
+      }
     },
     enabled: computed(() => !!unref(videoId)),
   })

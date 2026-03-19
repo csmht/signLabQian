@@ -1,4 +1,4 @@
-import { type Ref, computed, ref, unref } from 'vue'
+import { type MaybeRef, type Ref, computed, ref, unref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useQueryStudentExperimentDetail } from './useQueryStudentExperimentDetail'
 import {
@@ -59,11 +59,11 @@ function normalizeProcedureTopic(topic: TopicItem1 | TopicItem2 | TopicItem3 | T
  * - 已完成：使用 /api/student/procedure-submissions/completed
  */
 export function useQueryProcedureDetail(
-  stepId: Ref<number>,
+  stepId: MaybeRef<number>,
   options?: {
-    courseId?: Ref<string | undefined>
-    experimentId?: Ref<number | undefined>
-    classCode?: Ref<string | undefined>
+    courseId?: MaybeRef<string | undefined>
+    experimentId?: MaybeRef<number | undefined>
+    classCode?: MaybeRef<string | undefined>
   }
 ) {
   // 获取实验详情（基本信息，包含 isCompleted, isAccessible 等）

@@ -28,7 +28,7 @@ interface Props {
 const props = defineProps<Props>()
 
 // ✅ 使用 hook 获取播放密钥
-const { data: playKey, isLoading: isLoadingKey } = useQueryVideoPlayKey(
+const { data, isLoading: isLoadingKey } = useQueryVideoPlayKey(
   computed(() => props.videoId)
 )
 
@@ -36,8 +36,8 @@ const { data: playKey, isLoading: isLoadingKey } = useQueryVideoPlayKey(
 const playUrl = computed(() => {
   if (!props.videoId) return null
 
-  if (playKey.value) {
-    return buildVideoPlayUrl(playKey.value)
+  if (data.value?.playKey) {
+    return buildVideoPlayUrl(data.value.playUrl)
   }
 
   // 如果正在加载密钥，暂时返回 null
