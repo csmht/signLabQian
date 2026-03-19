@@ -13,6 +13,7 @@
     <!-- 视频播放器 -->
     <VideoPlaybackCard
       v-if="videoId"
+      :video-id="videoId"
       :video-url="videoUrl"
       :is-loading="isLoadingVideo"
       :is-completed="isCompleted"
@@ -35,10 +36,9 @@
 import { computed } from 'vue'
 import { useQueryVideoPlayKey } from '@/features/teacher/video/hooks'
 import { useQueryProcedureDetail, useMarkVideoViewed, useQueryStudentExperimentDetail } from '../hooks'
-import { buildVideoPlayUrl } from '@/features/shared/utils'
 import { toast } from '@/core/utils/toast'
-import type { VideoDetail1, VideoDetail2 } from '@/core/api/generated'
 import VideoPlaybackCard from './components/VideoPlaybackCard.vue'
+import { buildVideoPlayUrl } from '@/features/shared/utils'
 
 interface Props {
   stepId: number
@@ -49,13 +49,6 @@ interface Props {
 
 const props = defineProps<Props>()
 
-function getInlinePlayKey(videoDetail?: VideoDetail1 | VideoDetail2) {
-  return videoDetail && 'playKey' in videoDetail ? videoDetail.playKey : undefined
-}
-
-function getVideoId(videoDetail?: VideoDetail1 | VideoDetail2) {
-  return videoDetail?.id
-}
 
 // 获取步骤详情（从实验详情的步骤列表中查找）
 const { procedureDetail: stepInfo } = useQueryProcedureDetail(
@@ -69,18 +62,19 @@ const { procedureDetail: stepInfo } = useQueryProcedureDetail(
 
 // 获取实验详情（用于刷新数据）
 const { query: experimentQuery } = useQueryStudentExperimentDetail(
-  computed(() => props.experimentId),
-  computed(() => props.classCode)
+  props.experimentId,
+  props.classCode
 )
 
 // 视频播放密钥
-const videoId = computed(() => stepInfo.value?.videoId || getVideoId(stepInfo.value?.videoDetail))
+const videoId = computed(() => stepInfo.value?.videoId)
 
-const { data: playKey, isLoading: isLoadingKey } = useQueryVideoPlayKey(videoId)
+const { data, isLoading: isLoadingKey } = useQueryVideoPlayKey(videoId)
 
 // 视频播放 URL
 const videoUrl = computed(() => {
-  return buildVideoPlayUrl(getInlinePlayKey(stepInfo.value?.videoDetail) || playKey.value)
+  if (!data.value || !data.value.playUrl) return ''
+  return buildVideoPlayUrl(data.value.playUrl)
 })
 
 // 是否完成

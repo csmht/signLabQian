@@ -59,6 +59,7 @@ import { toRef, watch } from 'vue'
 import { useVideoPlaybackGuard } from '../../hooks'
 
 interface Props {
+  videoId: number
   videoUrl: string
   isLoading: boolean
   isCompleted: boolean
@@ -81,7 +82,7 @@ const {
   handleKeyDown,
   handleRateChange,
   markPlaybackComplete,
-} = useVideoPlaybackGuard(toRef(props, 'isCompleted'))
+} = useVideoPlaybackGuard(toRef(props, 'isCompleted'), toRef(props, 'videoId'))
 
 watch(
   () => props.videoUrl,

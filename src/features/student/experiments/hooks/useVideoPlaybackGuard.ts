@@ -1,13 +1,44 @@
 import { onMounted, onUnmounted, ref, type Ref } from 'vue'
 import { VIDEO_CONFIG } from '../constants/config'
 
-export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
+const VIDEO_PROGRESS_STORAGE_KEY = 'student-video-max-watched'
+
+export function useVideoPlaybackGuard(
+  isCompleted: Ref<boolean>,
+  videoId: Ref<number | undefined>
+) {
   const videoRef = ref<HTMLVideoElement | null>(null)
   const progress = ref(isCompleted.value ? 100 : 0)
   const maxWatchedTime = ref(0)
   const lastAllowedTime = ref(0)
   const isCorrectingSeek = ref(false)
   const shouldResumeAfterBlockedSeek = ref(false)
+
+  function getStorageKey() {
+    if (!videoId.value) return ''
+    return `${VIDEO_PROGRESS_STORAGE_KEY}:${videoId.value}`
+  }
+
+  function readStoredMaxWatchedTime() {
+    if (typeof window === 'undefined') return 0
+
+    const storageKey = getStorageKey()
+    if (!storageKey) return 0
+
+    const rawValue = window.localStorage.getItem(storageKey)
+    const parsedValue = Number(rawValue)
+
+    return Number.isFinite(parsedValue) && parsedValue > 0 ? parsedValue : 0
+  }
+
+  function persistMaxWatchedTime(value: number) {
+    if (typeof window === 'undefined') return
+
+    const storageKey = getStorageKey()
+    if (!storageKey || !Number.isFinite(value) || value < 0) return
+
+    window.localStorage.setItem(storageKey, String(value))
+  }
 
   function handleGestureStart(event: Event) {
     event.preventDefault()
@@ -31,7 +62,7 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
 
   function resetPlaybackState() {
     progress.value = isCompleted.value ? 100 : 0
-    maxWatchedTime.value = 0
+    maxWatchedTime.value = isCompleted.value ? 0 : readStoredMaxWatchedTime()
     lastAllowedTime.value = 0
     isCorrectingSeek.value = false
     shouldResumeAfterBlockedSeek.value = false
@@ -46,6 +77,9 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
 
     if (isCompleted.value && Number.isFinite(videoRef.value.duration) && videoRef.value.duration > 0) {
       maxWatchedTime.value = videoRef.value.duration
+      persistMaxWatchedTime(videoRef.value.duration)
+    } else if (videoRef.value.duration > 0) {
+      maxWatchedTime.value = Math.min(maxWatchedTime.value, videoRef.value.duration)
     }
 
     syncProgress(videoRef.value.duration)
@@ -61,6 +95,7 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
 
     if (!video.seeking && currentTime > maxWatchedTime.value) {
       maxWatchedTime.value = currentTime
+      persistMaxWatchedTime(currentTime)
     }
 
     if (!video.seeking) {
@@ -74,6 +109,7 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
     if (!videoRef.value) return
 
     const video = videoRef.value
+    const maxAllowedTime = maxWatchedTime.value + VIDEO_CONFIG.SEEK_TOLERANCE
 
     if (isCompleted.value) {
       lastAllowedTime.value = video.currentTime
@@ -84,7 +120,7 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
       return
     }
 
-    if (video.currentTime <= lastAllowedTime.value + VIDEO_CONFIG.SEEK_TOLERANCE) {
+    if (video.currentTime <= maxAllowedTime) {
       lastAllowedTime.value = video.currentTime
       return
     }
@@ -97,7 +133,7 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
 
     enforceNormalPlaybackRate()
     isCorrectingSeek.value = true
-    video.currentTime = lastAllowedTime.value
+    video.currentTime = maxWatchedTime.value
   }
 
   function handleSeeked() {
@@ -133,6 +169,7 @@ export function useVideoPlaybackGuard(isCompleted: Ref<boolean>) {
 
     if (videoRef.value?.duration) {
       maxWatchedTime.value = Math.max(maxWatchedTime.value, videoRef.value.duration)
+      persistMaxWatchedTime(maxWatchedTime.value)
     }
   }
 
