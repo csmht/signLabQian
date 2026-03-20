@@ -39,7 +39,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { DATA_COLLECTION_TYPE } from '@/features/teacher/experiment/procedure/constants'
-import { useQueryProcedureDetail, useQueryStudentExperimentDetail } from '../hooks'
+import {
+  useProcedureBasicDetail,
+  useQueryCompletedProcedureDetail,
+  useQueryProcedureDetail,
+  useQueryStudentExperimentDetail,
+  useQueryUncompletedProcedureDetail,
+} from '../hooks'
 import DataCollectionForm from './components/DataCollectionForm.vue'
 import SubmittedStatus from './components/SubmittedStatus.vue'
 
@@ -52,27 +58,39 @@ interface Props {
 
 const props = defineProps<Props>()
 
-// 获取步骤详情（从实验详情的步骤列表中查找）
-const { procedureDetail: stepInfo, isLoadingDetail } = useQueryProcedureDetail(
-  computed(() => props.stepId),
-  {
-    courseId: computed(() => props.courseId),
-    experimentId: computed(() => props.experimentId),
-    classCode: computed(() => props.classCode),
-  }
-)
-
-// 获取实验详情（用于刷新数据）
-const { query: experimentQuery } = useQueryStudentExperimentDetail(
+// 获取实验详情（用于步骤基础信息和刷新数据）
+const { experimentDetail, query: experimentQuery } = useQueryStudentExperimentDetail(
   computed(() => props.experimentId),
   computed(() => props.classCode)
 )
 
-// 是否已完成
-const isCompleted = computed(() => stepInfo.value?.isCompleted ?? false)
+const { basicProcedureDetail, hasBasicDetail, isAccessible, isCompleted } = useProcedureBasicDetail(
+  computed(() => props.stepId),
+  experimentDetail
+)
 
-// 是否可访问
-const isAccessible = computed(() => stepInfo.value?.isAccessible ?? true)
+const completedQuery = useQueryCompletedProcedureDetail({
+  courseId: computed(() => props.courseId),
+  experimentId: computed(() => props.experimentId),
+  procedureId: computed(() => props.stepId),
+  enabled: computed(() => hasBasicDetail.value && isAccessible.value && isCompleted.value),
+})
+
+const uncompletedQuery = useQueryUncompletedProcedureDetail({
+  courseId: computed(() => props.courseId),
+  experimentId: computed(() => props.experimentId),
+  procedureId: computed(() => props.stepId),
+  enabled: computed(() => hasBasicDetail.value && isAccessible.value && !isCompleted.value),
+})
+
+const { procedureDetail: stepInfo, isLoadingDetail } = useQueryProcedureDetail(basicProcedureDetail, {
+  completedDetail: completedQuery.data,
+  uncompletedDetail: uncompletedQuery.data,
+  isCompleted,
+  isLoadingDetail: computed(
+    () => experimentQuery.isLoading.value || completedQuery.isLoading.value || uncompletedQuery.isLoading.value
+  ),
+})
 
 // 不可访问原因
 const inaccessibleReason = computed(() => stepInfo.value?.inaccessibleReason)

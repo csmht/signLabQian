@@ -25,7 +25,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useQueryProcedureDetail } from '../hooks'
+import {
+  useProcedureBasicDetail,
+  useQueryCompletedProcedureDetail,
+  useQueryProcedureDetail,
+  useQueryStudentExperimentDetail,
+  useQueryUncompletedProcedureDetail,
+} from '../hooks'
 
 interface Props {
   stepId: number
@@ -36,13 +42,33 @@ interface Props {
 
 const props = defineProps<Props>()
 
-// 获取步骤详情
-const { procedureDetail: stepInfo } = useQueryProcedureDetail(
-  computed(() => props.stepId),
-  {
-    courseId: computed(() => props.courseId),
-    experimentId: computed(() => props.experimentId),
-    classCode: computed(() => props.classCode),
-  }
+const { experimentDetail } = useQueryStudentExperimentDetail(
+  computed(() => props.experimentId),
+  computed(() => props.classCode)
 )
+
+const { basicProcedureDetail, hasBasicDetail, isAccessible, isCompleted } = useProcedureBasicDetail(
+  computed(() => props.stepId),
+  experimentDetail
+)
+
+const completedQuery = useQueryCompletedProcedureDetail({
+  courseId: computed(() => props.courseId),
+  experimentId: computed(() => props.experimentId),
+  procedureId: computed(() => props.stepId),
+  enabled: computed(() => hasBasicDetail.value && isAccessible.value && isCompleted.value),
+})
+
+const uncompletedQuery = useQueryUncompletedProcedureDetail({
+  courseId: computed(() => props.courseId),
+  experimentId: computed(() => props.experimentId),
+  procedureId: computed(() => props.stepId),
+  enabled: computed(() => hasBasicDetail.value && isAccessible.value && !isCompleted.value),
+})
+
+const { procedureDetail: stepInfo } = useQueryProcedureDetail(basicProcedureDetail, {
+  completedDetail: completedQuery.data,
+  uncompletedDetail: uncompletedQuery.data,
+  isCompleted,
+})
 </script>

@@ -35,7 +35,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useQueryVideoPlayKey } from '@/features/teacher/video/hooks'
-import { useQueryProcedureDetail, useMarkVideoViewed, useQueryStudentExperimentDetail } from '../hooks'
+import {
+  useMarkVideoViewed,
+  useProcedureBasicDetail,
+  useQueryCompletedProcedureDetail,
+  useQueryProcedureDetail,
+  useQueryStudentExperimentDetail,
+  useQueryUncompletedProcedureDetail,
+} from '../hooks'
 import { toast } from '@/core/utils/toast'
 import VideoPlaybackCard from './components/VideoPlaybackCard.vue'
 import { buildVideoPlayUrl } from '@/features/shared/utils'
@@ -49,22 +56,36 @@ interface Props {
 
 const props = defineProps<Props>()
 
+// 获取实验详情（用于步骤基础信息和刷新数据）
+const { experimentDetail, query: experimentQuery } = useQueryStudentExperimentDetail(
+  computed(() => props.experimentId),
+  computed(() => props.classCode)
+)
 
-// 获取步骤详情（从实验详情的步骤列表中查找）
-const { procedureDetail: stepInfo } = useQueryProcedureDetail(
+const { basicProcedureDetail, hasBasicDetail, isAccessible, isCompleted } = useProcedureBasicDetail(
   computed(() => props.stepId),
-  {
-    courseId: computed(() => props.courseId),
-    experimentId: computed(() => props.experimentId),
-    classCode: computed(() => props.classCode),
-  }
+  experimentDetail
 )
 
-// 获取实验详情（用于刷新数据）
-const { query: experimentQuery } = useQueryStudentExperimentDetail(
-  props.experimentId,
-  props.classCode
-)
+const completedQuery = useQueryCompletedProcedureDetail({
+  courseId: computed(() => props.courseId),
+  experimentId: computed(() => props.experimentId),
+  procedureId: computed(() => props.stepId),
+  enabled: computed(() => hasBasicDetail.value && isAccessible.value && isCompleted.value),
+})
+
+const uncompletedQuery = useQueryUncompletedProcedureDetail({
+  courseId: computed(() => props.courseId),
+  experimentId: computed(() => props.experimentId),
+  procedureId: computed(() => props.stepId),
+  enabled: computed(() => hasBasicDetail.value && isAccessible.value && !isCompleted.value),
+})
+
+const { procedureDetail: stepInfo } = useQueryProcedureDetail(basicProcedureDetail, {
+  completedDetail: completedQuery.data,
+  uncompletedDetail: uncompletedQuery.data,
+  isCompleted,
+})
 
 // 视频播放密钥
 const videoId = computed(() => stepInfo.value?.videoId)
@@ -77,8 +98,6 @@ const videoUrl = computed(() => {
   return buildVideoPlayUrl(data.value.playUrl)
 })
 
-// 是否完成
-const isCompleted = computed(() => stepInfo.value?.isCompleted ?? false)
 const isLoadingVideo = computed(() => !videoUrl.value && isLoadingKey.value)
 
 // 标记已观看 hook

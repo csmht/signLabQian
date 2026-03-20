@@ -77,7 +77,14 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useQueryProcedureDetail, useQueryStudentExperimentDetail, useSubmitTopicAnswers } from '../hooks'
+import {
+  useProcedureBasicDetail,
+  useQueryCompletedProcedureDetail,
+  useQueryProcedureDetail,
+  useQueryStudentExperimentDetail,
+  useQueryUncompletedProcedureDetail,
+  useSubmitTopicAnswers,
+} from '../hooks'
 import { getDefaultAnswer, checkAllRequiredAnswered, buildAnswersPayload } from '../utils/topic'
 import TopicQuestion from './components/TopicQuestion.vue'
 import TopicSubmittedStatus from './components/TopicSubmittedStatus.vue'
@@ -91,30 +98,39 @@ interface Props {
 
 const props = defineProps<Props>()
 
-// 获取步骤详情
-const { procedureDetail: stepInfo, topics } = useQueryProcedureDetail(
-  computed(() => props.stepId),
-  {
-    courseId: computed(() => props.courseId),
-    experimentId: computed(() => props.experimentId),
-    classCode: computed(() => props.classCode),
-  }
-)
-
-// 获取实验详情（用于刷新数据）
-const { query: experimentQuery } = useQueryStudentExperimentDetail(
+// 获取实验详情（用于步骤基础信息和刷新数据）
+const { experimentDetail, query: experimentQuery } = useQueryStudentExperimentDetail(
   computed(() => props.experimentId),
   computed(() => props.classCode)
 )
 
+const { basicProcedureDetail, hasBasicDetail, isAccessible, isCompleted } = useProcedureBasicDetail(
+  computed(() => props.stepId),
+  experimentDetail
+)
+
+const completedQuery = useQueryCompletedProcedureDetail({
+  courseId: computed(() => props.courseId),
+  experimentId: computed(() => props.experimentId),
+  procedureId: computed(() => props.stepId),
+  enabled: computed(() => hasBasicDetail.value && isAccessible.value && isCompleted.value),
+})
+
+const uncompletedQuery = useQueryUncompletedProcedureDetail({
+  courseId: computed(() => props.courseId),
+  experimentId: computed(() => props.experimentId),
+  procedureId: computed(() => props.stepId),
+  enabled: computed(() => hasBasicDetail.value && isAccessible.value && !isCompleted.value),
+})
+
+const { procedureDetail: stepInfo, topics } = useQueryProcedureDetail(basicProcedureDetail, {
+  completedDetail: completedQuery.data,
+  uncompletedDetail: uncompletedQuery.data,
+  isCompleted,
+})
+
 // 提交答案 hook
 const submitTopicAnswers = useSubmitTopicAnswers()
-
-// 是否已完成
-const isCompleted = computed(() => stepInfo.value?.isCompleted ?? false)
-
-// 是否可访问
-const isAccessible = computed(() => stepInfo.value?.isAccessible ?? true)
 
 // 不可访问原因
 const inaccessibleReason = computed(() => stepInfo.value?.inaccessibleReason)

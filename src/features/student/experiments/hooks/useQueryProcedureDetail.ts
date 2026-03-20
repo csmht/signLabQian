@@ -1,13 +1,6 @@
-import { type MaybeRef, type Ref, computed, ref, unref } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
-import { useQueryStudentExperimentDetail } from './useQueryStudentExperimentDetail'
-import {
-  getApiStudentProcedureSubmissionsCompleted,
-  getApiStudentProcedureSubmissionsUncompleted,
-} from '@/core/api/generated'
+import { type MaybeRef, computed, unref } from 'vue'
 import type {
   StudentProcedureDetailResponse,
-  StudentExperimentDetailResponse,
   StudentProcedureDetailWithAnswerResponse,
   StudentProcedureDetailWithoutAnswerResponse,
   TopicDetail5,
@@ -15,7 +8,6 @@ import type {
   TopicItem2,
   TopicItem3,
 } from '@/core/api/generated'
-import client from '@/core/api/config'
 
 /**
  * 合并基本信息和详细信息
@@ -40,11 +32,19 @@ function hasTopicsArray(detail: MergedProcedureDetail['topicDetail']): detail is
 }
 
 function normalizeProcedureTopic(topic: TopicItem1 | TopicItem2 | TopicItem3 | TopicDetail5): TopicItem1 {
-  const id = 'topicId' in topic ? topic.topicId : 'id' in topic ? topic.id : undefined
+  const id =
+    'topicId' in topic && typeof topic.topicId === 'number'
+      ? topic.topicId
+      : 'id' in topic && typeof topic.id === 'number'
+        ? topic.id
+        : undefined
 
   return {
-    ...topic,
     id,
+    number: topic.number,
+    type: topic.type,
+    content: topic.content,
+    choices: Array.isArray(topic.choices) ? topic.choices : undefined,
     studentAnswer: 'studentAnswer' in topic ? topic.studentAnswer : undefined,
     correctAnswer: 'correctAnswer' in topic ? topic.correctAnswer : undefined,
     isCorrect: 'isCorrect' in topic ? topic.isCorrect : undefined,
@@ -52,139 +52,58 @@ function normalizeProcedureTopic(topic: TopicItem1 | TopicItem2 | TopicItem3 | T
   }
 }
 
+export interface UseQueryProcedureDetailOptions {
+  completedDetail?: MaybeRef<StudentProcedureDetailWithAnswerResponse | undefined>
+  uncompletedDetail?: MaybeRef<StudentProcedureDetailWithoutAnswerResponse | undefined>
+  isCompleted?: MaybeRef<boolean | undefined>
+  isLoadingDetail?: MaybeRef<boolean | undefined>
+}
+
 /**
- * 从实验详情中获取单个步骤详情
- * 根据步骤完成状态自动调用对应的 API 获取完整题目信息：
- * - 未完成：使用 /api/student/procedure-submissions/uncompleted
- * - 已完成：使用 /api/student/procedure-submissions/completed
+ * 合并步骤基础信息与步骤详情，不在此处发起查询
  */
 export function useQueryProcedureDetail(
-  stepId: MaybeRef<number>,
-  options?: {
-    courseId?: MaybeRef<string | undefined>
-    experimentId?: MaybeRef<number | undefined>
-    classCode?: MaybeRef<string | undefined>
-  }
+  basicProcedureDetail: MaybeRef<StudentProcedureDetailResponse | undefined>,
+  options?: UseQueryProcedureDetailOptions
 ) {
-  // 获取实验详情（基本信息，包含 isCompleted, isAccessible 等）
-  const { experimentDetail, query: experimentQuery } = options?.experimentId && options?.classCode
-    ? useQueryStudentExperimentDetail(
-        options.experimentId as Ref<number>,
-        options.classCode as Ref<string>
-      )
-    : { experimentDetail: ref<StudentExperimentDetailResponse | undefined>(undefined), query: { isLoading: ref(false) } }
+  const isCompleted = computed(
+    () => unref(options?.isCompleted) ?? unref(basicProcedureDetail)?.isCompleted ?? false
+  )
 
-  // 从步骤列表中查找对应的步骤基本信息
-  const basicProcedureDetail = computed(() => {
-    if (!experimentDetail.value?.procedures) return undefined
-
-    return experimentDetail.value.procedures.find(
-      (step: StudentProcedureDetailResponse) => step.id === unref(stepId)
-    )
-  })
-
-  // 是否已完成（必须在 basicProcedureDetail 存在时才能确定）
-  const isCompleted = computed(() => basicProcedureDetail.value?.isCompleted ?? false)
-
-  // 是否可访问
-  const isAccessible = computed(() => basicProcedureDetail.value?.isAccessible ?? true)
-
-  // 是否已获取到步骤基本信息（确保 experimentDetail 已加载且能找到对应步骤）
-  const hasBasicDetail = computed(() => basicProcedureDetail.value !== undefined)
-
-  // 查询未完成的步骤详情
-  const uncompletedQuery = useQuery({
-    queryKey: computed(() => [
-      'student-procedure-uncompleted',
-      unref(options?.courseId),
-      unref(options?.experimentId),
-      unref(stepId),
-    ]),
-    queryFn: () =>
-      getApiStudentProcedureSubmissionsUncompleted({
-        query: {
-          courseId: unref(options?.courseId)!,
-          experimentId: unref(options?.experimentId)!,
-          procedureId: unref(stepId),
-        },
-        client,
-      }),
-    select: (response) => response.data?.data,
-    enabled: computed(
-      () =>
-        !!unref(options?.courseId) &&
-        !!unref(options?.experimentId) &&
-        !!unref(stepId) &&
-        hasBasicDetail.value &&
-        isAccessible.value &&
-        !isCompleted.value
-    ),
-  })
-
-  // 查询已完成的步骤详情
-  const completedQuery = useQuery({
-    queryKey: computed(() => [
-      'student-procedure-completed',
-      unref(options?.courseId),
-      unref(options?.experimentId),
-      unref(stepId),
-    ]),
-    queryFn: () =>
-      getApiStudentProcedureSubmissionsCompleted({
-        query: {
-          courseId: unref(options?.courseId)!,
-          experimentId: unref(options?.experimentId)!,
-          procedureId: unref(stepId),
-        },
-        client,
-      }),
-    select: (response) => response.data?.data,
-    enabled: computed(
-      () =>
-        !!unref(options?.courseId) &&
-        !!unref(options?.experimentId) &&
-        !!unref(stepId) &&
-        hasBasicDetail.value &&
-        isAccessible.value &&
-        isCompleted.value
-    ),
-  })
-
-  // 合并基本信息和详细信息
   const procedureDetail = computed<MergedProcedureDetail | undefined>(() => {
-    const basic = basicProcedureDetail.value
+    const basic = unref(basicProcedureDetail)
     if (!basic) return undefined
 
-    // 如果没有提供 courseId，只返回基本信息
-    if (!unref(options?.courseId)) {
+    if (!isCompleted.value) {
+      const uncompletedDetail = unref(options?.uncompletedDetail)
+      if (!uncompletedDetail) {
+        return basic
+      }
+
+      return {
+        ...basic,
+        topicDetail: uncompletedDetail.topicDetail,
+        dataCollectionDetail: uncompletedDetail.dataCollectionDetail,
+        videoDetail: uncompletedDetail.videoDetail,
+        timedQuizDetail: uncompletedDetail.timedQuizDetail,
+      }
+    }
+
+    const completedDetail = unref(options?.completedDetail)
+    if (!completedDetail) {
       return basic
     }
 
-    // 根据完成状态获取详细信息
-    const detailData = isCompleted.value
-      ? completedQuery.data.value
-      : uncompletedQuery.data.value
-
-    if (!detailData) {
-      // 详细信息还在加载，返回基本信息
-      return basic
-    }
-
-    // 合并基本信息和详细信息
     return {
       ...basic,
-      // 从详细 API 获取的字段
-      topicDetail: detailData.topicDetail,
-      dataCollectionDetail: detailData.dataCollectionDetail,
-      videoDetail: detailData.videoDetail,
-      timedQuizDetail: detailData.timedQuizDetail,
-      // 已完成状态特有的字段
-      ...(isCompleted.value && {
-        isModifiable: (detailData as StudentProcedureDetailWithAnswerResponse).isModifiable,
-        notModifiableReason: (detailData as StudentProcedureDetailWithAnswerResponse).notModifiableReason,
-        teacherComment: (detailData as StudentProcedureDetailWithAnswerResponse).teacherComment,
-        isAfterEndTime: (detailData as StudentProcedureDetailWithAnswerResponse).isAfterEndTime,
-      }),
+      topicDetail: completedDetail.topicDetail,
+      dataCollectionDetail: completedDetail.dataCollectionDetail,
+      videoDetail: completedDetail.videoDetail,
+      timedQuizDetail: completedDetail.timedQuizDetail,
+      isModifiable: completedDetail.isModifiable,
+      notModifiableReason: completedDetail.notModifiableReason,
+      teacherComment: completedDetail.teacherComment,
+      isAfterEndTime: completedDetail.isAfterEndTime,
     }
   })
 
@@ -212,11 +131,7 @@ export function useQueryProcedureDetail(
 
   return {
     procedureDetail,
-    experimentDetail,
     topics,
-    // 暴露查询状态（综合加载状态：实验详情加载中 或 步骤详情加载中）
-    isLoadingDetail: computed(
-      () => experimentQuery.isLoading.value || uncompletedQuery.isLoading.value || completedQuery.isLoading.value
-    ),
+    isLoadingDetail: computed(() => Boolean(unref(options?.isLoadingDetail))),
   }
 }

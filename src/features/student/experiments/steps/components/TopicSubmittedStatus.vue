@@ -94,6 +94,7 @@ import { computed } from 'vue'
 import type {
   StudentProcedureDetailResponse,
   StudentProcedureDetailWithAnswerResponse,
+  TopicChoice,
   TopicDetail5,
   TopicItem1,
   TopicItem3,
@@ -106,7 +107,19 @@ type MergedStepInfo = StudentProcedureDetailResponse & {
   isAfterEndTime?: boolean
 }
 
-function normalizeSubmittedTopics(topicDetail?: MergedStepInfo['topicDetail']): TopicItem1[] {
+type NormalizedSubmittedTopic = {
+  id?: number
+  number?: number
+  type?: number
+  content?: string
+  choices?: TopicChoice[]
+  studentAnswer?: string
+  correctAnswer?: string
+  isCorrect?: boolean
+  score?: number
+}
+
+function normalizeSubmittedTopics(topicDetail?: MergedStepInfo['topicDetail']): NormalizedSubmittedTopic[] {
   if (!topicDetail) {
     return []
   }
@@ -123,18 +136,23 @@ function normalizeSubmittedTopics(topicDetail?: MergedStepInfo['topicDetail']): 
   return [normalizeSubmittedTopic(topicDetail)]
 }
 
-function normalizeSubmittedTopic(topic: TopicItem1 | TopicItem3 | TopicDetail5): TopicItem1 {
-  const id = 'topicId' in topic ? topic.topicId : 'id' in topic ? topic.id : undefined
+function normalizeSubmittedTopic(topic: TopicItem1 | TopicItem3 | TopicDetail5): NormalizedSubmittedTopic {
+  const id =
+    'topicId' in topic && typeof topic.topicId === 'number'
+      ? topic.topicId
+      : 'id' in topic && typeof topic.id === 'number'
+        ? topic.id
+        : undefined
 
   return {
     id,
     number: topic.number,
     type: topic.type,
     content: topic.content,
-    choices: topic.choices,
-    studentAnswer: topic.studentAnswer,
-    correctAnswer: topic.correctAnswer,
-    isCorrect: topic.isCorrect,
+    choices: Array.isArray(topic.choices) ? topic.choices : undefined,
+    studentAnswer: 'studentAnswer' in topic ? topic.studentAnswer : undefined,
+    correctAnswer: 'correctAnswer' in topic ? topic.correctAnswer : undefined,
+    isCorrect: 'isCorrect' in topic ? topic.isCorrect : undefined,
     score: 'score' in topic ? topic.score : undefined,
   }
 }
@@ -159,7 +177,7 @@ const score = computed(() => props.stepInfo.score)
 const submittedAnswers = computed(() => {
   const topics = normalizeSubmittedTopics(props.stepInfo.topicDetail)
 
-  return topics.map((topic: TopicItem1) => {
+  return topics.map((topic) => {
     const studentAnswer = topic.studentAnswer ?? ''
     const correctAnswer = topic.correctAnswer
     const isCorrect = topic.isCorrect ?? true
