@@ -1,9 +1,10 @@
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type PluginOption } from "vite";
 import vue from "@vitejs/plugin-vue";
 import VueRouter from "unplugin-vue-router/vite";
 import Components from "unplugin-vue-components/vite";
 import { PrimeVueResolver } from "@primevue/auto-import-resolver";
 import tailwindcss from "@tailwindcss/vite";
+import { visualizer } from "rollup-plugin-visualizer";
 
 const PRIMEVUE_OPTIMIZE_DEPS = [
   "primevue/accordion",
@@ -70,7 +71,14 @@ export default defineConfig(({ mode }) => {
       Components({
         resolvers: [PrimeVueResolver()],
       }),
-    ],
+      // Bundle 分析工具（仅在 analyze 模式下启用）
+      mode === 'analyze' && visualizer({
+        open: true,
+        gzipSize: true,
+        brotliSize: true,
+        filename: 'dist/stats.html',
+      }) as PluginOption,
+    ].filter(Boolean),
     // 开发环境下生成 sourcemap，便于调试
     build: {
       sourcemap: mode === 'development',
