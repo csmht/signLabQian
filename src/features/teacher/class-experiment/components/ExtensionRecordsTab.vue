@@ -47,12 +47,14 @@ import dayjs from 'dayjs'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import type { StudentProcedureExtension } from '@/core/api/generated'
+import { useQueryClassExperiments } from '@/features/teacher/class/hooks/useQueryClassExperiments'
 import { useQueryExtensions, useDeleteExtension } from '@/features/teacher/experiment/procedure/hooks'
 import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 
 interface Props {
   experimentId?: number
   classExperimentId?: number
+  classCode?: string
 }
 
 const props = defineProps<Props>()
@@ -63,6 +65,7 @@ const toast = useToast()
 // 查询延长记录
 const extensionsQuery = useQueryExtensions(computed(() => ({})))
 const deleteExtensionMutation = useDeleteExtension()
+const classExperimentsQuery = useQueryClassExperiments(computed(() => props.classCode))
 
 // 查询步骤列表用于过滤延长记录（传入 classExperimentId 获取时间配置）
 const proceduresQuery = useQueryProceduresByExperiment(
@@ -77,6 +80,12 @@ const extensionsList = computed(() => {
   const procedureIds = procedures.map((p) => p.id)
   const records = Array.isArray(data.records) ? data.records : (Array.isArray(data) ? data : [])
   return records.filter((r: StudentProcedureExtension) => procedureIds.includes(r.experimentalProcedureId))
+})
+
+const experimentStartTime = computed(() => {
+  const experiments = classExperimentsQuery.query.data.value || []
+  const currentExperiment = experiments.find((item) => item.classExperimentId === props.classExperimentId)
+  return currentExperiment?.startTime
 })
 
 // 根据步骤 ID 获取步骤标签
@@ -96,15 +105,25 @@ const getProcedureNumber = (procedureId: number | undefined) => {
   return procedure?.number ?? 0
 }
 
+const getProcedureDeadline = (procedureId: number | undefined) => {
+  if (!experimentStartTime.value || !procedureId) return null
+
+  const procedures = proceduresQuery.data.value || []
+  const procedure = procedures.find((item) => item.id === procedureId)
+  if (!procedure) return null
+
+  const totalMinutes = (procedure.offsetMinutes || 0) + (procedure.durationMinutes || 0)
+  return dayjs(experimentStartTime.value).add(totalMinutes, 'minute')
+}
+
 // 获取延长记录的新截止时间
 const getExtensionDeadline = (extension: StudentProcedureExtension) => {
-  const procedures = proceduresQuery.data.value || []
-  const procedure = procedures.find((p) => p.id === extension.experimentalProcedureId)
-  if (!procedure?.endTime) return '-'
-  if (!extension.extendedMinutes) return procedure.endTime
+  const deadline = getProcedureDeadline(extension.experimentalProcedureId)
+  if (!deadline) return '-'
+  if (!extension.extendedMinutes) return deadline.format('YYYY/MM/DD HH:mm')
 
   // 计算新截止时间 = 原截止时间 + 延长时间（分钟）
-  const newDeadline = dayjs(procedure.endTime).add(extension.extendedMinutes, 'minute')
+  const newDeadline = deadline.add(extension.extendedMinutes, 'minute')
   return newDeadline.format('YYYY/MM/DD HH:mm')
 }
 

@@ -15,8 +15,8 @@ import {
 import type {
   CreateClassroomQuizRequest,
   ClassroomQuizStatisticsResponse,
+  ClassroomQuizHistoryResponse,
   StudentClassroomQuizDetailResponse,
-  ClassroomQuiz,
 } from '@/core/api/generated'
 import client from '@/core/api/config'
 import { toast } from '@/core/utils/toast'
@@ -143,5 +143,5 @@ export function useQueryClassroomQuizHistory(
   })
 }
 
-// 类型导出
-export type { CreateClassroomQuizRequest, ClassroomQuizStatisticsResponse, StudentClassroomQuizDetailResponse, ClassroomQuiz }
+export type ClassroomQuiz = ClassroomQuizHistoryResponse
+export type { CreateClassroomQuizRequest, ClassroomQuizStatisticsResponse, StudentClassroomQuizDetailResponse }

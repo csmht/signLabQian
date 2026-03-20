@@ -158,7 +158,11 @@ function openEdit(procedure: TeacherProcedureDetailResponse) {
     durationMinutes: procedure.durationMinutes ?? DEFAULT_VALUES.DURATION_MINUTES,
     isRandom: procedure.topicIsRandom ?? false,
     topicNumber: procedure.topicNumber ?? null,
-    topicTags: procedure.topicTags ? procedure.topicTags.split(',').map((n: string) => Number(n.trim())).filter(n => !isNaN(n)) : [],
+    topicTags: procedure.topicTags
+      ? procedure.topicTags
+          .map(tag => tag.id)
+          .filter((id): id is number => typeof id === 'number')
+      : [],
     topicTypes: procedure.topicTypes ? procedure.topicTypes.split(',').map((n: string) => Number(n.trim())).filter(n => !isNaN(n)) : [1, 2, 3],
     teacherSelectedTopicIdsStr: stringifyArray(procedure.topicIds),
   }

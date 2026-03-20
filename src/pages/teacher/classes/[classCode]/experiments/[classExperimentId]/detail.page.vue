@@ -45,7 +45,7 @@
       <!-- 延长记录 -->
       <TabPanel value="extensions" lazy>
         <ExtensionRecordsTab v-if="experimentId && activeTab === 'extensions'"
-          :experiment-id="experimentId" :class-experiment-id="classExperimentId" />
+          :experiment-id="experimentId" :class-experiment-id="classExperimentId" :class-code="classCode" />
       </TabPanel>
 
       <!-- 步骤统计 -->
@@ -54,6 +54,7 @@
           v-if="classExperimentId && experimentId && activeTab === 'statistics'"
           :class-experiment-id="classExperimentId"
           :experiment-id="experimentId"
+          :class-code="classCode"
         />
       </TabPanel>
 

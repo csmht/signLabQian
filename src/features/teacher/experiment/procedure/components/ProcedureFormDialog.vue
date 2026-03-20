@@ -98,8 +98,9 @@ const topicDialogRef = ref<InstanceType<typeof ProcedureTopicFormDialog>>()
 // 类型选择对话框的可见性
 const typeSelectVisible = ref(false)
 const editingProcedureId = ref<number>()
+const editingProcedureType = ref<number>()
 
-const procedureDetailQuery = useQueryProcedureById(editingProcedureId)
+const procedureDetailQuery = useQueryProcedureById(editingProcedureId, editingProcedureType)
 
 // 打开添加对话框
 function open() {
@@ -133,6 +134,7 @@ async function openEdit(procedure: TeacherProcedureDetailResponse) {
   }
 
   editingProcedureId.value = procedure.id
+  editingProcedureType.value = procedure.type
 
   try {
     const { data } = await procedureDetailQuery.refetch()

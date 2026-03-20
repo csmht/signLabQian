@@ -152,6 +152,7 @@ import Column from 'primevue/column'
 import ProgressSpinner from 'primevue/progressspinner'
 import dayjs from 'dayjs'
 import type { StudentCompletionInfo } from '@/core/api/generated'
+import { useQueryClassExperiments } from '@/features/teacher/class/hooks/useQueryClassExperiments'
 import { useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
 import { getProcedureTypeText, formatCompletionRate } from '@/features/teacher/class-experiment/utils/statistics'
 import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
@@ -159,6 +160,7 @@ import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/pr
 interface Props {
   classExperimentId: number
   experimentId?: number
+  classCode: string
 }
 
 const props = defineProps<Props>()
@@ -183,6 +185,7 @@ const emit = defineEmits<{
 const statisticsQuery = useQueryStatistics(
   computed(() => props.classExperimentId),
 )
+const classExperimentsQuery = useQueryClassExperiments(computed(() => props.classCode))
 
 const proceduresQuery = useQueryProceduresByExperiment(computed(() => props.experimentId), {
   classExperimentId: computed(() => props.classExperimentId),
@@ -198,8 +201,9 @@ const proceduresList = computed(() => {
 
 // 实验开始时间
 const experimentStartTime = computed(() => {
-  const procedures = proceduresList.value
-  return procedures[0]?.startTime || null
+  const experiments = classExperimentsQuery.query.data.value || []
+  const currentExperiment = experiments.find((item) => item.classExperimentId === props.classExperimentId)
+  return currentExperiment?.startTime || null
 })
 
 const selectedStudentsForExtend = ref<StudentCompletionInfo[]>([])

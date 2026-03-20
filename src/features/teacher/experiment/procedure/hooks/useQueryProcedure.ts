@@ -1,7 +1,12 @@
-import { type Ref, unref, computed } from "vue";
-import { getApiTeacherProceduresByProcedureId, getApiTeacherProceduresExperimentByExperimentId } from "@/core/api/generated";
-import { useQuery } from "@tanstack/vue-query";
-import client from "@/core/api/config";
+import { type Ref, unref, computed } from 'vue'
+import {
+  getApiTeacherProceduresDataCollectionByProcedureId,
+  getApiTeacherProceduresExperimentByExperimentId,
+  getApiTeacherProceduresTopicByProcedureId,
+  getApiTeacherProceduresVideoByProcedureId,
+} from '@/core/api/generated'
+import { useQuery } from '@tanstack/vue-query'
+import client from '@/core/api/config'
 
 /**
  * 查询指定实验的所有步骤
@@ -14,11 +19,10 @@ export function useQueryProceduresByExperiment(
   },
 ) {
   return useQuery({
-    queryKey: computed(() => ["procedures", "experiment", unref(experimentId), unref(options?.classExperimentId)]),
+    queryKey: computed(() => ['procedures', 'experiment', unref(experimentId), unref(options?.classExperimentId)]),
     queryFn: () =>
       getApiTeacherProceduresExperimentByExperimentId({
         path: { experimentId: unref(experimentId)! },
-        query: options?.classExperimentId ? { classExperimentId: unref(options.classExperimentId) } : {},
         client,
       }),
     select: (res) => res.data?.data,
@@ -28,7 +32,7 @@ export function useQueryProceduresByExperiment(
       const explicitEnabled = options?.enabled ? unref(options.enabled) : true
       return isValidId && explicitEnabled
     }),
-  });
+  })
 }
 
 /**
@@ -36,15 +40,38 @@ export function useQueryProceduresByExperiment(
  */
 export function useQueryProcedureById(
   procedureId: Ref<number | undefined>,
+  procedureType: Ref<number | undefined>,
 ) {
   return useQuery({
-    queryKey: computed(() => ["procedure", unref(procedureId)]),
-    queryFn: () =>
-      getApiTeacherProceduresByProcedureId({
-        path: { procedureId: unref(procedureId)! },
-        client,
-      }),
+    queryKey: computed(() => ['procedure', unref(procedureId), unref(procedureType)]),
+    queryFn: async () => {
+      const id = unref(procedureId)!
+      const type = unref(procedureType)
+
+      if (type === 1) {
+        return getApiTeacherProceduresVideoByProcedureId({
+          path: { procedureId: id },
+          client,
+        })
+      }
+
+      if (type === 2) {
+        return getApiTeacherProceduresDataCollectionByProcedureId({
+          path: { procedureId: id },
+          client,
+        })
+      }
+
+      if (type === 3 || type === 5) {
+        return getApiTeacherProceduresTopicByProcedureId({
+          path: { procedureId: id },
+          client,
+        })
+      }
+
+      throw new Error(`Unsupported procedure type: ${type}`)
+    },
     select: (res) => res.data?.data,
-    enabled: computed(() => !!unref(procedureId)),
-  });
+    enabled: computed(() => !!unref(procedureId) && !!unref(procedureType)),
+  })
 }
