@@ -92,14 +92,14 @@ export const DEFAULT_VALUES = {
  * 时间配置范围限制
  */
 export const TIME_LIMITS = {
-  /** 最小偏移量(分钟) - 负数表示上课前，最多7天前 */
-  MIN_OFFSET_MINUTES: -10080,
-  /** 最大偏移量(分钟) - 7天 */
-  MAX_OFFSET_MINUTES: 10080,
+  /** 最小偏移量(分钟) - 无限制 */
+  MIN_OFFSET_MINUTES: -10 * 365 * 24 * 60, // 10年前
+  /** 最大偏移量(分钟) - 无限制 */
+  MAX_OFFSET_MINUTES: 10 * 365 * 24 * 60, // 10年后
   /** 最小持续时间(分钟) */
   MIN_DURATION_MINUTES: 1,
-  /** 最大持续时间(分钟) - 30天 */
-  MAX_DURATION_MINUTES: 43200,
+  /** 最大持续时间(分钟) - 无限制 */
+  MAX_DURATION_MINUTES: 10 * 365 * 24 * 60, // 10年
   /** 最小答题时间限制(分钟) */
   MIN_QUIZ_TIME_LIMIT: 1,
   /** 最大答题时间限制(分钟) - 24小时 */

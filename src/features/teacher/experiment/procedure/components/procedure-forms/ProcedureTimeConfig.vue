@@ -155,6 +155,32 @@ watch(durationUnit, () => {
   durationValue.value = Math.ceil(durationMinutes.value / getConversionFactor(durationUnit.value))
 })
 
+// 监听 timeConfig 变化，应用预设值
+watch(timeConfig, (newConfig) => {
+  const config = TIME_CONFIGS[newConfig]
+  if ('offsetMinutes' in config && 'durationMinutes' in config) {
+    offsetMinutes.value = config.offsetMinutes
+    durationMinutes.value = config.durationMinutes
+    // 更新显示值
+    initOffsetValue()
+    initDurationValue()
+  }
+}, { immediate: true })
+
+// 监听 offsetMinutes/durationMinutes 变化，自动判断当前应该选中哪个配置
+watch([offsetMinutes, durationMinutes], ([newOffset, newDuration]) => {
+  for (const [key, config] of Object.entries(TIME_CONFIGS)) {
+    if ('offsetMinutes' in config && 'durationMinutes' in config) {
+      if (config.offsetMinutes === newOffset && config.durationMinutes === newDuration) {
+        timeConfig.value = key as keyof typeof TIME_CONFIGS
+        return
+      }
+    }
+  }
+  // 如果不匹配任何预设，则设为自定义
+  timeConfig.value = '自定义'
+})
+
 // 初始化
 initOffsetValue()
 initDurationValue()
