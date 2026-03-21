@@ -3,6 +3,7 @@
  */
 
 import type { FormFieldConfig } from '@/features/shared/types'
+import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
 import type { ProcedureType } from '../types'
 
 /**
@@ -12,15 +13,6 @@ export const PROCEDURE_TYPE = {
   VIDEO: 1,
   DATA_COLLECTION: 2,
   TOPIC: 3,
-} as const
-
-/**
- * 数据采集类型
- */
-export const DATA_COLLECTION_TYPE = {
-  KEY_DATA: 1,
-  TABLE_DATA: 2,
-  UPLOAD_ONLY: 3,
 } as const
 
 /**
@@ -213,3 +205,5 @@ export const VALIDATION_RULES = {
 } as const
 
 export const MIN_TOPIC_NUMBER = VALIDATION_RULES.MIN_TOPIC_NUMBER
+
+export { DATA_COLLECTION_TYPE }

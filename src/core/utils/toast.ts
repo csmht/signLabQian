@@ -7,6 +7,7 @@ import type { ToastMessageOptions } from 'primevue/toast'
 import type { ToastServiceMethods } from 'primevue/toastservice'
 
 let toastService: ToastServiceMethods | null = null
+const pendingMessages: ToastMessageOptions[] = []
 
 /**
  * 初始化全局 Toast 服务
@@ -14,6 +15,11 @@ let toastService: ToastServiceMethods | null = null
  */
 export function initToast(service: ToastServiceMethods) {
   toastService = service
+  if (pendingMessages.length > 0) {
+    pendingMessages.splice(0).forEach((message) => {
+      service.add(message)
+    })
+  }
 }
 
 /**
@@ -21,8 +27,7 @@ export function initToast(service: ToastServiceMethods) {
  */
 export function showToast(options: ToastMessageOptions) {
   if (!toastService) {
-    console.warn('Toast service not initialized. Call initToast() in main.ts')
-    console.log('Toast:', options)
+    pendingMessages.push(options)
     return
   }
   toastService.add(options)

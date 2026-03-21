@@ -50,7 +50,7 @@ import Button from 'primevue/button'
 import Password from 'primevue/password'
 import MobileLayout from '@/features/student/components/MobileLayout.vue'
 import { toast } from '@/core/utils/toast'
-import { useChangePassword } from '@/features/teacher/settings/hooks/useChangePassword'
+import { useChangePassword } from '@/features/shared/hooks/useChangePassword'
 
 const router = useRouter()
 const changePasswordMutation = useChangePassword()

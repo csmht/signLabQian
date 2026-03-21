@@ -8,6 +8,10 @@
           <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
           <p class="mt-2">{{ LOADING_MESSAGE }}</p>
         </div>
+        <div v-else-if="students.isError.value" class="space-y-3 text-center text-slate-500">
+          <p>{{ LOAD_SUBMISSIONS_ERROR_MESSAGE }}</p>
+          <Button :label="RETRY_BUTTON_LABEL" outlined size="small" @click="students.refetch()" />
+        </div>
         <div v-else-if="studentsList.length === 0" class="text-center text-slate-500">
           <p>{{ NO_SUBMISSION_MESSAGE }}</p>
         </div>
@@ -32,12 +36,22 @@
       <!-- 右侧：步骤提交列表 -->
       <div class="w-2/3 overflow-y-auto pl-4">
         <h3 class="mb-4 text-lg font-semibold text-slate-900">步骤提交</h3>
+        <div
+          v-if="statisticsQuery.isError.value"
+          class="mb-4 rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-700"
+        >
+          步骤类型统计加载失败，当前仍可直接评分，但步骤详情暂不可用。
+        </div>
         <div v-if="!selectedStudent" class="text-center text-slate-500">
           <p>{{ NO_STUDENT_SELECTED_MESSAGE }}</p>
         </div>
         <div v-else-if="students.isLoading" class="text-center text-slate-500">
           <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
           <p class="mt-2">{{ LOADING_STUDENT_MESSAGE }}</p>
+        </div>
+        <div v-else-if="students.isError.value" class="space-y-3 text-center text-slate-500">
+          <p>{{ LOAD_SUBMISSIONS_ERROR_MESSAGE }}</p>
+          <Button :label="RETRY_BUTTON_LABEL" outlined size="small" @click="students.refetch()" />
         </div>
         <div v-else-if="selectedStudentSubmissions.length === 0" class="text-center text-slate-500">
           <p>{{ NO_STUDENT_SUBMISSION_MESSAGE }}</p>
@@ -78,7 +92,7 @@
     </div>
 
     <!-- 批改对话框 -->
-    <GradeDialog ref="gradeDialogRef" @success="students.refetch" />
+    <GradeDialog ref="gradeDialogRef" @success="handleGradeSuccess" />
 
     <!-- 步骤详情对话框 -->
     <ProcedureDetailDialog ref="detailDialogRef" />
@@ -89,7 +103,7 @@
 import { ref, computed, watch } from 'vue'
 import type { ExperimentInfo } from '@/core/api/generated'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
-import { useQueryStudentSubmissions, useStudentList } from '../hooks'
+import { useQueryStudentSubmissions, useStudentList, useQueryStatistics } from '../hooks'
 import type { StudentSummary } from '../hooks'
 import dayjs from 'dayjs'
 import { getSubmissionStatusText, getSubmissionStatusSeverity } from '../utils'
@@ -105,6 +119,8 @@ import {
   COMMENT_DISPLAY,
   REGRADE_BUTTON,
   GRADE_BUTTON,
+  LOAD_SUBMISSIONS_ERROR_MESSAGE,
+  RETRY_BUTTON_LABEL,
 } from '../constants'
 import ProcedureDetailDialog from './ProcedureDetailDialog.vue'
 import GradeDialog from './GradeDialog.vue'
@@ -130,8 +146,20 @@ defineExpose({ open })
 const courseId = computed(() => classExperiment.value?.courseId)
 const experimentId = computed(() => classExperiment.value?.experimentId ? Number(classExperiment.value.experimentId) : undefined)
 const students = useQueryStudentSubmissions(classExperimentId)
+const statisticsQuery = useQueryStatistics(classExperimentId)
 const gradeDialogRef = ref<InstanceType<typeof GradeDialog>>()
 const detailDialogRef = ref<InstanceType<typeof ProcedureDetailDialog>>()
+
+const procedureTypeMap = computed(() => {
+  const map = new Map<number, number>()
+  const procedures = statisticsQuery.data.value?.procedureStatistics || []
+  for (const procedure of procedures) {
+    if (procedure.id !== undefined && procedure.type !== undefined) {
+      map.set(procedure.id, procedure.type)
+    }
+  }
+  return map
+})
 
 // ==================== 学生列表（从提交记录中提取） ====================
 const studentsList = useStudentList(students.data)
@@ -150,23 +178,50 @@ const selectedStudentSubmissions = computed<StudentProcedureSubmissionResponse[]
   return submissions.filter((s: StudentProcedureSubmissionResponse) => s.studentUsername === selectedStudent.value?.studentUsername)
 })
 
+function getProcedureTypeUnavailableReason(): string {
+  if (statisticsQuery.isLoading.value) {
+    return '步骤类型统计仍在加载，当前无法展示详情；你仍可直接保存评分。'
+  }
+
+  if (statisticsQuery.isError.value) {
+    return '步骤类型统计加载失败，当前无法展示详情；你仍可直接保存评分。'
+  }
+
+  return '未找到对应的步骤类型信息，当前无法展示详情；你仍可直接保存评分。'
+}
+
+function resolveProcedureType(procedureId?: number) {
+  if (!procedureId) {
+    return {
+      type: undefined,
+      detailUnavailableReason: '缺少步骤 ID，当前无法展示详情；你仍可直接保存评分。',
+    }
+  }
+
+  return {
+    type: procedureTypeMap.value.get(procedureId),
+    detailUnavailableReason: getProcedureTypeUnavailableReason(),
+  }
+}
+
 // ==================== 批改对话框 ====================
 const openGradeDialog = (submission: StudentProcedureSubmissionResponse) => {
-  if (!submission.procedureId || !selectedStudent.value || !courseId.value || !experimentId.value) return
+  if (!submission.id || !submission.procedureId || !selectedStudent.value || !courseId.value || !experimentId.value) return
 
   const studentUsername = submission.studentUsername || selectedStudent.value.studentUsername
   if (!studentUsername) return
 
-  // 默认使用类型 1（视频），后续可以从统计数据获取
-  const procedureType = 1
+  const { type: procedureType, detailUnavailableReason } = resolveProcedureType(submission.procedureId)
 
   gradeDialogRef.value?.open({
+    submissionId: submission.id,
     procedureId: submission.procedureId,
     studentUsername: studentUsername,
     classCode: '',
     courseId: courseId.value,
     experimentId: experimentId.value,
     procedureType,
+    detailUnavailableReason,
     score: submission.score ?? null,
     teacherComment: submission.teacherComment ?? null,
   })
@@ -176,8 +231,7 @@ const openGradeDialog = (submission: StudentProcedureSubmissionResponse) => {
 const viewSubmissionDetail = (submission: StudentProcedureSubmissionResponse) => {
   if (!submission.procedureId || !submission.studentUsername || !courseId.value || !experimentId.value) return
 
-  // 默认使用类型 1（视频），后续可以从统计数据获取
-  const procedureType = 1
+  const { type: procedureType, detailUnavailableReason } = resolveProcedureType(submission.procedureId)
 
   detailDialogRef.value?.open({
     procedureId: submission.procedureId,
@@ -186,7 +240,13 @@ const viewSubmissionDetail = (submission: StudentProcedureSubmissionResponse) =>
     courseId: courseId.value,
     experimentId: experimentId.value,
     procedureType,
+    unavailableReason: detailUnavailableReason,
   })
+}
+
+function handleGradeSuccess() {
+  students.refetch()
+  statisticsQuery.refetch()
 }
 
 // ==================== 监听对话框关闭，重置选中状态 ====================

@@ -73,7 +73,7 @@
     </div>
 
     <!-- 底部用户信息 -->
-    <UserInfo @logout="handleLogout" />
+    <UserInfo />
 
     <!-- 拖拽手柄（桌面端和平板） -->
     <div
@@ -175,7 +175,7 @@
         </div>
 
         <!-- 底部用户信息 -->
-        <UserInfo @logout="handleLogoutAndCloseDrawer" />
+        <UserInfo @logout="closeDrawer" />
       </div>
     </Transition>
 
@@ -327,14 +327,6 @@ async function handleSubmenuClick(path: string, _title: string) {
   if (isMobile.value) {
     closeDrawer()
   }
-}
-
-const handleLogout = () => {
-  // 桌面端登出，无需额外操作
-}
-
-const handleLogoutAndCloseDrawer = () => {
-  closeDrawer()
 }
 
 // ==================== 计算样式 ====================

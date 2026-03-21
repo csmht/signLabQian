@@ -30,8 +30,8 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
+import { clearAuthSession } from '@/core/api/authSession'
 import { UserManager } from '@/core/entity/UserManager'
-import { TokenManager } from '@/core/entity/TokenManager'
 import UserInfoPopover from './UserInfoPopover.vue'
 
 interface Emits {
@@ -61,8 +61,7 @@ const userRole = computed(() => {
 })
 
 const handleLogout = () => {
-  TokenManager.removeToken()
-  UserManager.removeUserInfo()
+  clearAuthSession()
   emit('logout')
   router.replace({ name: '/login' })
 }

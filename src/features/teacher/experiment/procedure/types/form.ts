@@ -8,6 +8,7 @@
  */
 
 import type { PROCEDURE_TYPE } from '../constants'
+import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
 
 /**
  * 基础步骤字段（所有步骤共有）
@@ -85,14 +86,6 @@ export interface ProcedureFormData extends BaseProcedureFields {
 }
 
 /**
- * 数据采集类型常量
- */
-export const DATA_COLLECTION_TYPE = {
-  KEY_DATA: 1,
-  TABLE_DATA: 2,
-} as const
-
-/**
  * 创建默认的步骤表单数据
  */
 export function createDefaultProcedureFormData(): ProcedureFormData {
@@ -123,3 +116,5 @@ export function createDefaultProcedureFormData(): ProcedureFormData {
     teacherSelectedTopicIdsStr: '',
   }
 }
+
+export { DATA_COLLECTION_TYPE }

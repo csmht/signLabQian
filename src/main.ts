@@ -44,11 +44,9 @@ app.use(ToastService)
 // 安装 ConfirmationService 插件
 app.use(ConfirmationService)
 
-// 初始化全局 Toast 服务实例（在 mount 之前）
-// ToastService 安装后会在 globalProperties 上创建 $toast
-const instance = createApp({})
-instance.use(ToastService)
-const toastService = instance.config.globalProperties.$toast as ToastServiceMethods
-initToast(toastService)
+const toastService = app.config.globalProperties.$toast as ToastServiceMethods | undefined
+if (toastService) {
+  initToast(toastService)
+}
 
 app.mount('#app')

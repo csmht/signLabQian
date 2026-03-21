@@ -5,8 +5,8 @@
  */
 
 import { computed } from 'vue'
-import { ProcedureTimeCalculator } from '@/features/teacher/experiment/procedure/utils'
-import type { ProcedureTimeConfig } from '@/features/teacher/experiment/procedure/utils'
+import { ProcedureTimeCalculator } from '@/features/shared/utils/procedureTime'
+import type { ProcedureTimeConfig } from '@/features/shared/utils/procedureTime'
 
 /**
  * 步骤时间校验状态

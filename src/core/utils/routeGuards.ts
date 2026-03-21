@@ -1,4 +1,5 @@
 import type { Router, RouteLocationRaw } from 'vue-router'
+import { clearAuthSession } from '@/core/api/authSession'
 import { UserManager } from '@/core/entity/UserManager'
 import { TokenManager } from '@/core/entity/TokenManager'
 import type { UserRole, PublicRoute } from '@/core/types/route'
@@ -49,6 +50,7 @@ export function setupRouteGuards(router: Router): void {
     const isTokenValid = TokenManager.isValid()
 
     if (!hasToken || !isTokenValid) {
+      clearAuthSession()
       // 未登录或 token 已过期，跳转到登录页
       next({
         name: '/login' as PublicRoute,
@@ -70,6 +72,7 @@ export function setupRouteGuards(router: Router): void {
     const userRole = UserManager.getRole() as UserRole | undefined
 
     if (!userRole) {
+      clearAuthSession()
       // 没有角色信息，跳转到登录页
       next({
         name: '/login' as PublicRoute,

@@ -23,8 +23,9 @@
       :data="topicData"
     />
 
-    <div v-else class="text-center text-slate-500 py-8">
-      <p>暂无详情</p>
+    <div v-else class="rounded border border-dashed border-amber-300 bg-amber-50 px-4 py-6 text-center text-amber-700">
+      <p class="font-medium">当前无法展示步骤详情</p>
+      <p class="mt-2 text-sm">{{ unavailableReason || '缺少步骤类型信息，请稍后重试。' }}</p>
     </div>
 
     <template #footer>
@@ -50,7 +51,8 @@ const procedureId = ref<number>(0)
 const studentUsername = ref<string>('')
 const courseId = ref<string>('')
 const experimentId = ref<number>(0)
-const procedureType = ref<number>(0)
+const procedureType = ref<number | undefined>()
+const unavailableReason = ref('')
 
 interface OpenParams {
   procedureId: number
@@ -58,7 +60,8 @@ interface OpenParams {
   classCode: string
   courseId: string
   experimentId: number
-  procedureType: number
+  procedureType?: number
+  unavailableReason?: string
 }
 
 function open(params: OpenParams) {
@@ -67,6 +70,7 @@ function open(params: OpenParams) {
   courseId.value = params.courseId
   experimentId.value = params.experimentId
   procedureType.value = params.procedureType
+  unavailableReason.value = params.unavailableReason || ''
   visible.value = true
 }
 
@@ -120,6 +124,8 @@ watch(visible, (newVal) => {
     if (procedureType.value === 1) videoQuery.refetch()
     if (procedureType.value === 2) dataCollectionQuery.refetch()
     if (procedureType.value === 3) topicQuery.refetch()
+  } else {
+    unavailableReason.value = ''
   }
 })
 

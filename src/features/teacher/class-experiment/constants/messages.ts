@@ -10,6 +10,8 @@ export const NO_SUBMISSION_MESSAGE = '暂无学生提交'
 export const NO_STUDENT_SELECTED_MESSAGE = '请选择学生查看提交记录'
 export const LOADING_STUDENT_MESSAGE = '加载中...'
 export const NO_STUDENT_SUBMISSION_MESSAGE = '该学生暂无提交记录'
+export const LOAD_SUBMISSIONS_ERROR_MESSAGE = '提交记录加载失败，请重试'
+export const RETRY_BUTTON_LABEL = '重试'
 
 /**
  * 批改相关

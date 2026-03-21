@@ -147,8 +147,16 @@ import InputText from "primevue/inputtext"
 import MultiSelect from "primevue/multiselect"
 import Tag from "primevue/tag"
 import ProgressSpinner from "primevue/progressspinner"
-import type { UpdateTopicRequest, TopicDetailResponse } from "@/core/api/generated"
+import type { UpdateTopicRequest } from "@/core/api/generated"
 import { TOPIC_TYPE_OPTIONS, TOPIC_TYPE, TAG_TYPE } from "@/features/teacher/topic/constants"
+import {
+  buildTopicFormState,
+  buildTopicSubmitPayload,
+  createEmptyChoiceList,
+  getChoiceListSignature,
+  mergeTagGroups,
+  TOPIC_SUBMIT_ERROR_MESSAGES,
+} from "@/features/teacher/topic/utils/topicForm"
 import {
   useQueryTopicById,
   useQueryTags,
@@ -200,7 +208,7 @@ const formData = ref<Partial<UpdateTopicRequest>>({
 })
 
 // 选项列表
-const choiceList = ref<string[]>(["", "", "", ""])
+const choiceList = ref<string[]>(createEmptyChoiceList())
 
 // 多选选中的选项
 const selectedChoices = ref<string[]>([])
@@ -213,6 +221,23 @@ const selectedCustomTags = ref<number[]>([])
 // Hooks
 const createTagMutation = useCreateTag()
 const updateMutation = useUpdateTopic()
+let suspendChoiceReset = false
+let lastChoiceSignature = getChoiceListSignature(choiceList.value)
+
+function resetDraftTagNames() {
+  newSubjectTagName.value = ""
+  newDifficultyTagName.value = ""
+  newCustomTagName.value = ""
+}
+
+function resetAnswerState() {
+  selectedChoices.value = []
+  formData.value.correctAnswer = ""
+}
+
+function syncChoiceSignature() {
+  lastChoiceSignature = getChoiceListSignature(choiceList.value)
+}
 
 // 是否正在创建标签
 const isCreatingSubjectTag = computed(() => createTagMutation.isPending.value)
@@ -221,11 +246,11 @@ const isCreatingCustomTag = computed(() => createTagMutation.isPending.value)
 
 // 所有选中的标签
 const selectedTags = computed(() => {
-  return [
-    ...selectedSubjectTags.value,
-    ...selectedDifficultyTags.value,
-    ...selectedCustomTags.value,
-  ]
+  return mergeTagGroups({
+    subject: selectedSubjectTags.value,
+    difficulty: selectedDifficultyTags.value,
+    custom: selectedCustomTags.value,
+  })
 })
 
 // 按类型过滤的标签选项
@@ -252,52 +277,18 @@ function addChoice() {
 }
 
 // 初始化表单数据
-function initFormData(data: TopicDetailResponse) {
-  // 解析选项
-  if (data.choices) {
-    try {
-      const parsed = JSON.parse(data.choices) as Record<string, string>
-      choiceList.value = Object.entries(parsed)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([, content]) => content)
-    } catch {
-      choiceList.value = ["", "", "", ""]
-    }
-  } else {
-    choiceList.value = ["", "", "", ""]
-  }
-
-  // 解析正确答案
-  if (data.type === TOPIC_TYPE.MULTIPLE_CHOICE) {
-    selectedChoices.value = (data.correctAnswer || "").split("").filter(Boolean)
-  } else {
-    selectedChoices.value = []
-  }
-
-  // 根据标签类型分组设置选中状态
-  selectedSubjectTags.value = []
-  selectedDifficultyTags.value = []
-  selectedCustomTags.value = []
-
-  data.tags?.forEach(t => {
-    if (t.tagId) {
-      if (t.tagType === TAG_TYPE.SUBJECT) {
-        selectedSubjectTags.value.push(t.tagId)
-      } else if (t.tagType === TAG_TYPE.DIFFICULTY) {
-        selectedDifficultyTags.value.push(t.tagId)
-      } else if (t.tagType === TAG_TYPE.CUSTOM) {
-        selectedCustomTags.value.push(t.tagId)
-      }
-    }
-  })
-
-  formData.value = {
-    type: data.type,
-    content: data.content,
-    choices: data.choices,
-    correctAnswer: data.correctAnswer,
-    tagIds: data.tags?.map(tag => tag.tagId!).filter(Boolean),
-  }
+function initFormData(data: NonNullable<typeof topic.value>) {
+  suspendChoiceReset = true
+  const state = buildTopicFormState(data)
+  formData.value = state.formData
+  choiceList.value = state.choiceList
+  selectedChoices.value = state.selectedChoices
+  selectedSubjectTags.value = state.tagGroups.subject
+  selectedDifficultyTags.value = state.tagGroups.difficulty
+  selectedCustomTags.value = state.tagGroups.custom
+  resetDraftTagNames()
+  syncChoiceSignature()
+  suspendChoiceReset = false
 }
 
 // 监听数据加载完成
@@ -398,6 +389,7 @@ function enableEdit() {
 function cancelEdit() {
   isEdit.value = false
   router.replace({ query: { ...route.query, mode: undefined } })
+  resetDraftTagNames()
   // 重新加载数据
   if (topic.value) {
     initFormData(topic.value)
@@ -411,62 +403,29 @@ function handleBack() {
 
 // 提交表单
 async function handleSubmit() {
-  // 基础验证
-  if (!formData.value.content?.trim()) {
-    toast.warn("请输入题目内容")
+  const submitResult = buildTopicSubmitPayload({
+    requireType: false,
+    type: formData.value.type,
+    content: formData.value.content,
+    correctAnswer: formData.value.correctAnswer,
+    showChoices: showChoices.value,
+    choiceList: choiceList.value,
+    selectedChoices: selectedChoices.value,
+    tagGroups: {
+      subject: selectedSubjectTags.value,
+      difficulty: selectedDifficultyTags.value,
+      custom: selectedCustomTags.value,
+    },
+  })
+  if (submitResult.error) {
+    toast.warn(TOPIC_SUBMIT_ERROR_MESSAGES[submitResult.error])
     return
   }
 
-  // 构建选项字符串
-  if (showChoices.value) {
-    const validOptions = choiceList.value.filter(Boolean)
-    if (validOptions.length < 2) {
-      toast.warn("请至少填写2个选项")
-      return
-    }
-    const choicesObj: Record<string, string> = {}
-    validOptions.forEach((content, index) => {
-      const label = String.fromCharCode(65 + index)
-      choicesObj[label] = content
-    })
-    formData.value.choices = JSON.stringify(choicesObj)
-  } else {
-    formData.value.choices = undefined
+  formData.value = {
+    ...formData.value,
+    ...submitResult.payload,
   }
-
-  // 构建正确答案
-  if (showChoices.value) {
-    if (formData.value.type === TOPIC_TYPE.MULTIPLE_CHOICE) {
-      const answer = selectedChoices.value.sort().join("")
-      if (!answer) {
-        toast.warn("请选择正确答案")
-        return
-      }
-      formData.value.correctAnswer = answer
-    } else if (!formData.value.correctAnswer?.trim()) {
-      toast.warn("请选择正确答案")
-      return
-    }
-  } else {
-    if (!formData.value.correctAnswer?.trim()) {
-      toast.warn("请输入正确答案")
-      return
-    }
-  }
-
-  // 验证必选标签
-  if (selectedSubjectTags.value.length === 0) {
-    toast.warn("请至少选择一个学科标签")
-    return
-  }
-
-  if (selectedDifficultyTags.value.length === 0) {
-    toast.warn("请至少选择一个难度标签")
-    return
-  }
-
-  // 设置标签
-  formData.value.tagIds = selectedTags.value.length ? selectedTags.value : undefined
 
   // 更新题目
   await updateMutation.mutateAsync({
@@ -478,4 +437,18 @@ async function handleSubmit() {
   router.replace({ query: { ...route.query, mode: undefined } })
   query.refetch()
 }
+
+watch(choiceList, () => {
+  if (suspendChoiceReset || !isEdit.value) {
+    return
+  }
+
+  const nextSignature = getChoiceListSignature(choiceList.value)
+  if (nextSignature === lastChoiceSignature) {
+    return
+  }
+
+  lastChoiceSignature = nextSignature
+  resetAnswerState()
+}, { deep: true })
 </script>

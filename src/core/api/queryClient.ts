@@ -7,3 +7,10 @@ export const queryClient = new QueryClient({
     },
   },
 })
+
+/**
+ * 登出或切换账号时清理查询缓存，避免同一 SPA 会话短暂复用旧用户数据。
+ */
+export function clearQueryCache(): void {
+  queryClient.clear()
+}

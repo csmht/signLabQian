@@ -139,12 +139,12 @@ const editFormData = ref<UpdateTagRequest>({
 })
 
 // 编辑标签
-function handleEdit(tagggggg: Tag) {
+function handleEdit(tag: Tag) {
   editFormData.value = {
-    tagId: tagggggg.id!,
-    tagName: tagggggg.tagName!,
-    type: tagggggg.type!,
-    description: tagggggg.description,
+    tagId: tag.id!,
+    tagName: tag.tagName!,
+    type: tag.type!,
+    description: tag.description,
   }
   showEditDialog.value = true
 }

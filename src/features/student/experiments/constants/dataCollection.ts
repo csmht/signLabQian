@@ -2,7 +2,7 @@
  * 数据采集步骤常量
  */
 
-import { DATA_COLLECTION_TYPE } from '@/features/teacher/experiment/procedure/constants'
+import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
 
 /**
  * 数据采集类型标签

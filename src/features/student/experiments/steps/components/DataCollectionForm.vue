@@ -105,7 +105,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { DATA_COLLECTION_TYPE } from '@/features/teacher/experiment/procedure/constants'
+import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
 import { DATA_COLLECTION_TYPE_LABELS } from '@/features/student/experiments/constants'
 import { dataCollectionToFormData, type DataCollectionFormData, type DataCollectionSubmitParams } from '@/features/student/experiments/utils/dataCollection'
 import { useSubmitDataCollection } from '@/features/student/experiments/hooks'

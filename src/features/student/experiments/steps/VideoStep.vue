@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useQueryVideoPlayKey } from '@/features/teacher/video/hooks'
+import { useQueryVideoPlayKey } from '@/features/shared/hooks/useQueryVideoPlayKey'
 import {
   useMarkVideoViewed,
   useProcedureBasicDetail,
@@ -45,7 +45,7 @@ import {
 } from '../hooks'
 import { toast } from '@/core/utils/toast'
 import VideoPlaybackCard from './components/VideoPlaybackCard.vue'
-import { buildVideoPlayUrl } from '@/features/shared/utils'
+import { buildVideoPlayUrl } from '@/features/shared/utils/video'
 
 interface Props {
   stepId: number

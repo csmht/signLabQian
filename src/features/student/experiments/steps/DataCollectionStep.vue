@@ -38,7 +38,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { DATA_COLLECTION_TYPE } from '@/features/teacher/experiment/procedure/constants'
+import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
 import {
   useProcedureBasicDetail,
   useQueryCompletedProcedureDetail,

@@ -1,4 +1,5 @@
 import {
+  type ClassWithExperimentsResponse,
   postApiStudentProcedureSubmissionsVideoByProcedureIdViewed,
   postApiStudentProcedureSubmissionsTopicComplete,
   postApiStudentProcedureSubmissionsDataCollectionComplete,
@@ -6,7 +7,8 @@ import {
 import client from "@/core/api/config";
 import { useMutation } from "@tanstack/vue-query";
 import { toast } from "@/core/utils/toast";
-import type { ClassCode } from "@/features/teacher/class-experiment";
+
+type ClassCode = NonNullable<ClassWithExperimentsResponse["classCode"]>;
 
 /**
  * 标记视频已观看

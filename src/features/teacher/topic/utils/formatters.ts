@@ -24,7 +24,7 @@ export function formatChoices(choices?: string): string[] {
  */
 export function formatTagNames(topic?: TopicDetailResponse): string {
   if (!topic?.tags || topic.tags.length === 0) return "-"
-  return topic.tags.map((tagggggg) => tagggggg.tagName || "").filter(Boolean).join("、")
+  return topic.tags.map((tag) => tag.tagName || "").filter(Boolean).join("、")
 }
 
 /**
@@ -33,7 +33,7 @@ export function formatTagNames(topic?: TopicDetailResponse): string {
 export function filterTagsByType(tags?: Array<{ tagType?: string }>, targetType?: string) {
   if (!tags) return []
   if (!targetType) return tags
-  return tags.filter((tagggggg) => tagggggg.tagType === targetType)
+  return tags.filter((tag) => tag.tagType === targetType)
 }
 
 /**

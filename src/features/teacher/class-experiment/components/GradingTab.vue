@@ -1,103 +1,126 @@
 <template>
-  <div v-if="studentSubmissions.isLoading.value" class="flex justify-center p-8 text-slate-500">
+  <div v-if="isInitialLoading" class="flex justify-center p-8 text-slate-500">
     <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
+  </div>
+  <div v-else-if="studentSubmissions.isError.value && studentsList.length === 0" class="space-y-3 text-center p-8 text-slate-500">
+    <p>{{ LOAD_SUBMISSIONS_ERROR_MESSAGE }}</p>
+    <Button :label="RETRY_BUTTON_LABEL" outlined size="small" @click="studentSubmissions.refetch()" />
   </div>
   <div v-else-if="studentsList.length === 0" class="text-center p-8 text-slate-500">
     <p>暂无学生数据</p>
   </div>
-  <Accordion v-else multiple class="w-full">
-    <AccordionPanel
-      v-for="student in studentsList"
-      :key="student.studentUsername"
-      :value="student.studentUsername"
+  <div v-else class="space-y-4">
+    <div
+      v-if="statisticsQuery.isError.value"
+      class="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-700"
     >
-      <AccordionHeader>
-        <div class="flex w-full items-center justify-between">
-          <div class="flex flex-col">
-            <span class="font-medium text-slate-900">{{ student.studentName }}</span>
-            <span class="text-sm text-slate-600">{{ student.studentUsername }}</span>
+      步骤类型与完成统计加载失败，当前仍可查看提交列表并直接评分，但步骤详情和汇总分数可能不可用。
+    </div>
+    <div
+      v-else-if="statisticsQuery.isLoading.value"
+      class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600"
+    >
+      步骤类型与完成统计仍在加载，当前可先查看提交列表并直接评分，详情与汇总将稍后补齐。
+    </div>
+
+    <Accordion multiple class="w-full">
+      <AccordionPanel
+        v-for="student in studentsList"
+        :key="student.studentUsername"
+        :value="student.studentUsername"
+      >
+        <AccordionHeader>
+          <div class="flex w-full items-center justify-between">
+            <div class="flex flex-col">
+              <span class="font-medium text-slate-900">{{ student.studentName }}</span>
+              <span class="text-sm text-slate-600">{{ student.studentUsername }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <Badge
+                :value="student.submissionCount"
+                :severity="student.submissionCount > 0 ? 'info' : 'secondary'"
+              />
+              <Tag
+                v-if="getStudentCompletion(student.studentUsername)?.totalScore !== undefined"
+                :value="`得分：${getStudentCompletion(student.studentUsername)?.totalScore}`"
+                severity="success"
+                size="small"
+              />
+              <span v-if="getStudentCompletion(student.studentUsername)" class="text-xs text-slate-500">
+                进度：{{ getStudentCompletion(student.studentUsername)?.progress ?? '0%' }}
+              </span>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <Badge
-              :value="student.submissionCount"
-              :severity="student.submissionCount > 0 ? 'info' : 'secondary'"
-            />
-            <Tag
-              v-if="getStudentCompletion(student.studentUsername)?.totalScore !== undefined"
-              :value="`得分：${getStudentCompletion(student.studentUsername)?.totalScore}`"
-              severity="success"
-              size="small"
-            />
-            <span v-if="getStudentCompletion(student.studentUsername)" class="text-xs text-slate-500">
-              进度：{{ getStudentCompletion(student.studentUsername)?.progress ?? '0%' }}
-            </span>
+        </AccordionHeader>
+        <AccordionContent>
+          <div v-if="studentSubmissions.isLoading.value" class="flex justify-center p-4">
+            <ProgressSpinner style="width: 40px; height: 40px" strokeWidth="4" />
           </div>
-        </div>
-      </AccordionHeader>
-      <AccordionContent>
-        <div v-if="studentSubmissions.isLoading.value" class="flex justify-center p-4">
-          <ProgressSpinner style="width: 40px; height: 40px" strokeWidth="4" />
-        </div>
-        <div v-else-if="getStudentSubmissionsData(student.studentUsername).length === 0" class="text-center p-4 text-slate-500">
-          <p>暂无提交数据</p>
-        </div>
-        <div v-else class="space-y-2">
-          <Card
-            v-for="submission in getStudentSubmissionsData(student.studentUsername)"
-            :key="submission.id"
-            class="cursor-pointer transition-shadow hover:shadow-md"
-            @click="handleViewDetail(submission)"
-          >
-            <template #title>
-              <div class="flex items-center justify-between">
-                <span class="truncate">{{ getProcedureTypeText(submission.procedureId) }}</span>
-                <Tag
-                  :value="getSubmissionStatusText(submission.isGraded)"
-                  :severity="getSubmissionStatusSeverity(submission.isGraded)"
-                  class="ml-2 shrink-0"
-                />
-              </div>
-            </template>
-            <template #subtitle>
-              <div class="text-sm text-slate-600">
-                <p>{{ SUBMIT_TIME_LABEL }}: {{ dayjs(submission.submissionTime).format('YYYY/MM/DD HH:mm') }}</p>
-              </div>
-            </template>
-            <template #content>
-              <div
-                v-if="submission.isGraded !== undefined && submission.isGraded !== SUBMISSION_STATUS.NOT_GRADED"
-                class="flex items-center justify-between"
-              >
-                <div>
-                  <p class="text-sm text-slate-600">{{ SCORE_DISPLAY }}: {{ submission.score }}</p>
-                  <p v-if="'teacherComment' in submission && submission.teacherComment" class="mt-1 text-sm text-slate-600">
-                    {{ COMMENT_DISPLAY }}: {{ submission.teacherComment }}
-                  </p>
+          <div v-else-if="studentSubmissions.isError.value" class="space-y-3 text-center p-4 text-slate-500">
+            <p>{{ LOAD_SUBMISSIONS_ERROR_MESSAGE }}</p>
+            <Button :label="RETRY_BUTTON_LABEL" outlined size="small" @click="studentSubmissions.refetch()" />
+          </div>
+          <div v-else-if="getStudentSubmissionsData(student.studentUsername).length === 0" class="text-center p-4 text-slate-500">
+            <p>暂无提交数据</p>
+          </div>
+          <div v-else class="space-y-2">
+            <Card
+              v-for="submission in getStudentSubmissionsData(student.studentUsername)"
+              :key="submission.id"
+              class="cursor-pointer transition-shadow hover:shadow-md"
+              @click="handleViewDetail(submission)"
+            >
+              <template #title>
+                <div class="flex items-center justify-between">
+                  <span class="truncate">{{ getProcedureTypeText(submission.procedureId) }}</span>
+                  <Tag
+                    :value="getSubmissionStatusText(submission.isGraded)"
+                    :severity="getSubmissionStatusSeverity(submission.isGraded)"
+                    class="ml-2 shrink-0"
+                  />
                 </div>
-                <Button
-                  :label="REGRADE_BUTTON"
-                  outlined
-                  size="small"
-                  @click.stop="handleOpenGrade(submission)"
-                />
-              </div>
-              <div v-else class="flex justify-end">
-                <Button
-                  :label="GRADE_BUTTON"
-                  outlined
-                  size="small"
-                  @click.stop="handleOpenGrade(submission)"
-                />
-              </div>
-            </template>
-          </Card>
-        </div>
-      </AccordionContent>
-    </AccordionPanel>
-  </Accordion>
+              </template>
+              <template #subtitle>
+                <div class="text-sm text-slate-600">
+                  <p>{{ SUBMIT_TIME_LABEL }}: {{ dayjs(submission.submissionTime).format('YYYY/MM/DD HH:mm') }}</p>
+                </div>
+              </template>
+              <template #content>
+                <div
+                  v-if="submission.isGraded !== undefined && submission.isGraded !== SUBMISSION_STATUS.NOT_GRADED"
+                  class="flex items-center justify-between"
+                >
+                  <div>
+                    <p class="text-sm text-slate-600">{{ SCORE_DISPLAY }}: {{ submission.score }}</p>
+                    <p v-if="'teacherComment' in submission && submission.teacherComment" class="mt-1 text-sm text-slate-600">
+                      {{ COMMENT_DISPLAY }}: {{ submission.teacherComment }}
+                    </p>
+                  </div>
+                  <Button
+                    :label="REGRADE_BUTTON"
+                    outlined
+                    size="small"
+                    @click.stop="handleOpenGrade(submission)"
+                  />
+                </div>
+                <div v-else class="flex justify-end">
+                  <Button
+                    :label="GRADE_BUTTON"
+                    outlined
+                    size="small"
+                    @click.stop="handleOpenGrade(submission)"
+                  />
+                </div>
+              </template>
+            </Card>
+          </div>
+        </AccordionContent>
+      </AccordionPanel>
+    </Accordion>
+  </div>
 
   <!-- 批改对话框 -->
-  <GradeDialog ref="gradeDialogRef" @success="studentSubmissions.refetch" />
+  <GradeDialog ref="gradeDialogRef" @success="handleGradeSuccess" />
 
   <!-- 步骤详情对话框 -->
   <ProcedureDetailDialog ref="detailDialogRef" />
@@ -110,14 +133,16 @@ import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 import { useQueryStudentSubmissions } from '@/features/teacher/class-experiment/hooks'
 import { getSubmissionStatusText, getSubmissionStatusSeverity } from '@/features/teacher/class-experiment/utils/submission'
 import { SUBMISSION_STATUS } from '@/features/teacher/class-experiment/constants/submission'
-import {
-  DEFAULT_SUBMISSION_TITLE,
-  SUBMIT_TIME_LABEL,
-  SCORE_DISPLAY,
-  COMMENT_DISPLAY,
-  REGRADE_BUTTON,
-  GRADE_BUTTON,
-} from '@/features/teacher/class-experiment/constants/messages'
+  import {
+    DEFAULT_SUBMISSION_TITLE,
+    SUBMIT_TIME_LABEL,
+    SCORE_DISPLAY,
+    COMMENT_DISPLAY,
+    REGRADE_BUTTON,
+    GRADE_BUTTON,
+    LOAD_SUBMISSIONS_ERROR_MESSAGE,
+    RETRY_BUTTON_LABEL,
+  } from '@/features/teacher/class-experiment/constants/messages'
 import GradeDialog from './GradeDialog.vue'
 import ProcedureDetailDialog from './ProcedureDetailDialog.vue'
 import { useQueryStatistics } from '../hooks/useQueryStatistics'
@@ -138,6 +163,9 @@ const statisticsQuery = useQueryStatistics(
 )
 
 const statisticsData = computed(() => statisticsQuery.data.value)
+const isInitialLoading = computed(
+  () => studentSubmissions.isLoading.value && studentsList.value.length === 0,
+)
 
 // 步骤类型映射（从统计数据获取）
 const procedureTypeMap = computed(() => {
@@ -163,18 +191,34 @@ const getProcedureTypeText = (procedureId?: number) => {
   }
 }
 
-// 学生列表 - 从统计数据获取
-const studentsList = computed(() => {
-  const completions = statisticsData.value?.studentCompletions || []
-  return completions.map((s) => ({
-    studentUsername: s.studentUsername || '',
-    studentName: s.studentName || s.studentUsername || '',
-    submissionCount: s.completedCount || 0,
-  }))
-})
-
 // 查询学生提交 - 使用 classExperimentId 查询
 const studentSubmissions = useQueryStudentSubmissions(props.classExperimentId)
+// 学生列表 - 从提交数据派生，避免被统计接口状态绑死
+const studentsList = computed(() => {
+  const submissions = studentSubmissions.data.value || []
+  const studentMap = new Map<string, { studentUsername: string; studentName: string; submissionCount: number }>()
+
+  for (const submission of submissions) {
+    const studentUsername = submission.studentUsername
+    if (!studentUsername) {
+      continue
+    }
+
+    const existing = studentMap.get(studentUsername)
+    if (existing) {
+      existing.submissionCount += 1
+      continue
+    }
+
+    studentMap.set(studentUsername, {
+      studentUsername,
+      studentName: submission.studentName || studentUsername,
+      submissionCount: 1,
+    })
+  }
+
+  return Array.from(studentMap.values())
+})
 
 // 根据学号获取学生完成情况
 const getStudentCompletion = (studentUsername: string) => {
@@ -194,18 +238,46 @@ const getStudentSubmissionsData = (studentUsername: string) => {
 const gradeDialogRef = ref<InstanceType<typeof GradeDialog>>()
 const detailDialogRef = ref<InstanceType<typeof ProcedureDetailDialog>>()
 
-const handleOpenGrade = (submission: StudentProcedureSubmissionResponse) => {
-  if (!submission.procedureId || !submission.studentUsername || !props.classCode || !props.courseId || !props.experimentId) return
+function getProcedureTypeUnavailableReason(): string {
+  if (statisticsQuery.isLoading.value) {
+    return '步骤类型统计仍在加载，当前无法展示详情；你仍可直接保存评分。'
+  }
 
-  const procedureType = procedureTypeMap.value.get(submission.procedureId) || 1
+  if (statisticsQuery.isError.value) {
+    return '步骤类型统计加载失败，当前无法展示详情；你仍可直接保存评分。'
+  }
+
+  return '未找到对应的步骤类型信息，当前无法展示详情；你仍可直接保存评分。'
+}
+
+const resolveProcedureType = (procedureId?: number) => {
+  if (!procedureId) {
+    return {
+      type: undefined,
+      detailUnavailableReason: '缺少步骤 ID，当前无法展示详情；你仍可直接保存评分。',
+    }
+  }
+
+  return {
+    type: procedureTypeMap.value.get(procedureId),
+    detailUnavailableReason: getProcedureTypeUnavailableReason(),
+  }
+}
+
+const handleOpenGrade = (submission: StudentProcedureSubmissionResponse) => {
+  if (!submission.id || !submission.procedureId || !submission.studentUsername || !props.classCode || !props.courseId || !props.experimentId) return
+
+  const { type: procedureType, detailUnavailableReason } = resolveProcedureType(submission.procedureId)
 
   gradeDialogRef.value?.open({
+    submissionId: submission.id,
     procedureId: submission.procedureId,
     studentUsername: submission.studentUsername,
     classCode: props.classCode,
     courseId: props.courseId,
     experimentId: props.experimentId,
     procedureType,
+    detailUnavailableReason,
     score: submission.score ?? null,
     teacherComment: submission.teacherComment ?? null,
   })
@@ -214,7 +286,7 @@ const handleOpenGrade = (submission: StudentProcedureSubmissionResponse) => {
 const handleViewDetail = (submission: StudentProcedureSubmissionResponse) => {
   if (!submission.procedureId || !submission.studentUsername || !props.classCode || !props.courseId || !props.experimentId) return
 
-  const procedureType = procedureTypeMap.value.get(submission.procedureId) || 1
+  const { type: procedureType, detailUnavailableReason } = resolveProcedureType(submission.procedureId)
 
   detailDialogRef.value?.open({
     procedureId: submission.procedureId,
@@ -223,6 +295,12 @@ const handleViewDetail = (submission: StudentProcedureSubmissionResponse) => {
     courseId: props.courseId,
     experimentId: props.experimentId,
     procedureType,
+    unavailableReason: detailUnavailableReason,
   })
+}
+
+function handleGradeSuccess() {
+  studentSubmissions.refetch()
+  statisticsQuery.refetch()
 }
 </script>

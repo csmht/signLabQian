@@ -61,6 +61,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { clearAuthSession } from '@/core/api/authSession'
 import MobileLayout from '@/features/student/components/MobileLayout.vue'
 import { toast } from '@/core/utils/toast'
 
@@ -84,8 +85,8 @@ const handleMenuClick = (menu: string) => {
 }
 
 const handleLogout = () => {
-  // TODO: 调用登出 API
+  clearAuthSession()
   toast.success('已退出登录')
-  router.push('/login')
+  router.replace('/login')
 }
 </script>

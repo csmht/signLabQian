@@ -1,8 +1,8 @@
 import axios from "axios";
 import router from "@/router";
 import { createClient } from "./generated/client";
+import { clearAuthSession } from "./authSession";
 import { TokenManager } from "@/core/entity/TokenManager";
-import { UserManager } from "@/core/entity/UserManager";
 import { toast } from "@/core/utils/toast";
 import type { RouteNamedMap } from "vue-router/auto-routes";
 
@@ -52,9 +52,8 @@ axiosInstance.interceptors.response.use(
   (error) => {
     // 处理 HTTP 错误
     if (error.response?.status === 401) {
-      // Token 过期或未授权，清除本地存储并跳转到登录页
-      TokenManager.removeToken();
-      UserManager.removeUserInfo();
+      // Token 过期或未授权，统一清理本地会话并跳转到登录页
+      clearAuthSession();
       toast.error("未授权，请重新登录");
       router.replace({ name: "/login" as PublicRoute });
       throw new Error("未授权，请重新登录");

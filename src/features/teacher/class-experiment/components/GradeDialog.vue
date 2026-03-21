@@ -23,8 +23,33 @@
       :data="topicData"
     />
 
-    <div v-else class="text-center text-slate-500 py-8">
-      <p>暂无详情</p>
+    <div v-else class="rounded border border-dashed border-amber-300 bg-amber-50 px-4 py-6 text-center text-amber-700">
+      <p class="font-medium">当前无法展示步骤详情</p>
+      <p class="mt-2 text-sm">{{ detailUnavailableReason || '缺少步骤类型信息，仍可直接保存评分。' }}</p>
+    </div>
+
+    <div class="mt-4 space-y-3 rounded border border-slate-200 bg-slate-50 p-4">
+      <h4 class="text-sm font-medium text-slate-700">批改信息</h4>
+      <div class="space-y-2">
+        <label class="text-sm text-slate-600">评分 <span class="text-red-500">*</span></label>
+        <InputNumber
+          v-model="gradeForm.score"
+          :min="0"
+          :max="100"
+          :use-grouping="false"
+          placeholder="请输入 0-100 分"
+          class="w-full"
+        />
+      </div>
+      <div class="space-y-2">
+        <label class="text-sm text-slate-600">教师评语</label>
+        <Textarea
+          v-model="gradeForm.teacherComment"
+          rows="3"
+          class="w-full"
+          placeholder="请输入评语（可选）"
+        />
+      </div>
     </div>
 
     <template #footer>
@@ -44,6 +69,7 @@ import {
 } from '../hooks'
 import type { GradeForm } from '../types'
 import { GRADE_DIALOG_TITLE } from '../constants'
+import { toast } from '@/core/utils/toast'
 import VideoProcedureDetail from './VideoProcedureDetail.vue'
 import DataCollectionProcedureDetail from './DataCollectionProcedureDetail.vue'
 import TopicProcedureDetail from './TopicProcedureDetail.vue'
@@ -52,7 +78,9 @@ import TopicProcedureDetail from './TopicProcedureDetail.vue'
 const visible = ref(false)
 const currentProcedureId = ref<number>()
 const currentStudentUsername = ref<string>()
-const currentProcedureType = ref<number>()
+const currentProcedureType = ref<number | undefined>()
+const currentSubmissionId = ref<number>()
+const detailUnavailableReason = ref<string>('')
 
 const gradeForm = reactive<GradeForm>({
   score: null,
@@ -60,6 +88,9 @@ const gradeForm = reactive<GradeForm>({
 })
 
 const gradeMutation = useGradeSubmission()
+const emit = defineEmits<{
+  (e: 'success'): void
+}>()
 
 // ==================== 查询步骤详情 ====================
 const courseIdRef = ref<string>('')
@@ -110,22 +141,26 @@ const isLoading = computed(() => {
 
 // ==================== 对话框方法 ====================
 interface OpenParams {
+  submissionId: number
   procedureId: number
   studentUsername: string
   classCode: string
   courseId: string
   experimentId: number
-  procedureType: number
+  procedureType?: number
+  detailUnavailableReason?: string
   score?: number | null
   teacherComment?: string | null
 }
 
 function open(params: OpenParams) {
+  currentSubmissionId.value = params.submissionId
   currentProcedureId.value = params.procedureId
   currentStudentUsername.value = params.studentUsername
   courseIdRef.value = params.courseId
   experimentIdRef.value = params.experimentId
   currentProcedureType.value = params.procedureType
+  detailUnavailableReason.value = params.detailUnavailableReason || ''
   gradeForm.score = params.score ?? null
   gradeForm.teacherComment = params.teacherComment ?? null
   visible.value = true
@@ -133,24 +168,34 @@ function open(params: OpenParams) {
 
 function close() {
   visible.value = false
+  detailUnavailableReason.value = ''
 }
 
-function emitSuccess() {
-  // 将在父组件中通过 ref 调用时设置
-}
-
-defineExpose({ open, close, emitSuccess })
+defineExpose({ open, close })
 
 // ==================== 批改逻辑 ====================
 const handleGrade = async () => {
-  if (!currentProcedureId.value || gradeForm.score === null) {
+  if (!currentSubmissionId.value) {
+    toast.error('缺少提交记录 ID，无法保存批改结果')
+    return
+  }
+  if (gradeForm.score === null) {
+    toast.warn('请先填写评分')
     return
   }
 
-  // TODO: 调用批改 API（需要后端提供根据 procedureId 批改的接口）
-  // 暂时使用原有的 submissionId 方式
-  console.warn('需要根据 procedureId 调用批改 API，当前使用 fallback 方案')
-
-  visible.value = false
+  try {
+    await gradeMutation.mutateAsync({
+      submissionId: currentSubmissionId.value,
+      score: gradeForm.score ?? undefined,
+      teacherComment: gradeForm.teacherComment ?? undefined,
+    })
+    close()
+    emit('success')
+  } catch (error: unknown) {
+    if (!(error instanceof Error && error.message)) {
+      toast.error('保存批改结果失败，请重试')
+    }
+  }
 }
 </script>

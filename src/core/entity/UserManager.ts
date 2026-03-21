@@ -1,3 +1,5 @@
+import { TokenManager } from './TokenManager'
+
 /**
  * 用户信息存储的键名
  */
@@ -116,6 +118,7 @@ export class UserManager {
    * 清除所有认证相关数据（Token 和用户信息）
    */
   static clearAuth(): void {
+    TokenManager.clearAuthToken()
     UserManager.removeUserInfo()
   }
 

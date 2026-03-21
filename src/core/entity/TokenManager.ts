@@ -60,6 +60,13 @@ export class TokenManager {
   }
 
   /**
+   * 清除认证 Token（removeToken 的语义化别名）
+   */
+  static clearAuthToken(): void {
+    TokenManager.removeToken()
+  }
+
+  /**
    * 更新 Token（setToken 的别名）
    * @param token - 新的 JWT token 字符串
    */

@@ -1,9 +1,8 @@
 /**
  * 学生端题目相关常量
- * 复用 teacher 端题目类型定义，添加学��端特有配置
+ * 题目类型定义复用共享常量，避免 teacher/student 双份真相源。
  */
 
-// 复用 teacher 端题目类型常量
 export {
   TOPIC_TYPE,
   TOPIC_TYPE_MAP,
@@ -14,8 +13,9 @@ export {
   MAX_CHOICES_COUNT,
   getTopicTypeName,
   getTopicTypeSeverity,
-  type TopicType,
-} from '@/features/teacher/topic/constants/types'
+} from '@/features/shared/constants/topic'
+
+export type { TopicType } from '@/features/shared/constants/topic'
 
 /**
  * 答案格式提示
