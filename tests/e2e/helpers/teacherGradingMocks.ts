@@ -21,6 +21,11 @@ export async function mockTeacherGradingApis(
     submissionsStatus = "success",
     statisticsStatus = "error",
   } = options;
+  const submissionState = {
+    isGraded: 0,
+    score: null as number | null,
+    teacherComment: null as string | null,
+  };
 
   await page.route("**/api/teacher/procedure-submissions/class**", async (route) => {
     if (submissionsStatus === "error") {
@@ -47,9 +52,9 @@ export async function mockTeacherGradingApis(
           studentUsername: "2021001",
           studentName: "学生一号",
           submissionTime: "2026-03-21T09:00:00",
-          isGraded: 0,
-          score: null,
-          teacherComment: null,
+          isGraded: submissionState.isGraded,
+          score: submissionState.score,
+          teacherComment: submissionState.teacherComment,
         },
       ],
     });
@@ -92,5 +97,22 @@ export async function mockTeacherGradingApis(
       },
       500,
     );
+  });
+
+  await page.route("**/api/teacher/procedure-submissions/*/grade", async (route) => {
+    const body = route.request().postDataJSON() as {
+      score?: number;
+      teacherComment?: string;
+    };
+
+    submissionState.isGraded = 1;
+    submissionState.score = body.score ?? null;
+    submissionState.teacherComment = body.teacherComment ?? null;
+
+    await fulfillJson(route, {
+      code: 200,
+      message: "success",
+      data: true,
+    });
   });
 }
