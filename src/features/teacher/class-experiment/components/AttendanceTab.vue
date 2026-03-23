@@ -111,6 +111,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useConfirm } from 'primevue/useconfirm'
 import type { StudentAttendanceInfo, AttendanceListResponse } from '@/core/api/generated'
 import { useQueryAttendanceListByClassExperimentId } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
 import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attendance/hooks/useMutateAttendanceUpdate'
@@ -125,6 +126,7 @@ interface Props {
 const props = defineProps<Props>()
 
 const publishDialogVisible = ref(false)
+const confirm = useConfirm()
 
 const attendanceList = useQueryAttendanceListByClassExperimentId(props.classExperimentId)
 
@@ -138,14 +140,22 @@ const handlePublishAttendance = () => {
   publishDialogVisible.value = true
 }
 
-
 const handleMakeupAttendance = (student: StudentAttendanceInfo) => {
   if (!student.studentUsername) return
 
-  updateMutation.mutate({
-    classExperimentId: props.classExperimentId,
-    studentUsername: student.studentUsername,
-    attendanceStatus: ATTENDANCE_STATUS.MAKEUP,
+  confirm.require({
+    message: `确定将学生 ${student.studentName || student.studentUsername} 标记为补签吗？`,
+    header: '补签确认',
+    icon: 'pi pi-exclamation-triangle',
+    rejectLabel: '取消',
+    acceptLabel: '确认补签',
+    accept: () => {
+      updateMutation.mutate({
+        classExperimentId: props.classExperimentId,
+        studentUsername: student.studentUsername,
+        attendanceStatus: ATTENDANCE_STATUS.MAKEUP,
+      })
+    },
   })
 }
 

@@ -1,39 +1,5 @@
 <template>
   <div class="space-y-4">
-    <!-- 基本信息 -->
-    <Card>
-      <template #content>
-        <div class="space-y-3">
-          <!-- 提交状态 -->
-          <div class="flex items-center text-green-600">
-            <i class="pi pi-check-circle text-2xl mr-3" />
-            <div>
-              <p class="text-base font-medium">已提交</p>
-              <p v-if="data.submissionTime" class="text-xs text-slate-500">{{ dayjs(data.submissionTime).format('YYYY/MM/DD HH:mm') }}</p>
-            </div>
-          </div>
-
-          <!-- 得分信息 -->
-          <div v-if="data.score !== undefined" class="flex items-center text-slate-700">
-            <i class="pi pi-star text-yellow-500 text-xl mr-3" />
-            <div>
-              <p class="text-sm">得分</p>
-              <p class="text-lg font-semibold">{{ data.score }} 分</p>
-            </div>
-          </div>
-
-          <!-- 教师评语 -->
-          <div v-if="data.teacherComment" class="mt-3 p-3 bg-blue-50 rounded border border-blue-200">
-            <p class="text-xs font-medium text-blue-700 mb-1">
-              <i class="pi pi-comment mr-1" />
-              教师评语
-            </p>
-            <p class="text-sm text-slate-700">{{ data.teacherComment }}</p>
-          </div>
-        </div>
-      </template>
-    </Card>
-
     <!-- 数据收集内容 -->
     <Card v-if="dataCollectionDetail">
       <template #title>
@@ -43,11 +9,6 @@
         </div>
       </template>
       <template #content>
-        <!-- 数据描述 -->
-        <div v-if="dataCollectionDetail.remark" class="mb-4">
-          <p class="text-sm text-slate-600 mb-1">数据描述</p>
-          <p class="text-sm text-slate-700">{{ dataCollectionDetail.remark }}</p>
-        </div>
 
         <!-- 关键数据展示 -->
         <div v-if="dataCollectionType === DATA_COLLECTION_TYPE.KEY_DATA">
@@ -162,7 +123,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StudentDataCollectionProcedureDetailResponse } from '@/core/api/generated'
-import dayjs from 'dayjs'
 import { DATA_COLLECTION_TYPE } from '@/features/teacher/experiment/procedure/constants'
 import { DATA_COLLECTION_TYPE_LABELS } from '@/features/student/experiments/constants'
 import { parseTableConfig, fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/features/student/experiments/utils/dataCollection'
