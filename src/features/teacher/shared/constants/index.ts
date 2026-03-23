@@ -28,31 +28,31 @@ export {
 export {
   CLASS_FORM_FIELDS,
   CLASS_API_ENDPOINTS,
-} from '../class/constants'
+} from '../../class/constants'
 
 // 实验相关
 export {
   EXPERIMENT_FORM_FIELDS,
   EXPERIMENT_STATUS_OPTIONS,
   EXPERIMENT_API_ENDPOINTS,
-} from '../experiment/constants'
+} from '../../experiment/constants'
 
 // 步骤相关
 export {
   PROCEDURE_TYPE_OPTIONS,
   DATA_COLLECTION_TYPE_OPTIONS,
   PROCEDURE_API_ENDPOINTS,
-} from '../experiment/procedure/constants'
+} from '../../experiment/procedure/constants'
 
 // 成绩相关
 export {
   GRADE_API_ENDPOINTS,
-} from '../experiment/grade/constants'
+} from '../../experiment/grade/constants'
 
 // 签到相关
 export {
   ATTENDANCE_API_ENDPOINTS,
-} from '../experiment/attendance/constants'
+} from '../../experiment/attendance/constants'
 
 // 签到状态选项
 export const ATTENDANCE_STATUS_OPTIONS = [
@@ -66,7 +66,7 @@ export const ATTENDANCE_STATUS_OPTIONS = [
 // Teacher 特定配置
 // ============================================================================
 
-import { MENU_ITEMS } from '../menu/types'
+import { MENU_ITEMS } from '../../menu/types'
 
 /**
  * 菜单配置（类型安全，从 RouteNamedMap 派生）

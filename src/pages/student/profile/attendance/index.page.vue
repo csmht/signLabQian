@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import MobileLayout from '@/features/student/components/MobileLayout.vue'
+import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
 import AttendanceList from '@/features/student/attendance/components/AttendanceList.vue'
 import AttendanceStats from '@/features/student/attendance/components/AttendanceStats.vue'
 

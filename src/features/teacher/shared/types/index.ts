@@ -37,7 +37,7 @@ export type {
   ClassDetail,
   ClassFormData,
   ClassQueryParams,
-} from '../class/types'
+} from '../../class/types'
 
 // 实验相关
 export type {
@@ -45,19 +45,19 @@ export type {
   ExperimentDetail,
   ExperimentFormData,
   ExperimentStatus,
-} from '../experiment/types'
+} from '../../experiment/types'
 
 // 步骤相关
 export type {
   ProcedureEntity,
   ProcedureType,
-} from '../experiment/procedure/types'
+} from '../../experiment/procedure/types'
 
 // 成绩相关
 export type {
   GradeEntity,
   GradeFormData,
-} from '../experiment/grade/types'
+} from '../../experiment/grade/types'
 
 // 签到相关
 export type {
@@ -65,18 +65,18 @@ export type {
   AttendanceInfo,
   StudentAttendanceInfoEntity,
   AttendanceStatus,
-} from '../experiment/attendance/types'
+} from '../../experiment/attendance/types'
 
 // 统计相关
 export type {
   ClassExperimentStatistics,
   StudentCompletion,
   ProcedureStatisticsEntity,
-} from '../statistics/types'
+} from '../../statistics/types'
 
 // 菜单相关（类型安全）
 export type {
   TeacherMenuItem,
   PrimeIcon,
   MenuRouteMap,
-} from '../menu/types'
+} from '../../menu/types'

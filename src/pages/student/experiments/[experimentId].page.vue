@@ -47,7 +47,7 @@
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRouter } from 'vue-router'
-import MobileLayout from '@/features/student/components/MobileLayout.vue'
+import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
 import ExperimentOverview from '@/features/student/experiments/components/ExperimentOverview.vue'
 import ExperimentSteps from '@/features/student/experiments/components/ExperimentSteps.vue'
 import { useQueryCourseExperiments } from '@/features/student/courses/hooks'

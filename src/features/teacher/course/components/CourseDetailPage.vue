@@ -115,7 +115,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import Card from 'primevue/card'
 import { useQueryCourseExperimentList, useQueryCourseClassExperiments, useUpdateCourse } from '../hooks'
-import { useGlobalTabManager } from '@/features/teacher/composables/useTabManager'
+import { useGlobalTabManager } from '@/features/teacher/shared/composables/useTabManager'
 import dayjs from 'dayjs'
 import type { ClassExperimentDetailResponse } from '@/core/api/generated'
 

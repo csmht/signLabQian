@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import MobileLayout from '@/features/student/components/MobileLayout.vue'
+import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
 import ClassroomQuizHistoryList from '@/features/student/experiments/components/ClassroomQuizHistoryList.vue'
 
 const route = useRoute()

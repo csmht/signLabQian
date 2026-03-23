@@ -14,7 +14,7 @@
 import { ref } from 'vue'
 import Menu from 'primevue/menu'
 import type { MenuItem } from 'primevue/menuitem'
-import ChangePasswordDialog from '../settings/components/ChangePasswordDialog.vue'
+import ChangePasswordDialog from '../../settings/components/ChangePasswordDialog.vue'
 
 // 对话框引用
 const changePasswordDialogRef = ref<InstanceType<typeof ChangePasswordDialog>>()

@@ -33,8 +33,8 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import type { RouteNamedMap } from 'vue-router/auto-routes'
 import Button from 'primevue/button'
-import { MENU_ITEMS } from '@/features/teacher/constants'
-import { isMobile } from '@/features/teacher/composables/useBreakpoints'
+import { MENU_ITEMS } from '@/features/teacher/shared/constants'
+import { isMobile } from '@/features/teacher/shared/composables/useBreakpoints'
 import SettingsMenu from './SettingsMenu.vue'
 
 const route = useRoute()

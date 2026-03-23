@@ -62,7 +62,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { clearAuthSession } from '@/core/api/authSession'
-import MobileLayout from '@/features/student/components/MobileLayout.vue'
+import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
 import { toast } from '@/core/utils/toast'
 
 const router = useRouter()

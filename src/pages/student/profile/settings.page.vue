@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import MobileLayout from '@/features/student/components/MobileLayout.vue'
+import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
 
 const router = useRouter()
 

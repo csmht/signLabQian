@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import MobileLayout from '@/features/student/components/MobileLayout.vue'
+import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
 import VideoStep from '@/features/student/experiments/steps/VideoStep.vue'
 import DataCollectionStep from '@/features/student/experiments/steps/DataCollectionStep.vue'
 import TopicStep from '@/features/student/experiments/steps/TopicStep.vue'

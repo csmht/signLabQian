@@ -25,9 +25,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useBreakpoints } from '@vueuse/core'
-import AppSidebar from '@/features/teacher/components/AppSidebar.vue'
-import AppTopbar from '@/features/teacher/components/AppTopbar.vue'
-import TabBar from '@/features/teacher/components/TabBar.vue'
+import AppSidebar from '@/features/teacher/shared/components/AppSidebar.vue'
+import AppTopbar from '@/features/teacher/shared/components/AppTopbar.vue'
+import TabBar from '@/features/teacher/shared/components/TabBar.vue'
 
 const breakpoints = useBreakpoints({ md: 768 })
 const isMobile = breakpoints.smaller('md')
