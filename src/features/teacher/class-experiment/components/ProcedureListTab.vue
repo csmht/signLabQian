@@ -24,11 +24,6 @@
         </template>
       </Column>
       <Column field="remark" header="步骤描述" />
-      <Column field="durationMinutes" header="持续时间">
-        <template #body="slotProps">
-          {{ slotProps.data.durationMinutes ? `${slotProps.data.durationMinutes} 分钟` : '-' }}
-        </template>
-      </Column>
       <Column header="截止时间">
         <template #body="slotProps">
           {{ formatDeadline(calculateProcedureDeadline(slotProps.data)) }}
