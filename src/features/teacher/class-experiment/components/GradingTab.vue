@@ -74,8 +74,8 @@
                 <div class="flex items-center justify-between">
                   <span class="truncate">{{ getProcedureTypeText(submission.procedureId) }}</span>
                   <Tag
-                    :value="getSubmissionStatusText(submission.isGraded)"
-                    :severity="getSubmissionStatusSeverity(submission.isGraded)"
+                    :value="getSubmissionStatusText(getSubmissionGradeStatus(submission))"
+                    :severity="getSubmissionStatusSeverity(getSubmissionGradeStatus(submission))"
                     class="ml-2 shrink-0"
                   />
                 </div>
@@ -87,7 +87,7 @@
               </template>
               <template #content>
                 <div
-                  v-if="submission.isGraded !== undefined && submission.isGraded !== SUBMISSION_STATUS.NOT_GRADED"
+                  v-if="isSubmissionGraded(submission)"
                   class="flex items-center justify-between"
                 >
                   <div>
@@ -131,7 +131,11 @@ import { ref, computed } from 'vue'
 import dayjs from 'dayjs'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 import { useQueryStudentSubmissions } from '@/features/teacher/class-experiment/hooks'
-import { getSubmissionStatusText, getSubmissionStatusSeverity } from '@/features/teacher/class-experiment/utils/submission'
+import {
+  getSubmissionGradeStatus,
+  getSubmissionStatusText,
+  getSubmissionStatusSeverity,
+} from '@/features/teacher/class-experiment/utils/submission'
 import { SUBMISSION_STATUS } from '@/features/teacher/class-experiment/constants/submission'
   import {
     DEFAULT_SUBMISSION_TITLE,
@@ -234,6 +238,11 @@ const getStudentSubmissionsData = (studentUsername: string) => {
   return submissions.filter((s: StudentProcedureSubmissionResponse) => s.studentUsername === studentUsername)
 }
 
+const isSubmissionGraded = (submission: StudentProcedureSubmissionResponse) => {
+  const status = getSubmissionGradeStatus(submission)
+  return status !== undefined && status !== SUBMISSION_STATUS.NOT_GRADED
+}
+
 // 批改对话框和详情对话框
 const gradeDialogRef = ref<InstanceType<typeof GradeDialog>>()
 const detailDialogRef = ref<InstanceType<typeof ProcedureDetailDialog>>()
@@ -268,6 +277,9 @@ const handleOpenGrade = (submission: StudentProcedureSubmissionResponse) => {
   if (!submission.id || !submission.procedureId || !submission.studentUsername || !props.classCode || !props.courseId || !props.experimentId) return
 
   const { type: procedureType, detailUnavailableReason } = resolveProcedureType(submission.procedureId)
+  const score = getSubmissionGradeStatus(submission) === SUBMISSION_STATUS.NOT_GRADED
+    ? null
+    : (submission.score ?? null)
 
   gradeDialogRef.value?.open({
     submissionId: submission.id,
@@ -278,7 +290,7 @@ const handleOpenGrade = (submission: StudentProcedureSubmissionResponse) => {
     experimentId: props.experimentId,
     procedureType,
     detailUnavailableReason,
-    score: submission.score ?? null,
+    score,
     teacherComment: submission.teacherComment ?? null,
   })
 }

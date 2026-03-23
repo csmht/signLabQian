@@ -62,8 +62,8 @@
             <template #title>
               <div class="flex items-center justify-between">
                 <span>步骤 {{ submission.number || '-' }}</span>
-                <Tag :value="getSubmissionStatusText(submission.isGraded)"
-                  :severity="getSubmissionStatusSeverity(submission.isGraded)" />
+                <Tag :value="getSubmissionStatusText(getSubmissionGradeStatus(submission))"
+                  :severity="getSubmissionStatusSeverity(getSubmissionGradeStatus(submission))" />
               </div>
             </template>
             <template #subtitle>
@@ -72,7 +72,7 @@
               </div>
             </template>
             <template #content>
-              <div v-if="submission.isGraded !== undefined && submission.isGraded !== SUBMISSION_STATUS.NOT_GRADED"
+              <div v-if="isSubmissionGraded(submission)"
                 class="flex items-center justify-between">
                 <div>
                   <p class="text-sm text-slate-600">{{ SCORE_DISPLAY }}: {{ submission.score }}</p>
@@ -106,7 +106,7 @@ import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
 import { useQueryStudentSubmissions, useStudentList, useQueryStatistics } from '../hooks'
 import type { StudentSummary } from '../hooks'
 import dayjs from 'dayjs'
-import { getSubmissionStatusText, getSubmissionStatusSeverity } from '../utils'
+import { getSubmissionGradeStatus, getSubmissionStatusText, getSubmissionStatusSeverity } from '../utils'
 import {
   SUBMISSION_STATUS,
   LOADING_MESSAGE,
@@ -178,6 +178,11 @@ const selectedStudentSubmissions = computed<StudentProcedureSubmissionResponse[]
   return submissions.filter((s: StudentProcedureSubmissionResponse) => s.studentUsername === selectedStudent.value?.studentUsername)
 })
 
+const isSubmissionGraded = (submission: StudentProcedureSubmissionResponse) => {
+  const status = getSubmissionGradeStatus(submission)
+  return status !== undefined && status !== SUBMISSION_STATUS.NOT_GRADED
+}
+
 function getProcedureTypeUnavailableReason(): string {
   if (statisticsQuery.isLoading.value) {
     return '步骤类型统计仍在加载，当前无法展示详情；你仍可直接保存评分。'
@@ -212,6 +217,9 @@ const openGradeDialog = (submission: StudentProcedureSubmissionResponse) => {
   if (!studentUsername) return
 
   const { type: procedureType, detailUnavailableReason } = resolveProcedureType(submission.procedureId)
+  const score = getSubmissionGradeStatus(submission) === SUBMISSION_STATUS.NOT_GRADED
+    ? null
+    : (submission.score ?? null)
 
   gradeDialogRef.value?.open({
     submissionId: submission.id,
@@ -222,7 +230,7 @@ const openGradeDialog = (submission: StudentProcedureSubmissionResponse) => {
     experimentId: experimentId.value,
     procedureType,
     detailUnavailableReason,
-    score: submission.score ?? null,
+    score,
     teacherComment: submission.teacherComment ?? null,
   })
 }
