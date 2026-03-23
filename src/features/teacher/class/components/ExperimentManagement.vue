@@ -2,14 +2,8 @@
   <div>
     <!-- 操作栏 -->
     <div class="mb-4 flex justify-between items-center">
-      <Button
-        :icon="isAllExpanded ? 'pi pi-minus' : 'pi pi-plus'"
-        :label="isAllExpanded ? '全部折叠' : '全部展开'"
-        outlined
-        severity="secondary"
-        @click="toggleAllExpanded"
-        :disabled="courseGroups.length === 0"
-      />
+      <Button :icon="isAllExpanded ? 'pi pi-minus' : 'pi pi-plus'" :label="isAllExpanded ? '全部折叠' : '全部展开'" outlined
+        severity="secondary" @click="toggleAllExpanded" :disabled="courseGroups.length === 0" />
       <Button label="绑定实验" icon="pi pi-plus" @click="openBindDialog" />
     </div>
 
@@ -20,11 +14,7 @@
 
     <!-- 实验列表 -->
     <Accordion v-else v-model:value="expandedPanels" multiple>
-      <AccordionPanel
-        v-for="courseGroup in courseGroups"
-        :key="courseGroup.courseId"
-        :value="courseGroup.courseId"
-      >
+      <AccordionPanel v-for="courseGroup in courseGroups" :key="courseGroup.courseId" :value="courseGroup.courseId">
         <AccordionHeader>
           <div class="flex items-center justify-between w-full">
             <div class="flex items-center gap-2">
@@ -35,13 +25,8 @@
           </div>
         </AccordionHeader>
         <AccordionContent>
-          <DataTable
-            :value="courseGroup.experiments"
-            :paginator="courseGroup.experiments.length > 5"
-            :rows="5"
-            :rows-per-page-options="[5, 10, 20]"
-            :pt="{ header: { class: 'px-0!' } }"
-          >
+          <DataTable :value="courseGroup.experiments" :paginator="courseGroup.experiments.length > 5" :rows="5"
+            :rows-per-page-options="[5, 10, 20]" :pt="{ header: { class: 'px-0!' } }">
             <Column field="experimentName" header="实验名称" />
             <Column field="courseTime" header="上课时间" />
             <Column field="percentage" header="占比">
@@ -52,21 +37,10 @@
             <Column header="操作">
               <template #body="slotProps">
                 <div class="flex gap-2">
-                  <Button
-                    label="查看"
-                    outlined
-                    size="small"
-                    @click="handleViewDetail(slotProps.data, courseGroup.courseId, courseGroup.courseInfo?.courseName)"
-                  />
-                  <Button
-                    icon="pi pi-trash"
-                    outlined
-                    severity="danger"
-                    size="small"
-                    v-tooltip.top="'删除'"
-                    :loading="isDeleting"
-                    @click="confirmDelete(slotProps.data)"
-                  />
+                  <Button label="查看" outlined size="small"
+                    @click="handleViewDetail(slotProps.data, courseGroup.courseId, courseGroup.courseInfo?.courseName)" />
+                  <Button icon="pi pi-trash" outlined severity="danger" size="small" v-tooltip.top="'删除'"
+                    :loading="isDeleting" @click="confirmDelete(slotProps.data)" />
                 </div>
               </template>
             </Column>
@@ -101,7 +75,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import type { ExperimentDetailItem } from '@/core/api/generated'
 import { useQueryClassExperimentsGroupedByCourse, toCourseGroups } from '@/features/teacher/class/hooks/useQueryClassExperimentsGroupedByCourse'
 import { useUnbindExperiment } from '@/features/teacher/class/hooks/useMutateClassExperiment'
-import BindClassExperimentDialog from '@/features/teacher/class-experiment/components/BindClassExperimentDialog.vue'
+import { BindClassExperimentDialog } from '@/features/teacher/class-experiment/components'
 
 const props = defineProps<{
   classCode: string

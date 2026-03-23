@@ -30,7 +30,7 @@ import ClassroomQuizStatisticsOverview from './ClassroomQuizStatisticsOverview.v
 import ClassroomQuizTopicStatisticsTable from './ClassroomQuizTopicStatisticsTable.vue'
 import ClassroomQuizStudentAnswersTable from './ClassroomQuizStudentAnswersTable.vue'
 import ClassroomQuizStudentDetailDialog from './ClassroomQuizStudentDetailDialog.vue'
-import { useQueryClassroomQuizStatistics } from '../hooks/useClassroomQuiz'
+import { useQueryClassroomQuizStatistics } from '@/features/teacher/class-experiment/hooks/useClassroomQuiz'
 
 const props = defineProps<{
   quizId?: number

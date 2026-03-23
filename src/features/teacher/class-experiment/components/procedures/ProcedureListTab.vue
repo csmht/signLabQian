@@ -58,8 +58,8 @@ import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import { useQueryClassExperiments } from '@/features/teacher/class/hooks/useQueryClassExperiments'
 import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 import { getProcedureTypeText } from '@/features/teacher/class-experiment/utils/statistics'
-import ExtendTimeDialog from '@/features/teacher/class-experiment/components/ExtendTimeDialog.vue'
-import { useQueryStudentList } from '../../class/hooks/useQueryStudentList'
+import ExtendTimeDialog from '@/features/teacher/class-experiment/components/extensions/ExtendTimeDialog.vue'
+import { useQueryStudentList } from '@/features/teacher/class/hooks/useQueryStudentList'
 
 interface Props {
   experimentId: number

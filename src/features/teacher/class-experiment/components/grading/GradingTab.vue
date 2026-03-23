@@ -117,8 +117,8 @@ import {
   RETRY_BUTTON_LABEL,
 } from '@/features/teacher/class-experiment/constants/messages'
 import GradeDialog from './GradeDialog.vue'
-import ProcedureDetailDialog from './ProcedureDetailDialog.vue'
-import { useQueryStatistics } from '../hooks/useQueryStatistics'
+import ProcedureDetailDialog from '@/features/teacher/class-experiment/components/procedures/ProcedureDetailDialog.vue'
+import { useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
 
 interface Props {
   classCode: string

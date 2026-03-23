@@ -103,10 +103,10 @@
 import { ref, computed, watch } from 'vue'
 import type { ExperimentInfo } from '@/core/api/generated'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
-import { useQueryStudentSubmissions, useStudentList, useQueryStatistics } from '../hooks'
-import type { StudentSummary } from '../hooks'
+import { useQueryStudentSubmissions, useStudentList, useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
+import type { StudentSummary } from '@/features/teacher/class-experiment/hooks'
 import dayjs from 'dayjs'
-import { getSubmissionGradeStatus, getSubmissionStatusText, getSubmissionStatusSeverity } from '../utils'
+import { getSubmissionGradeStatus, getSubmissionStatusText, getSubmissionStatusSeverity } from '@/features/teacher/class-experiment/utils'
 import {
   SUBMISSION_STATUS,
   LOADING_MESSAGE,
@@ -121,8 +121,8 @@ import {
   GRADE_BUTTON,
   LOAD_SUBMISSIONS_ERROR_MESSAGE,
   RETRY_BUTTON_LABEL,
-} from '../constants'
-import ProcedureDetailDialog from './ProcedureDetailDialog.vue'
+} from '@/features/teacher/class-experiment/constants'
+import ProcedureDetailDialog from '@/features/teacher/class-experiment/components/procedures/ProcedureDetailDialog.vue'
 import GradeDialog from './GradeDialog.vue'
 
 // ==================== 对话框状态 ====================

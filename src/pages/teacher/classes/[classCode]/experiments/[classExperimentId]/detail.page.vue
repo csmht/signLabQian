@@ -76,27 +76,27 @@ import { useRoute } from 'vue-router'
 import { useRouter } from 'vue-router'
 const router = useRouter()
 const AttendanceTab = defineAsyncComponent(() =>
-  import('@/features/teacher/class-experiment/components/AttendanceTab.vue')
+  import('@/features/teacher/class-experiment/components').then(({ AttendanceTab }) => AttendanceTab)
 )
 
 const GradingTab = defineAsyncComponent(() =>
-  import('@/features/teacher/class-experiment/components/GradingTab.vue')
+  import('@/features/teacher/class-experiment/components').then(({ GradingTab }) => GradingTab)
 )
 
 const ProcedureListTab = defineAsyncComponent(() =>
-  import('@/features/teacher/class-experiment/components/ProcedureListTab.vue')
+  import('@/features/teacher/class-experiment/components').then(({ ProcedureListTab }) => ProcedureListTab)
 )
 
 const ExtensionRecordsTab = defineAsyncComponent(() =>
-  import('@/features/teacher/class-experiment/components/ExtensionRecordsTab.vue')
+  import('@/features/teacher/class-experiment/components').then(({ ExtensionRecordsTab }) => ExtensionRecordsTab)
 )
 
 const StatisticsTab = defineAsyncComponent(() =>
-  import('@/features/teacher/class-experiment/components/StatisticsTab.vue')
+  import('@/features/teacher/class-experiment/components').then(({ StatisticsTab }) => StatisticsTab)
 )
 
 const ClassroomQuizTab = defineAsyncComponent(() =>
-  import('@/features/teacher/class-experiment/components/ClassroomQuizTab.vue')
+  import('@/features/teacher/class-experiment/components').then(({ ClassroomQuizTab }) => ClassroomQuizTab)
 )
 const route = useRoute()
 

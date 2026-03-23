@@ -276,7 +276,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { useCreateClassroomQuiz } from '../hooks/useClassroomQuiz'
+import { useCreateClassroomQuiz } from '@/features/teacher/class-experiment/hooks/useClassroomQuiz'
 import { useQueryTopicPage, useQueryTags } from '@/features/teacher/topic/hooks'
 import { TAG_TYPE, TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
 import { CLASSROOM_QUIZ_UNLIMITED_MINUTES } from '@/features/shared/utils/classroomQuiz'

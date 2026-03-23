@@ -116,7 +116,7 @@ import type { StudentAttendanceInfo, AttendanceListResponse } from '@/core/api/g
 import { useQueryAttendanceListByClassExperimentId } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
 import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attendance/hooks/useMutateAttendanceUpdate'
 import { ATTENDANCE_STATUS, ATTENDANCE_STATUS_OPTIONS } from '@/features/teacher/experiment/attendance/constants'
-import PublishAttendanceDialog from '@/features/teacher/class-experiment/components/PublishAttendanceDialog.vue'
+import PublishAttendanceDialog from './PublishAttendanceDialog.vue'
 import dayjs from 'dayjs'
 
 interface Props {

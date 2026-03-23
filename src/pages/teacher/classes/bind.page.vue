@@ -13,5 +13,5 @@
 
 <script setup lang="ts">
 import Card from 'primevue/card'
-import BindExperimentForm from '@/features/teacher/class-experiment/components/BindExperimentForm.vue'
+import { BindExperimentForm } from '@/features/teacher/class-experiment/components'
 </script>

@@ -40,7 +40,7 @@ import {
   useQueryStudentVideoProcedureCompleted,
   useQueryStudentDataCollectionProcedureCompleted,
   useQueryStudentTopicProcedureCompleted,
-} from '../hooks'
+} from '@/features/teacher/class-experiment/hooks'
 import VideoProcedureDetail from './VideoProcedureDetail.vue'
 import DataCollectionProcedureDetail from './DataCollectionProcedureDetail.vue'
 import TopicProcedureDetail from './TopicProcedureDetail.vue'

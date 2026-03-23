@@ -66,13 +66,13 @@ import {
   useQueryStudentVideoProcedureCompleted,
   useQueryStudentDataCollectionProcedureCompleted,
   useQueryStudentTopicProcedureCompleted,
-} from '../hooks'
-import type { GradeForm } from '../types'
-import { GRADE_DIALOG_TITLE } from '../constants'
+} from '@/features/teacher/class-experiment/hooks'
+import type { GradeForm } from '@/features/teacher/class-experiment/types'
+import { GRADE_DIALOG_TITLE } from '@/features/teacher/class-experiment/constants'
 import { toast } from '@/core/utils/toast'
-import VideoProcedureDetail from './VideoProcedureDetail.vue'
-import DataCollectionProcedureDetail from './DataCollectionProcedureDetail.vue'
-import TopicProcedureDetail from './TopicProcedureDetail.vue'
+import VideoProcedureDetail from '@/features/teacher/class-experiment/components/procedures/VideoProcedureDetail.vue'
+import DataCollectionProcedureDetail from '@/features/teacher/class-experiment/components/procedures/DataCollectionProcedureDetail.vue'
+import TopicProcedureDetail from '@/features/teacher/class-experiment/components/procedures/TopicProcedureDetail.vue'
 
 // ==================== 对话框状态 ====================
 const visible = ref(false)

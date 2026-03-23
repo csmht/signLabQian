@@ -36,7 +36,7 @@ import {
   formatQuizScore,
   getQuizStatusColor,
   getQuizStatusText,
-} from '../utils/classroomQuiz'
+} from '@/features/teacher/class-experiment/utils/classroomQuiz'
 
 defineProps<{
   data: ClassroomQuizStatisticsResponse

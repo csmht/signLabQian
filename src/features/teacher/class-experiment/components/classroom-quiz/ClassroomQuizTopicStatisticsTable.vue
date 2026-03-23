@@ -50,7 +50,7 @@ import {
   getQuizTopicTypeText,
   isChoiceTopic,
   stripHtml,
-} from '../utils/classroomQuiz'
+} from '@/features/teacher/class-experiment/utils/classroomQuiz'
 
 withDefaults(defineProps<{
   topics?: TopicStatistics[]

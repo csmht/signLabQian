@@ -74,9 +74,9 @@ import dayjs from 'dayjs'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import ProgressSpinner from 'primevue/progressspinner'
-import { useQueryStudentQuizDetail } from '../hooks/useClassroomQuiz'
+import { useQueryStudentQuizDetail } from '@/features/teacher/class-experiment/hooks/useClassroomQuiz'
 import ClassroomQuizTopicChoices from './ClassroomQuizTopicChoices.vue'
-import { formatQuizScore, getQuizTopicTypeText } from '../utils/classroomQuiz'
+import { formatQuizScore, getQuizTopicTypeText } from '@/features/teacher/class-experiment/utils/classroomQuiz'
 
 const props = defineProps<{
   quizId?: number
