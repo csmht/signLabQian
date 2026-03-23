@@ -14,13 +14,6 @@
       </template>
     </Card>
 
-    <!-- 教师评语 -->
-    <Card v-if="data.teacherComment">
-      <template #title>教师评语</template>
-      <template #content>
-        <p class="text-sm text-slate-700">{{ data.teacherComment }}</p>
-      </template>
-    </Card>
   </div>
 </template>
 

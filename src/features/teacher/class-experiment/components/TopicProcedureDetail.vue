@@ -16,7 +16,6 @@
 
           <!-- 题目列表 -->
           <div v-if="data.topicDetail.topics && data.topicDetail.topics.length > 0">
-            <p class="text-sm text-slate-600 mb-2">题目列表</p>
             <Accordion multiple>
               <AccordionPanel v-for="(topic, index) in data.topicDetail.topics" :key="topic.id || index" :value="index">
                 <AccordionHeader>
@@ -60,13 +59,6 @@
       </template>
     </Card>
 
-    <!-- 教师评语 -->
-    <Card v-if="data.teacherComment">
-      <template #title>教师评语</template>
-      <template #content>
-        <p class="text-sm text-slate-700">{{ data.teacherComment }}</p>
-      </template>
-    </Card>
   </div>
 </template>
 
