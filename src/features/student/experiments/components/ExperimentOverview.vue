@@ -30,32 +30,6 @@
       </template>
     </Card>
 
-    <!-- 最近提交 -->
-    <Card v-if="recentSubmissions && recentSubmissions.length > 0">
-      <template #title>最近提交</template>
-      <template #content>
-        <div class="space-y-2">
-          <div
-            v-for="submission in recentSubmissions.slice(0, 3)"
-            :key="submission.id"
-            class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0"
-          >
-            <div>
-              <p class="text-sm font-medium text-gray-900">
-                步骤 {{ submission.number }}
-              </p>
-              <p class="text-xs text-gray-500">
-                {{ dayjs(submission.submissionTime).format('YYYY/MM/DD HH:mm') }}
-              </p>
-            </div>
-            <Tag
-              :value="getSubmissionStatusText(submission.isGraded)"
-              :severity="getSubmissionStatusSeverity(submission.isGraded)"
-            />
-          </div>
-        </div>
-      </template>
-    </Card>
   </div>
 </template>
 
@@ -66,8 +40,6 @@ import { useQueryCourseExperiments } from '@/features/student/courses/hooks'
 import { useQueryAttendanceRecords } from '@/features/student/attendance/hooks'
 import dayjs from 'dayjs'
 import {
-  getSubmissionStatusText,
-  getSubmissionStatusSeverity,
   calculateProgress,
 } from '../utils'
 import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/features/student/attendance/constants'
