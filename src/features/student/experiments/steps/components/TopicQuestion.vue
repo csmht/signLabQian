@@ -3,7 +3,7 @@
     <!-- 题目标题 -->
     <div class="flex items-start gap-3 mb-4">
       <Tag :value="topicTypeName" :severity="topicTypeSeverity" />
-      <span class="text-sm text-gray-500">第 {{ topicNumber }} 题</span>
+      <span class="text-sm text-gray-500">第 {{ index + 1 }} 题</span>
     </div>
 
     <!-- 题目内容 -->
@@ -136,6 +136,7 @@ import type { TopicItem1 } from '@/core/api/generated'
 
 interface Props {
   topic: TopicItem1
+  index:number
 }
 
 const props = defineProps<Props>()
@@ -144,7 +145,6 @@ const modelValue = defineModel<string>()
 
 // 题目信息
 const topicId = computed(() => props.topic.id)
-const topicNumber = computed(() => props.topic.number ?? 0)
 const topicType = computed(() => props.topic.type ?? 0)
 const topicContent = computed(() => props.topic.content ?? '')
 const topicChoices = computed(() => props.topic.choices)

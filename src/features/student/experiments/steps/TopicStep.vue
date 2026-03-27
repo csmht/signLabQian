@@ -27,7 +27,7 @@
           <div class="flex items-center justify-between">
             <div class="space-y-2">
               <h3 class="text-base font-medium text-gray-900">
-                {{ stepInfo?.remark || '完成题目' }}
+                {{ stepInfo?.remark || '' }}
               </h3>
               <p class="text-sm text-gray-600">
                 共 {{ topicCount }} 道题目，请认真作答
@@ -42,9 +42,10 @@
         <template #content>
           <div class="space-y-6">
             <TopicQuestion
-              v-for="topic in topics"
+              v-for="(topic,index) in topics"
               :key="topic.id"
               :topic="topic"
+              :index="index"
               v-model="answers[topic.id as number]"
             />
           </div>
