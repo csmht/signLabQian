@@ -4,6 +4,7 @@
     <TopicSubmittedStatus
       v-if="isCompleted && stepInfo"
       :step-info="stepInfo"
+      :topics="topics"
     />
 
     <!-- 不可访问状态 -->

@@ -4,6 +4,16 @@
     <div class="flex items-start gap-3 mb-4">
       <Tag :value="topicTypeName" :severity="topicTypeSeverity" />
       <span class="text-sm text-gray-500">第 {{ index + 1 }} 题</span>
+      <Tag
+        v-if="readonly && reviewIsCorrect === true"
+        value="正确"
+        severity="success"
+      />
+      <Tag
+        v-else-if="readonly && reviewIsCorrect === false"
+        value="错误"
+        severity="danger"
+      />
     </div>
 
     <!-- 题目内容 -->
@@ -16,20 +26,19 @@
       <div
         v-for="choice in parsedChoices"
         :key="choice.label"
-        class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all"
-        :class="modelValue === choice.label
-          ? 'border-blue-500 bg-blue-50'
-          : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'"
+        class="flex items-center gap-3 p-3 rounded-lg border transition-all"
+        :class="getChoiceCardClass(singleChoiceValue === choice.label)"
         @click="updateValue(choice.label)"
       >
         <RadioButton
-          v-model="modelValue"
+          v-model="singleChoiceValue"
           :value="choice.label"
           :input-id="`choice-${topicId}-${choice.label}`"
+          :disabled="readonly"
         />
         <label
           :for="`choice-${topicId}-${choice.label}`"
-          class="flex-1 cursor-pointer"
+          :class="['flex-1', readonly ? 'cursor-default' : 'cursor-pointer']"
         >
           <span class="font-medium text-gray-700">{{ choice.label }}.</span>
           <span class="ml-2 text-gray-900">{{ choice.content }}</span>
@@ -42,21 +51,20 @@
       <div
         v-for="choice in parsedChoices"
         :key="choice.label"
-        class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all"
-        :class="selectedMultipleChoices.includes(choice.label)
-          ? 'border-blue-500 bg-blue-50'
-          : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'"
+        class="flex items-center gap-3 p-3 rounded-lg border transition-all"
+        :class="getChoiceCardClass(selectedMultipleChoices.includes(choice.label))"
         @click="toggleMultipleChoice(choice.label)"
       >
         <Checkbox
           v-model="selectedMultipleChoices"
           :value="choice.label"
           :input-id="`choice-${topicId}-${choice.label}`"
+          :disabled="readonly"
           @click.stop
         />
         <label
           :for="`choice-${topicId}-${choice.label}`"
-          class="flex-1 cursor-pointer"
+          :class="['flex-1', readonly ? 'cursor-default' : 'cursor-pointer']"
           @click.stop
         >
           <span class="font-medium text-gray-700">{{ choice.label }}.</span>
@@ -70,20 +78,19 @@
       <div
         v-for="option in TRUE_FALSE_OPTIONS"
         :key="option.value"
-        class="flex-1 flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all"
-        :class="modelValue === option.value
-          ? 'border-blue-500 bg-blue-50'
-          : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'"
+        class="flex-1 flex items-center gap-3 p-3 rounded-lg border transition-all"
+        :class="getChoiceCardClass(singleChoiceValue === option.value)"
         @click="updateValue(option.value)"
       >
         <RadioButton
-          v-model="modelValue"
+          v-model="singleChoiceValue"
           :value="option.value"
           :input-id="`true-false-${topicId}-${option.value}`"
+          :disabled="readonly"
         />
         <label
           :for="`true-false-${topicId}-${option.value}`"
-          class="flex-1 cursor-pointer text-center font-medium"
+          :class="['flex-1 text-center font-medium', readonly ? 'cursor-default' : 'cursor-pointer']"
         >
           {{ option.label }}
         </label>
@@ -96,6 +103,7 @@
         v-model="modelValue"
         class="w-full"
         placeholder="请填写答案"
+        :disabled="readonly"
       />
     </div>
 
@@ -106,6 +114,7 @@
         class="w-full"
         :rows="4"
         placeholder="请输入详细回答"
+        :disabled="readonly"
       />
     </div>
 
@@ -114,8 +123,20 @@
       未知题型
     </div>
 
+    <div
+      v-if="readonly"
+      class="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-slate-500">我的作答：</span>
+        <span :class="reviewStudentAnswerClass">
+          {{ reviewStudentAnswerDisplay }}
+        </span>
+      </div>
+    </div>
+
     <!-- 答案提示 -->
-    <div v-if="formatHint" class="mt-3 text-xs text-gray-500">
+    <div v-if="formatHint && !readonly" class="mt-3 text-xs text-gray-500">
       <i class="pi pi-info-circle mr-1" />
       {{ formatHint }}
     </div>
@@ -131,15 +152,28 @@ import {
   getTopicTypeName,
   getTopicTypeSeverity,
 } from '../../constants/topic'
-import { parseTopicChoices, parseMultipleChoiceAnswer, sortMultipleChoiceAnswer } from '../../utils/topic'
+import {
+  getAnswerDisplayText,
+  normalizeTrueFalseAnswer,
+  parseTopicChoices,
+  parseMultipleChoiceAnswer,
+  sortMultipleChoiceAnswer,
+} from '../../utils/topic'
 import type { TopicItem1 } from '@/core/api/generated'
 
 interface Props {
   topic: TopicItem1
   index:number
+  readonly?: boolean
+  reviewStudentAnswer?: string
+  reviewIsCorrect?: boolean
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  readonly: false,
+  reviewStudentAnswer: '',
+  reviewIsCorrect: undefined,
+})
 
 const modelValue = defineModel<string>()
 
@@ -159,6 +193,20 @@ const formatHint = computed(() => ANSWER_FORMAT_HINT[topicType.value as keyof ty
 // 解析选项
 const parsedChoices = computed(() => parseTopicChoices(topicChoices.value))
 
+// 单选/判断题当前选中的值
+const singleChoiceValue = computed({
+  get: () => {
+    if (topicType.value === TOPIC_TYPE.TRUE_FALSE) {
+      return normalizeTrueFalseAnswer(modelValue.value)
+    }
+
+    return modelValue.value ?? ''
+  },
+  set: (value: string) => {
+    modelValue.value = value
+  },
+})
+
 // 多选题选中的选项
 const selectedMultipleChoices = computed({
   get: () => parseMultipleChoiceAnswer(modelValue.value ?? ''),
@@ -167,13 +215,45 @@ const selectedMultipleChoices = computed({
   },
 })
 
+const reviewStudentAnswerDisplay = computed(() => {
+  if (!props.reviewStudentAnswer?.trim()) {
+    return '未作答'
+  }
+
+  return getAnswerDisplayText(topicType.value, props.reviewStudentAnswer, topicChoices.value)
+})
+
+const reviewStudentAnswerClass = computed(() => {
+  if (!props.reviewStudentAnswer?.trim()) {
+    return 'text-slate-400'
+  }
+
+  if (props.reviewIsCorrect === true) {
+    return 'font-medium text-green-600'
+  }
+
+  if (props.reviewIsCorrect === false) {
+    return 'font-medium text-red-600'
+  }
+
+  return 'text-slate-700'
+})
+
 // 更新单选值
 function updateValue(value: string) {
+  if (props.readonly) {
+    return
+  }
+
   modelValue.value = value
 }
 
 // 切换多选选项
 function toggleMultipleChoice(label: string) {
+  if (props.readonly) {
+    return
+  }
+
   const current = selectedMultipleChoices.value
   const index = current.indexOf(label)
 
@@ -184,8 +264,24 @@ function toggleMultipleChoice(label: string) {
   }
 }
 
+function getChoiceCardClass(selected: boolean) {
+  if (selected) {
+    return props.readonly
+      ? 'cursor-default border-green-500 bg-green-50'
+      : 'cursor-pointer border-blue-500 bg-blue-50'
+  }
+
+  return props.readonly
+    ? 'cursor-default border-gray-200 bg-white'
+    : 'cursor-pointer border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+}
+
 // 初始化多选答案格式
 watch(modelValue, (newVal) => {
+  if (props.readonly) {
+    return
+  }
+
   if (topicType.value === TOPIC_TYPE.MULTIPLE_CHOICE && newVal) {
     // 确保多选答案格式正确
     const sorted = sortMultipleChoiceAnswer(parseMultipleChoiceAnswer(newVal))
