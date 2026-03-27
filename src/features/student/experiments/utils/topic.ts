@@ -78,8 +78,8 @@ export function validateAnswer(topicType: number, answer: string): boolean {
       return answer.trim().length > 0
 
     case TOPIC_TYPE.MULTIPLE_CHOICE:
-      // 多选: key-key 格式（optionKey 可自定义）
-      return answer.includes('-') && answer.split('-').every(k => k.trim().length > 0)
+      // 多选: 直接拼接选项字母，例如 ABC
+      return parseMultipleChoiceAnswer(answer).length > 0
 
     case TOPIC_TYPE.FILL_BLANK:
     case TOPIC_TYPE.SHORT_ANSWER:
@@ -93,27 +93,29 @@ export function validateAnswer(topicType: number, answer: string): boolean {
 
 /**
  * 多选答案排序并格式化
- * 将 ["B", "A", "C"] 转换为 "A-B-C"
+ * 将 ["B", "A", "C"] 转换为 "ABC"
  */
 export function sortMultipleChoiceAnswer(answers: string[]): string {
   if (!answers || answers.length === 0) return ''
 
   // 按字母顺序排序
-  const sorted = [...answers]
+  const sorted = [...new Set(answers)]
     .filter(a => a)
     .sort((a, b) => a.localeCompare(b))
 
-  // 用 - 连接
-  return sorted.join('-')
+  // 直接拼接，不使用分隔符
+  return sorted.join('')
 }
 
 /**
  * 从多选答案字符串解析出选中的选项数组
- * 将 "A-B-C" 转换为 ["A", "B", "C"]
+ * 将 "ABC" 转换为 ["A", "B", "C"]
  */
 export function parseMultipleChoiceAnswer(answer: string): string[] {
   if (!answer) return []
-  return answer.split('-').filter(a => a)
+
+  const normalizedAnswer = answer.replace(/[\s-]+/g, '')
+  return [...new Set(Array.from(normalizedAnswer).filter(a => a))]
 }
 
 const TRUE_FALSE_TRUE_VALUES = new Set(['A', 'T', 'TRUE', '对', '正确'])

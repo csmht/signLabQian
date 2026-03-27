@@ -84,7 +84,7 @@ import {
   getTopicTypeSeverity,
 } from '@/features/student/experiments/constants/topic'
 import {
-  getTrueFalseDisplayText,
+  getAnswerDisplayText,
   normalizeTrueFalseAnswer,
   parseMultipleChoiceAnswer,
   sortMultipleChoiceAnswer,
@@ -192,10 +192,6 @@ function formatAnswerText(answer?: string) {
     return ''
   }
 
-  if (props.topic.type === TOPIC_TYPE.TRUE_FALSE) {
-    return getTrueFalseDisplayText(answer)
-  }
-
-  return answer.trim()
+  return getAnswerDisplayText(props.topic.type ?? 0, answer.trim(), props.topic.choices)
 }
 </script>

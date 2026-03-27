@@ -96,7 +96,8 @@ export function parseMultipleChoiceAnswer(type?: number, correctAnswer?: string)
   if (type !== TOPIC_TYPE.MULTIPLE_CHOICE) {
     return []
   }
-  return (correctAnswer || "").split("").filter(Boolean)
+  const normalizedAnswer = (correctAnswer || "").replace(/[\s-]+/g, "")
+  return [...new Set(Array.from(normalizedAnswer).filter(Boolean))]
 }
 
 export function splitTagGroups(tags?: TopicTagRef[]): TopicTagGroups {
