@@ -290,7 +290,12 @@ const resetForm = () => {
 // 监听 props 变化，编辑模式下填充表单
 watch(() => props.topic, (newTopic) => {
   if (newTopic) {
-    applyTopicFormState(buildTopicFormState(newTopic))
+    try {
+      applyTopicFormState(buildTopicFormState(newTopic))
+    } catch (error) {
+      resetForm()
+      toast.error(error instanceof Error ? error.message : '题目答案格式错误')
+    }
   } else {
     resetForm()
   }

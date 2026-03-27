@@ -33,11 +33,11 @@
     <!-- 判断题 -->
     <div v-if="type === TOPIC_TYPE.TRUE_FALSE" class="flex gap-4">
       <div class="flex items-center gap-2">
-        <RadioButton v-model="correctAnswer" input-id="correct" value="T" :disabled="disabled" />
+        <RadioButton v-model="correctAnswer" input-id="correct" value="正确" :disabled="disabled" />
         <label for="correct" class="cursor-pointer">正确</label>
       </div>
       <div class="flex items-center gap-2">
-        <RadioButton v-model="correctAnswer" input-id="wrong" value="F" :disabled="disabled" />
+        <RadioButton v-model="correctAnswer" input-id="wrong" value="错误" :disabled="disabled" />
         <label for="wrong" class="cursor-pointer">错误</label>
       </div>
     </div>

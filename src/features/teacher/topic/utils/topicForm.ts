@@ -1,4 +1,11 @@
 import { TAG_TYPE, TOPIC_TYPE } from "@/features/teacher/topic/constants"
+import {
+  formatMultipleChoiceAnswer,
+  parseMultipleChoiceAnswer as parseSharedMultipleChoiceAnswer,
+  isValidMultipleChoiceAnswer,
+  isValidSingleChoiceAnswer,
+  isValidTrueFalseAnswer,
+} from "@/features/shared/utils/topicAnswer"
 
 const DEFAULT_CHOICE_LIST = ["", "", "", ""] as const
 
@@ -34,6 +41,7 @@ export type TopicSubmitValidationError =
   | "CONTENT_REQUIRED"
   | "MIN_OPTIONS"
   | "ANSWER_SELECTION_REQUIRED"
+  | "ANSWER_FORMAT_INVALID"
   | "ANSWER_INPUT_REQUIRED"
   | "SUBJECT_TAG_REQUIRED"
   | "DIFFICULTY_TAG_REQUIRED"
@@ -43,6 +51,7 @@ export const TOPIC_SUBMIT_ERROR_MESSAGES: Record<TopicSubmitValidationError, str
   CONTENT_REQUIRED: "请输入题目内容",
   MIN_OPTIONS: "请至少填写2个选项",
   ANSWER_SELECTION_REQUIRED: "请选择正确答案",
+  ANSWER_FORMAT_INVALID: "答案格式不符合规范",
   ANSWER_INPUT_REQUIRED: "请输入正确答案",
   SUBJECT_TAG_REQUIRED: "请至少选择一个学科标签",
   DIFFICULTY_TAG_REQUIRED: "请至少选择一个难度标签",
@@ -96,8 +105,26 @@ export function parseMultipleChoiceAnswer(type?: number, correctAnswer?: string)
   if (type !== TOPIC_TYPE.MULTIPLE_CHOICE) {
     return []
   }
-  const normalizedAnswer = (correctAnswer || "").replace(/[\s-]+/g, "")
-  return [...new Set(Array.from(normalizedAnswer).filter(Boolean))]
+  return parseSharedMultipleChoiceAnswer(correctAnswer)
+}
+
+function validateSourceCorrectAnswer(type?: number, correctAnswer?: string) {
+  const rawAnswer = correctAnswer?.trim()
+  if (!rawAnswer) {
+    return
+  }
+
+  if (type === TOPIC_TYPE.SINGLE_CHOICE && !isValidSingleChoiceAnswer(rawAnswer)) {
+    throw new Error('题目正确答案格式错误')
+  }
+
+  if (type === TOPIC_TYPE.MULTIPLE_CHOICE && !isValidMultipleChoiceAnswer(rawAnswer)) {
+    throw new Error('题目正确答案格式错误')
+  }
+
+  if (type === TOPIC_TYPE.TRUE_FALSE && !isValidTrueFalseAnswer(rawAnswer)) {
+    throw new Error('题目正确答案格式错误')
+  }
 }
 
 export function splitTagGroups(tags?: TopicTagRef[]): TopicTagGroups {
@@ -142,12 +169,14 @@ export function buildTopicFormState(source: TopicFormSource): {
   selectedChoices: string[]
   tagGroups: TopicTagGroups
 } {
+  validateSourceCorrectAnswer(source.type, source.correctAnswer)
+
   return {
     formData: {
       type: source.type,
       content: source.content,
       choices: source.choices,
-      correctAnswer: source.correctAnswer,
+      correctAnswer: source.correctAnswer?.trim(),
       tagIds: extractTagIds(source.tags),
     },
     choiceList: parseChoiceList(source.choices),
@@ -187,12 +216,11 @@ export function buildTopicSubmitPayload(
     if (input.type === TOPIC_TYPE.MULTIPLE_CHOICE) {
       const answer = Array.from(new Set(input.selectedChoices))
         .filter((label) => validChoiceLabels.includes(label))
-        .sort()
-        .join("")
-      if (!answer) {
+      const normalizedAnswer = formatMultipleChoiceAnswer(answer)
+      if (!normalizedAnswer) {
         return { error: "ANSWER_SELECTION_REQUIRED" }
       }
-      correctAnswer = answer
+      correctAnswer = normalizedAnswer
     } else {
       const answer = input.correctAnswer?.trim()
       if (!answer || !validChoiceLabels.includes(answer)) {
@@ -205,7 +233,16 @@ export function buildTopicSubmitPayload(
       return { error: "ANSWER_INPUT_REQUIRED" }
     }
     choices = undefined
-    correctAnswer = input.correctAnswer
+
+    if (input.type === TOPIC_TYPE.TRUE_FALSE) {
+      const answer = input.correctAnswer.trim()
+      if (!isValidTrueFalseAnswer(answer)) {
+        return { error: "ANSWER_FORMAT_INVALID" }
+      }
+      correctAnswer = answer
+    } else {
+      correctAnswer = input.correctAnswer
+    }
   }
 
   if (input.tagGroups.subject.length === 0) {

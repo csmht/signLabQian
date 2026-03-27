@@ -404,7 +404,15 @@ function openEdit(topic: { id?: number; type?: number; content?: string; choices
   isEdit.value = true
   editTopicId.value = topic.id
 
-  applyTopicFormState(buildTopicFormState(topic))
+  try {
+    applyTopicFormState(buildTopicFormState(topic))
+  } catch (error) {
+    isEdit.value = false
+    editTopicId.value = undefined
+    close()
+    toast.error(error instanceof Error ? error.message : '题目答案格式错误')
+    return
+  }
 
   visible.value = true
 }

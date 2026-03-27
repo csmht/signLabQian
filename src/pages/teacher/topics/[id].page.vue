@@ -279,16 +279,22 @@ function addChoice() {
 // 初始化表单数据
 function initFormData(data: NonNullable<typeof topic.value>) {
   suspendChoiceReset = true
-  const state = buildTopicFormState(data)
-  formData.value = state.formData
-  choiceList.value = state.choiceList
-  selectedChoices.value = state.selectedChoices
-  selectedSubjectTags.value = state.tagGroups.subject
-  selectedDifficultyTags.value = state.tagGroups.difficulty
-  selectedCustomTags.value = state.tagGroups.custom
-  resetDraftTagNames()
-  syncChoiceSignature()
-  suspendChoiceReset = false
+  try {
+    const state = buildTopicFormState(data)
+    formData.value = state.formData
+    choiceList.value = state.choiceList
+    selectedChoices.value = state.selectedChoices
+    selectedSubjectTags.value = state.tagGroups.subject
+    selectedDifficultyTags.value = state.tagGroups.difficulty
+    selectedCustomTags.value = state.tagGroups.custom
+    resetDraftTagNames()
+    syncChoiceSignature()
+  } catch (error) {
+    resetAnswerState()
+    toast.error(error instanceof Error ? error.message : '题目答案格式错误')
+  } finally {
+    suspendChoiceReset = false
+  }
 }
 
 // 监听数据加载完成
