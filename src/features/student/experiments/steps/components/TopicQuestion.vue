@@ -52,10 +52,12 @@
           v-model="selectedMultipleChoices"
           :value="choice.label"
           :input-id="`choice-${topicId}-${choice.label}`"
+          @click.stop
         />
         <label
           :for="`choice-${topicId}-${choice.label}`"
           class="flex-1 cursor-pointer"
+          @click.stop
         >
           <span class="font-medium text-gray-700">{{ choice.label }}.</span>
           <span class="ml-2 text-gray-900">{{ choice.content }}</span>

@@ -26,12 +26,14 @@
           :model-value="singleSelectAnswer"
           :value="choice.optionKey"
           :disabled="reviewMode"
+          @click.stop="handleChoiceClick(choice.optionKey)"
         />
         <Checkbox
           v-else-if="isMultipleChoice"
           :model-value="multipleChoiceAnswer"
           :value="choice.optionKey"
           :disabled="reviewMode"
+          @click.stop="handleChoiceClick(choice.optionKey)"
         />
         <label class="flex-1 cursor-pointer">
           <span class="font-medium text-gray-700">{{ choice.optionKey }}.</span>
