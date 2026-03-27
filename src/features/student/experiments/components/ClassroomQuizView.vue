@@ -80,7 +80,7 @@
           label="确认提交"
           severity="primary"
           :loading="submitting"
-          :disabled="submitAnswers.length === 0"
+          :disabled="answeredCount === 0"
           @click="handleSubmit"
         />
       </template>
@@ -91,8 +91,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { formatClassroomQuizTimeLimit, hasClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
+import { normalizeAnswerForSubmission } from '@/features/shared/utils/topicAnswer'
 import ClassroomQuizTopicCard from '@/features/student/experiments/components/ClassroomQuizTopicCard.vue'
 import type { StudentClassroomQuizDetailResponse, TopicAnswerItem } from '@/core/api/generated'
+import { toast } from '@/core/utils/toast'
 
 type ClassroomQuizTopic = NonNullable<StudentClassroomQuizDetailResponse['topics']>[number]
 
@@ -141,14 +143,6 @@ const answeredCount = computed(() =>
 )
 const unansweredCount = computed(() => Math.max(0, topics.value.length - answeredCount.value))
 const canSubmit = computed(() => status.value === 1 && !isSubmitted.value && answeredCount.value > 0)
-const submitAnswers = computed<TopicAnswerItem[]>(() =>
-  topics.value
-    .filter(topic => topic.topicId !== undefined && hasTopicAnswer(topic.studentAnswer))
-    .map(topic => ({
-      topicId: topic.topicId!,
-      answer: topic.studentAnswer!,
-    }))
-)
 
 const countdownDeadline = computed(() => {
   if (!props.quizData?.startTime || status.value !== 1 || !hasQuizTimeLimit.value || isSubmitted.value) {
@@ -257,10 +251,28 @@ function handleConfirmSubmit() {
 }
 
 function handleSubmit() {
-  if (!canSubmit.value || submitAnswers.value.length === 0) {
+  if (!canSubmit.value) {
     return
   }
 
-  emit('submit', submitAnswers.value)
+  let submitAnswers: TopicAnswerItem[]
+
+  try {
+    submitAnswers = topics.value
+      .filter(topic => topic.topicId !== undefined && hasTopicAnswer(topic.studentAnswer))
+      .map(topic => ({
+        topicId: topic.topicId!,
+        answer: normalizeAnswerForSubmission(topic.type ?? 0, topic.studentAnswer),
+      }))
+  } catch (error) {
+    toast.warn(error instanceof Error ? error.message : '题目答案格式错误')
+    return
+  }
+
+  if (submitAnswers.length === 0) {
+    return
+  }
+
+  emit('submit', submitAnswers)
 }
 </script>

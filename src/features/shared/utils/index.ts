@@ -5,3 +5,4 @@
 
 export * from './video'
 export * from './procedureTime'
+export * from './topicAnswer'

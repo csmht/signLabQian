@@ -88,6 +88,7 @@ import {
   useSubmitTopicAnswers,
 } from '../hooks'
 import { getDefaultAnswer, checkAllRequiredAnswered, buildAnswersPayload } from '../utils/topic'
+import { toast } from '@/core/utils/toast'
 import TopicQuestion from './components/TopicQuestion.vue'
 import TopicSubmittedStatus from './components/TopicSubmittedStatus.vue'
 
@@ -169,7 +170,14 @@ async function handleSubmit() {
     return
   }
 
-  const payload = buildAnswersPayload(answers.value)
+  let payload: Record<string, string>
+
+  try {
+    payload = buildAnswersPayload(topics.value, answers.value)
+  } catch (error) {
+    toast.warn(error instanceof Error ? error.message : '题目答案格式错误')
+    return
+  }
 
   await submitTopicAnswers.mutateAsync({
     procedureId: props.stepId,

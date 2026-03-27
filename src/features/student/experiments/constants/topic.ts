@@ -23,8 +23,8 @@ export type { TopicType } from '@/features/shared/constants/topic'
  */
 export const ANSWER_FORMAT_HINT = {
   1: '请选择一个选项',
-  2: '可选择多个选项，答案以 ABC 格式提交',
-  3: '请选择对或错',
+  2: '可选择多个选项，答案以 A-B-C 格式提交',
+  3: '请选择正确或错误',
   4: '请填写答案内容',
   5: '请输入详细的文字回答',
 } as const
@@ -38,6 +38,6 @@ export const CHOICE_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const
  * 判断题选项
  */
 export const TRUE_FALSE_OPTIONS = [
-  { label: '对', value: 'T' },
-  { label: '错', value: 'F' },
+  { label: '正确', value: '正确' },
+  { label: '错误', value: '错误' },
 ] as const
