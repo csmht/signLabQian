@@ -49,12 +49,12 @@
           <div class="grid grid-cols-2 gap-4 text-sm">
             <div>
               <span class="text-slate-500">正确答案：</span>
-              <span class="font-medium text-green-600">{{ topic.correctAnswer || '-' }}</span>
+              <span class="font-medium text-green-600">{{ formatQuizTopicAnswer(topic.type, topic.correctAnswer, topic.choices) }}</span>
             </div>
             <div>
               <span class="text-slate-500">学生答案：</span>
               <span class="font-medium" :class="topic.isCorrect ? 'text-green-600' : 'text-red-600'">
-                {{ topic.studentAnswer || '-' }}
+                {{ formatQuizTopicAnswer(topic.type, topic.studentAnswer, topic.choices) }}
               </span>
             </div>
           </div>
@@ -76,7 +76,11 @@ import Dialog from 'primevue/dialog'
 import ProgressSpinner from 'primevue/progressspinner'
 import { useQueryStudentQuizDetail } from '@/features/teacher/class-experiment/hooks/useClassroomQuiz'
 import ClassroomQuizTopicChoices from './ClassroomQuizTopicChoices.vue'
-import { formatQuizScore, getQuizTopicTypeText } from '@/features/teacher/class-experiment/utils/classroomQuiz'
+import {
+  formatQuizScore,
+  formatQuizTopicAnswer,
+  getQuizTopicTypeText,
+} from '@/features/teacher/class-experiment/utils/classroomQuiz'
 
 const props = defineProps<{
   quizId?: number

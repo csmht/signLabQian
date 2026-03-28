@@ -1,4 +1,11 @@
 import type { TopicDetailResponse } from "@/core/api/generated"
+import {
+  ANSWER_FORMAT_ERROR_TEXT,
+  formatMultipleChoiceAnswer,
+  getTrueFalseDisplayText,
+  isValidMultipleChoiceAnswer,
+  isValidSingleChoiceAnswer,
+} from "@/features/shared/utils/topicAnswer"
 
 /**
  * 格式化选项内容
@@ -46,12 +53,20 @@ export function filterTagsByType(tags?: Array<{ tagType?: string }>, targetType?
 export function formatCorrectAnswer(answer?: string, type?: number): string {
   if (!answer) return '-'
 
-  // 判断题
   if (type === 3) {
-    return answer === 'true' ? '正确' : answer === 'false' ? '错误' : answer
+    return getTrueFalseDisplayText(answer) || '-'
   }
 
-  // 单选题和多选题，显示选项字母
+  if (type === 2) {
+    return isValidMultipleChoiceAnswer(answer)
+      ? formatMultipleChoiceAnswer(answer.split('-'))
+      : ANSWER_FORMAT_ERROR_TEXT
+  }
+
+  if (type === 1) {
+    return isValidSingleChoiceAnswer(answer) ? answer.trim() : ANSWER_FORMAT_ERROR_TEXT
+  }
+
   return answer
 }
 

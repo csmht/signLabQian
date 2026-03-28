@@ -22,7 +22,7 @@
                   <div class="flex w-full items-center justify-between">
                     <span class="font-medium">第 {{ topic.number || index + 1 }} 题</span>
                     <div class="flex items-center gap-2">
-                      <Tag :value="getQuestionTypeText(topic.type)" severity="info" size="small" />
+                      <Tag :value="getQuizTopicTypeText(topic.type)" severity="info" size="small" />
                       <Tag :value="topic.isCorrect ? '正确' : '错误'" :severity="topic.isCorrect ? 'success' : 'danger'"
                         size="small" />
                     </div>
@@ -44,11 +44,11 @@
                     </div>
                     <div>
                       <span class="text-slate-600">学生答案：</span>
-                      <p class="mt-1 font-medium">{{ topic.studentAnswer || '-' }}</p>
+                      <p class="mt-1 font-medium">{{ formatQuizTopicAnswer(topic.type, topic.studentAnswer, topic.choices) }}</p>
                     </div>
                     <div>
                       <span class="text-slate-600">正确答案：</span>
-                      <p class="mt-1 text-green-600">{{ topic.correctAnswer || '-' }}</p>
+                      <p class="mt-1 text-green-600">{{ formatQuizTopicAnswer(topic.type, topic.correctAnswer, topic.choices) }}</p>
                     </div>
                   </div>
                 </AccordionContent>
@@ -64,6 +64,7 @@
 
 <script setup lang="ts">
 import type { StudentTopicProcedureDetailResponse } from '@/core/api/generated'
+import { formatQuizTopicAnswer, getQuizTopicTypeText } from '@/features/teacher/class-experiment/utils/classroomQuiz'
 
 interface Props {
   data: StudentTopicProcedureDetailResponse
@@ -71,17 +72,4 @@ interface Props {
 
 const props = defineProps<Props>()
 
-
-
-
-const getQuestionTypeText = (type?: number): string => {
-  const typeMap: Record<number, string> = {
-    0: '单选题',
-    1: '多选题',
-    2: '判断题',
-    3: '填空题',
-    4: '简答题',
-  }
-  return typeMap[type ?? 0] || '未知题型'
-}
 </script>

@@ -69,6 +69,7 @@ import { ref } from "vue"
 import type { TopicDetailResponse } from "@/core/api/generated"
 import { getTopicTypeName, getTopicTypeSeverity, CHOICE_LABEL_START_CHAR_CODE } from "@/features/teacher/topic/constants"
 import { formatCorrectAnswer } from "@/features/teacher/topic/utils/formatters"
+import { isValidSingleChoiceAnswer, parseMultipleChoiceAnswer } from "@/features/shared/utils/topicAnswer"
 import dayjs from 'dayjs'
 
 // ✅ 状态封装在组件内部
@@ -119,7 +120,17 @@ function getTagSeverity(tagType?: string): "success" | "warn" | "contrast" | und
 // 判断是否是正确选项
 function isCorrectChoice(choiceLabel: string): boolean {
   if (!choiceLabel || !topic.value?.correctAnswer) return false
-  return topic.value.correctAnswer.includes(choiceLabel)
+
+  if (topic.value.type === 2) {
+    return parseMultipleChoiceAnswer(topic.value.correctAnswer).includes(choiceLabel)
+  }
+
+  if (topic.value.type === 1) {
+    return isValidSingleChoiceAnswer(topic.value.correctAnswer)
+      && topic.value.correctAnswer.trim() === choiceLabel
+  }
+
+  return false
 }
 
 // ✅ 暴露方法

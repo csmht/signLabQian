@@ -22,7 +22,11 @@
           </div>
         </template>
       </Column>
-      <Column field="correctAnswer" header="正确答案" />
+      <Column field="correctAnswer" header="正确答案">
+        <template #body="slotProps: { data: TopicStatistics }">
+          {{ formatQuizTopicAnswer(slotProps.data.type, slotProps.data.correctAnswer, slotProps.data.choices) }}
+        </template>
+      </Column>
       <Column field="answerCount" header="答题人数" />
       <Column field="correctCount" header="答对人数" />
       <Column field="incorrectCount" header="答错人数" />
@@ -46,6 +50,7 @@ import { getTopicTypeSeverity } from '@/features/teacher/topic/constants'
 import ClassroomQuizTopicChoices from './ClassroomQuizTopicChoices.vue'
 import {
   formatQuizPercent,
+  formatQuizTopicAnswer,
   getQuizTopicChoices,
   getQuizTopicTypeText,
   isChoiceTopic,

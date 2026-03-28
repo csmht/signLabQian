@@ -1,4 +1,5 @@
 import type { TopicChoice, TopicStatistics } from '@/core/api/generated'
+import { getTopicAnswerDisplayText } from '@/features/shared/utils/topicAnswer'
 
 export function formatQuizPercent(value?: number | null): string {
   if (value === undefined || value === null) return '0%'
@@ -45,6 +46,18 @@ export function isChoiceTopic(type?: number): boolean {
 
 export function getQuizTopicChoices(topic?: TopicStatistics | null): TopicChoice[] {
   return topic?.choices ?? []
+}
+
+export function formatQuizTopicAnswer(
+  type?: number,
+  answer?: string | null,
+  choices?: TopicChoice[]
+): string {
+  if (!answer?.trim()) {
+    return '-'
+  }
+
+  return getTopicAnswerDisplayText(type ?? 0, answer.trim(), choices)
 }
 
 export function stripHtml(html?: string): string {
