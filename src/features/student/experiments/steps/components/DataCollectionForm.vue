@@ -242,12 +242,12 @@ async function handleSubmit() {
     }
   }
 
-  // 添加文件
-  if (formData.value.photo) {
-    params.photos = formData.value.photo
-  }
-  if (formData.value.document) {
-    params.documents = formData.value.document
+  // 添加文件（附件字段）
+  // API 统一使用 attachments 字段，不区分照片和文档
+  // 优先上传照片，其次文档
+  const fileToUpload = formData.value.photo || formData.value.document
+  if (fileToUpload) {
+    params.attachments = fileToUpload
   }
 
   await submitDataCollection.mutateAsync({

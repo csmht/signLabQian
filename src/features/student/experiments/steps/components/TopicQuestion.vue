@@ -159,10 +159,10 @@ import {
   parseMultipleChoiceAnswer,
   sortMultipleChoiceAnswer,
 } from '../../utils/topic'
-import type { TopicItem1 } from '@/core/api/generated'
+import type { TopicItem } from '@/core/api/generated'
 
 interface Props {
-  topic: TopicItem1
+  topic: TopicItem
   index:number
   readonly?: boolean
   reviewStudentAnswer?: string

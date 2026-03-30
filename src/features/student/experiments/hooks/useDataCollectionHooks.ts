@@ -31,8 +31,7 @@ export function useSubmitDataCollection() {
       data: DataCollectionSubmitParams
     }) => {
       const body: PostApiStudentProcedureSubmissionsDataCollectionCompleteData['body'] = {}
-      if (params.data.photos) body.photos = params.data.photos
-      if (params.data.documents) body.documents = params.data.documents
+      if (params.data.attachments) body.attachments = params.data.attachments
 
       return postApiStudentProcedureSubmissionsDataCollectionComplete({
         body: Object.keys(body).length > 0 ? body : undefined,
@@ -70,8 +69,7 @@ export function useUpdateDataCollection() {
       data: DataCollectionSubmitParams
     }) => {
       const body: PutApiStudentProcedureSubmissionsDataCollectionUpdateData['body'] = {}
-      if (params.data.photos) body.photos = params.data.photos
-      if (params.data.documents) body.documents = params.data.documents
+      if (params.data.attachments) body.attachments = params.data.attachments
 
       return putApiStudentProcedureSubmissionsDataCollectionUpdate({
         body: Object.keys(body).length > 0 ? body : undefined,

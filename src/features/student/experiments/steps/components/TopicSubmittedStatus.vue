@@ -37,7 +37,7 @@ import { computed } from 'vue'
 import type {
   StudentProcedureDetailResponse,
   StudentProcedureDetailWithAnswerResponse,
-  TopicItem1,
+  TopicItem,
 } from '@/core/api/generated'
 import TopicQuestion from './TopicQuestion.vue'
 
@@ -48,7 +48,7 @@ type MergedStepInfo = StudentProcedureDetailResponse & {
 
 interface Props {
   stepInfo: MergedStepInfo
-  topics: TopicItem1[]
+  topics: TopicItem[]
 }
 
 const props = defineProps<Props>()

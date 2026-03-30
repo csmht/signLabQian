@@ -3,7 +3,7 @@
  */
 
 import { TOPIC_TYPE } from '../constants/topic'
-import type { TopicItem1 } from '@/core/api/generated'
+import type { TopicItem } from '@/core/api/generated'
 import {
   getTopicAnswerDisplayText as getAnswerDisplayText,
   getTrueFalseDisplayText,
@@ -99,7 +99,7 @@ export function getDefaultAnswer(topicType: number): string {
  * 将答案对象转换为 API 所需格式
  */
 export function buildAnswersPayload(
-  topics: TopicItem1[],
+  topics: TopicItem[],
   answers: Record<number, string>
 ): Record<string, string> {
   const payload: Record<string, string> = {}
@@ -122,7 +122,7 @@ export function buildAnswersPayload(
  * 检查是否所有必答题目都已作答
  */
 export function checkAllRequiredAnswered(
-  topics: TopicItem1[],
+  topics: TopicItem[],
   answers: Record<number, string>
 ): boolean {
   return topics.every(topic => {

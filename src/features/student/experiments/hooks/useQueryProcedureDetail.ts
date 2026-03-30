@@ -3,10 +3,7 @@ import type {
   StudentProcedureDetailResponse,
   StudentProcedureDetailWithAnswerResponse,
   StudentProcedureDetailWithoutAnswerResponse,
-  TopicDetail5,
-  TopicItem1,
-  TopicItem2,
-  TopicItem3,
+  TopicItem,
 } from '@/core/api/generated'
 
 /**
@@ -24,14 +21,14 @@ type MergedProcedureDetail = StudentProcedureDetailResponse & {
 }
 
 type TopicDetailWithTopics = {
-  topics: Array<TopicItem1 | TopicItem2 | TopicItem3>
+  topics: Array<TopicItem>
 }
 
 function hasTopicsArray(detail: MergedProcedureDetail['topicDetail']): detail is TopicDetailWithTopics {
   return !!detail && 'topics' in detail && Array.isArray(detail.topics)
 }
 
-function normalizeProcedureTopic(topic: TopicItem1 | TopicItem2 | TopicItem3 | TopicDetail5): TopicItem1 {
+function normalizeProcedureTopic(topic: TopicItem): TopicItem {
   const id =
     'topicId' in topic && typeof topic.topicId === 'number'
       ? topic.topicId
@@ -108,7 +105,7 @@ export function useQueryProcedureDetail(
   })
 
   // 提取 topics 用于题目步骤
-  const topics = computed<TopicItem1[]>(() => {
+  const topics = computed<TopicItem[]>(() => {
     const detail = procedureDetail.value
     if (!detail) return []
 

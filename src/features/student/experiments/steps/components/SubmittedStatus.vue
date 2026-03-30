@@ -173,7 +173,7 @@ import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
 import { DATA_COLLECTION_TYPE_LABELS } from '@/features/student/experiments/constants'
 import dayjs from 'dayjs'
 import { parseTableConfig, fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/features/student/experiments/utils/dataCollection'
-import type { DataCollectionDetail, DataCollectionDetail2 } from '@/core/api/generated'
+import type { DataCollectionDetail } from '@/core/api/generated'
 import { baseURL } from '@/core/api/config'
 
 interface Props {
@@ -181,7 +181,7 @@ interface Props {
   submissionTime?: string
   score?: number
   teacherComment?: string
-  dataCollectionDetail?: DataCollectionDetail | DataCollectionDetail2 | null
+  dataCollectionDetail?: DataCollectionDetail | null
 }
 
 const props = defineProps<Props>()

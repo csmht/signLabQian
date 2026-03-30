@@ -4,8 +4,6 @@
 
 import type {
   DataCollectionDetail,
-  DataCollectionDetail1,
-  DataCollectionDetail2,
   FillBlankAnswer,
   TableCellAnswer,
 } from '@/core/api/generated'
@@ -28,8 +26,7 @@ export interface DataCollectionFormData {
 export interface DataCollectionSubmitParams {
   fillBlankAnswers?: Record<string, string>
   tableCellAnswers?: Record<string, string>
-  photos?: File
-  documents?: File
+  attachments?: File
 }
 
 /**
@@ -118,7 +115,7 @@ export function recordToTableCellAnswers(record: Record<string, string>): TableC
  * 学生端 API 返回的 detail 只有 remark 字段（包含 JSON 配置）
  * 已完成的提交会有 fillBlankAnswers/tableCellAnswers 字段
  */
-export function dataCollectionToFormData(detail?: DataCollectionDetail | DataCollectionDetail1 | DataCollectionDetail2 | null): {
+export function dataCollectionToFormData(detail?: DataCollectionDetail | null): {
   dataFields: Record<string, string>
   tableData: {
     rowHeaders: string[]
