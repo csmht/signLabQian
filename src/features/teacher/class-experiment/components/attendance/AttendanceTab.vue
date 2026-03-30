@@ -115,7 +115,7 @@ import { useConfirm } from 'primevue/useconfirm'
 import type { StudentAttendanceInfo, AttendanceListResponse } from '@/core/api/generated'
 import { useQueryAttendanceListByClassExperimentId } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
 import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attendance/hooks/useMutateAttendanceUpdate'
-import { ATTENDANCE_STATUS, ATTENDANCE_STATUS_OPTIONS } from '@/features/teacher/experiment/attendance/constants'
+import { ATTENDANCE_STATUS, getAttendanceStatus } from '@/features/shared/constants'
 import PublishAttendanceDialog from './PublishAttendanceDialog.vue'
 import dayjs from 'dayjs'
 
@@ -157,9 +157,5 @@ const handleMakeupAttendance = (student: StudentAttendanceInfo) => {
       })
     },
   })
-}
-
-function getAttendanceStatus(status: number | undefined) {
-  return ATTENDANCE_STATUS_OPTIONS.find((opt) => opt.value === status)
 }
 </script>
