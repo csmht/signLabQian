@@ -45,3 +45,4 @@ playwright-report/
 .playwright-mcp/
 worktrees
 .claude/docs/
+.worktree
