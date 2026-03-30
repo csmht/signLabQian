@@ -6,3 +6,4 @@
 export * from './ui'
 export * from './messages'
 export * from './procedure'
+export * from './attendance'
