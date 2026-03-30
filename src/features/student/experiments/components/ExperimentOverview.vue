@@ -42,7 +42,7 @@ import dayjs from 'dayjs'
 import {
   calculateProgress,
 } from '../utils'
-import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/features/student/attendance/constants'
+import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/features/shared/constants'
 
 /**
  * Props 类型 - 从 API 类型派生

@@ -93,7 +93,7 @@
 import { ref, computed } from 'vue'
 import { useQueryAttendanceRecords } from '@/features/student/attendance/hooks'
 import dayjs from 'dayjs'
-import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/features/student/attendance/constants'
+import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/features/shared/constants'
 
 interface Props {
   courseId: string
