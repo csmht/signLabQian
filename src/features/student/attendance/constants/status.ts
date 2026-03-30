@@ -5,26 +5,28 @@
 /**
  * 签到状态类型
  */
-export type AttendanceStatus = 0 | 1 | 2 | 3
+export type AttendanceStatus = 0 | 1 | 2 | 3 | 4
 
 /**
  * 签到状态值
  */
 export const ATTENDANCE_STATUS = {
-  NORMAL: 0,
-  LATE: 1,
+  NOT_CHECKED: 0,
+  NORMAL: 1,
   MAKEUP: 2,
-  CROSS_CLASS: 3,
+  LATE: 3,
+  CROSS_CLASS: 4,
 } as const satisfies Record<string, AttendanceStatus>
 
 /**
  * 签到状态文本映射
  */
 export const ATTENDANCE_STATUS_TEXT: Record<AttendanceStatus, string> = {
-  0: '正常',
-  1: '迟到',
+  0: '未签到',
+  1: '正常',
   2: '补签',
-  3: '跨班签到',
+  3: '迟到',
+  4: '跨班签到',
 }
 
 /**
@@ -32,12 +34,13 @@ export const ATTENDANCE_STATUS_TEXT: Record<AttendanceStatus, string> = {
  */
 export const ATTENDANCE_STATUS_SEVERITY: Record<
   AttendanceStatus,
-  'success' | 'info' | 'warn' | 'danger'
+  'success' | 'info' | 'warn' | 'danger' | 'secondary'
 > = {
-  0: 'success',
-  1: 'warn',
+  0: 'secondary',
+  1: 'success',
   2: 'info',
-  3: 'danger',
+  3: 'warn',
+  4: 'danger',
 }
 
 /**
@@ -53,7 +56,7 @@ export function getAttendanceStatusText(status?: number): string {
  */
 export function getAttendanceStatusSeverity(
   status?: number
-): 'success' | 'info' | 'warn' | 'danger' {
+): 'success' | 'info' | 'warn' | 'danger' | 'secondary' {
   if (status === undefined) return 'info'
   return ATTENDANCE_STATUS_SEVERITY[status as AttendanceStatus] || 'info'
 }
