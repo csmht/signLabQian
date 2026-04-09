@@ -86,6 +86,9 @@
     },
     {
       "name": "学生课堂小测控制器"
+    },
+    {
+      "name": "AdminController"
     }
   ],
   "paths": {
@@ -7683,6 +7686,102 @@
           }
         ]
       }
+    },
+    "/api/admin/class-experiments": {
+      "get": {
+        "summary": "查询所有班级实验（课次）列表",
+        "deprecated": false,
+        "description": "支持按班级编号、课程ID、时间段过滤",
+        "tags": [
+          "AdminController"
+        ],
+        "parameters": [
+          {
+            "name": "current",
+            "in": "query",
+            "description": "当前页码",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "每页条数",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "classCode",
+            "in": "query",
+            "description": "班级编号（精确查询）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "courseId",
+            "in": "query",
+            "description": "课程ID（精确查询）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "实验开始时间-开始日期（yyyy-MM-dd）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "实验开始时间-结束日期（yyyy-MM-dd）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "description": "是否分页查询（true-分页，false-列表）",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePageResponseClassExperimentDetailResponse",
+                  "description": "分页结果"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "webhooks": {},
@@ -8393,6 +8492,10 @@
           "className": {
             "type": "string",
             "description": "班级名称"
+          },
+          "verificationCode": {
+            "type": "string",
+            "description": "班级验证码"
           },
           "creator": {
             "type": "string",
