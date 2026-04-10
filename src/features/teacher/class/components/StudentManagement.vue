@@ -4,7 +4,7 @@
     <div class="mb-4">
       <InputText
         v-model="searchKeyword"
-        placeholder="搜索姓名或学号"
+        placeholder="搜索学号"
         class="flex-1"
         @keyup.enter="handleSearch"
       />
