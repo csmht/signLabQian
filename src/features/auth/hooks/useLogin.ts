@@ -13,6 +13,9 @@ import { toast } from "@/core/utils/toast"
 import { TokenManager } from "@/core/entity/TokenManager"
 import { UserManager } from "@/core/entity/UserManager"
 
+function isRoleValid(role?: string): role is "teacher" | "student" | "admin" {
+  return role === "teacher" || role === "student" || role === "admin"
+}
 /**
  * 保存登录信息
  */
@@ -35,7 +38,16 @@ const saveAuthData = (data: LoginResponse | undefined): boolean => {
 
   // 保存 token 和用户信息
   TokenManager.setToken(data.token)
-  UserManager.setUserInfo(data)
+  if (!isRoleValid(data.role)) {
+    toast.error('登录失败：未知的用户角色')
+    return false
+  }
+  UserManager.setUserInfo({
+    userId: data.userId,
+    username: data.username,
+    name: data.name,
+    role: data.role,
+  })
   toast.success('登录成功')
   return true
 }

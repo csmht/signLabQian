@@ -259,6 +259,7 @@ export const MENU_ITEMS: TeacherMenuItem[] = Object.entries(ROUTE_META)
     name: meta!.name,
     title: meta!.title,
     icon: meta!.icon,
+    adminOnly: meta!.adminOnly,
     children: meta!.children?.map((child) => ({
       path: child.path as TeacherRoutePath,
       name: child.name,

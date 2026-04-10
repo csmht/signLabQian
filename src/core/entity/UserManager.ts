@@ -16,7 +16,7 @@ export interface UserInfo {
   /** 姓名 */
   name?: string
   /** 用户角色 */
-  role?: string
+  role?: "teacher" | "student" | "admin"
 }
 
 /**

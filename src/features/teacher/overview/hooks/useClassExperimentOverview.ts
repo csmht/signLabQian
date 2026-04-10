@@ -4,10 +4,11 @@
  */
 
 import { type Ref, unref, computed } from 'vue'
-import { getApiTeacherExperimentsClassExperiments } from '@/core/api/generated'
+import { getApiTeacherExperimentsClassExperiments, getApiAdminClassExperiments } from '@/core/api/generated'
 import type { ClassExperimentDetailResponse } from '@/core/api/generated'
 import { useQuery } from '@tanstack/vue-query'
 import client from '@/core/api/config'
+import { UserManager } from '@/core/entity/UserManager'
 
 /**
  * 查询班级实验列表（支持日期筛选）
@@ -26,15 +27,17 @@ export function useClassExperimentOverview(
       unref(startDate),
       unref(endDate),
     ]),
-    queryFn: () =>
-      getApiTeacherExperimentsClassExperiments({
-        query: {
-          startDate: unref(startDate),
-          endDate: unref(endDate),
-          pageable: false,
-        },
-        client,
-      }),
+    queryFn: () => {
+      const isAdmin = UserManager.getUserInfo()?.role === 'admin'
+      const queryParams = {
+        startDate: unref(startDate),
+        endDate: unref(endDate),
+        pageable: false as const,
+      }
+      return isAdmin
+        ? getApiAdminClassExperiments({ query: queryParams, client })
+        : getApiTeacherExperimentsClassExperiments({ query: queryParams, client })
+    },
     select: (response) => response.data?.data?.records ?? [],
     enabled: computed(() => {
       // 如果没有传入日期参数，默认查询所有数据
