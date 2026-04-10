@@ -4,8 +4,6 @@
       <span v-if="courseName">{{ courseName }}</span>
       <i v-if="courseName" class="pi pi-chevron-right text-sm text-slate-400"></i>
       <span v-if="experimentName">{{ experimentName }}</span>
-      <i v-if="experimentName" class="pi pi-chevron-right text-sm text-slate-400"></i>
-      <span>{{ className }}</span>
     </div>
   </div>
 
@@ -21,7 +19,7 @@
     <TabPanels>
       <!-- 签到管理 -->
       <TabPanel value="attendance" lazy>
-        <AttendanceTab v-if="activeTab === 'attendance'" :class-experiment-id="classExperimentId" />
+        <AttendanceTab v-if="activeTab === 'attendance'" :class-experiment-id="classExperimentId" :class-code="classCode"/>
       </TabPanel>
 
       <!-- 学生批改 -->
@@ -72,8 +70,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent } from 'vue'
-import { useRoute } from 'vue-router'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 const router = useRouter()
 const AttendanceTab = defineAsyncComponent(() =>
   import('@/features/teacher/class-experiment/components').then(({ AttendanceTab }) => AttendanceTab)
@@ -98,37 +95,14 @@ const StatisticsTab = defineAsyncComponent(() =>
 const ClassroomQuizTab = defineAsyncComponent(() =>
   import('@/features/teacher/class-experiment/components').then(({ ClassroomQuizTab }) => ClassroomQuizTab)
 )
-const route = useRoute()
+const route = useRoute('/teacher/classes/[classCode]/experiments/[classExperimentId]/detail')
 
-// 类型守卫函数：安全访问 route params
-const getClassCode = (): string => {
-  const params = route.params as Record<string, string>
-  return params.classCode || ''
-}
-
-const getClassExperimentId = (): string => {
-  const params = route.params as Record<string, string>
-  return params.classExperimentId || ''
-}
-
-const classCode = computed(getClassCode)
-const classExperimentId = computed(() => Number(getClassExperimentId()))
-
-// 从 query 获取三层级信息
-const courseName = computed(() => {
-  const name = route.query.courseName as string
-  return name || ''
-})
-
-const experimentName = computed(() => {
-  const name = route.query.experimentName as string
-  return name || ''
-})
-
-const className = computed(() => {
-  const name = route.query.className as string
-  return name || '实验详情'
-})
+const classCode = route.params.classCode
+const classExperimentId = Number(route.params.classExperimentId)
+const courseName = (route.query.courseName as string) || ''
+const experimentName = (route.query.tabbarName as string) || ''
+const experimentId = route.query.experimentId ? Number(route.query.experimentId) : undefined
+const courseId = route.query.courseId ? String(route.query.courseId) : undefined
 
 const activeTab = computed({
   get: () => {
@@ -143,16 +117,5 @@ const activeTab = computed({
       },
     })
   }
-})
-
-const experimentId = computed(() => {
-  const id = route.query.experimentId
-  return id ? Number(id) : undefined
-})
-
-// 从 query 获取 courseId
-const courseId = computed(() => {
-  const id = route.query.courseId
-  return id ? String(id) : undefined
 })
 </script>
