@@ -151,6 +151,11 @@ export function useTabManager() {
       return
     }
 
+    // 超出上限时关闭最早的标签页
+    if (tabs.value.length >= MAX_TABS) {
+      removeOldestTab(tabs.value)
+    }
+
     // 添加新标签页
     tabs.value.push({
       key,
@@ -288,6 +293,11 @@ export function useTabManager() {
         title = tabbarName
       }
 
+      // 超出上限时关闭最早的标签页
+      if (tabs.value.length >= MAX_TABS) {
+        removeOldestTab(tabs.value)
+      }
+
       // 添加新标签页（所有标签页都可关闭）
       tabs.value.push({
         key: newPath,
@@ -312,6 +322,19 @@ export function useTabManager() {
     updateTabTitle,
     updateTabKeyAndTitle,
     generateTabKey,
+  }
+}
+
+// 标签页最大数量
+const MAX_TABS = 10
+
+/**
+ * 关闭最早的标签页（超出上限时自动调用）
+ */
+function removeOldestTab(tabs: TabInfo[]) {
+  const oldestIndex = tabs.findIndex((t) => t.closable)
+  if (oldestIndex !== -1) {
+    tabs.splice(oldestIndex, 1)
   }
 }
 
