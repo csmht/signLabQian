@@ -9,65 +9,8 @@
       />
     </div>
 
-    <!-- 签到列表 -->
-    <Card v-if="attendanceData.normalAttendanceList?.length">
-      <template #title>本班签到列表</template>
-      <template #content>
-        <DataTable
-          :value="attendanceData.normalAttendanceList"
-          :loading="attendanceList.isLoading.value"
-          :paginator="true"
-          :rows="10"
-          :rows-per-page-options="[10, 20, 50]"
-        >
-          <Column key="studentName" field="studentName" header="姓名" />
-          <Column key="studentUsername" field="studentUsername" header="学号" />
-          <Column key="className" field="className" header="班级" />
-          <Column key="attendanceTime" header="签到时间">
-            <template #body="slotProps">
-              {{ dayjs(slotProps.data.attendanceTime).format('YYYY/MM/DD HH:mm') }}
-            </template>
-          </Column>
-          <Column key="attendanceStatus" header="签到状态">
-            <template #body="slotProps">
-              <Tag :severity="getAttendanceStatus(slotProps.data.attendanceStatus)?.severity">
-                {{ getAttendanceStatus(slotProps.data.attendanceStatus)?.label }}
-              </Tag>
-            </template>
-          </Column>
-        </DataTable>
-      </template>
-    </Card>
-
-    <!-- 跨班签到列表 -->
-    <Card v-if="attendanceData.crossClassAttendanceList?.length">
-      <template #title>跨班签到列表</template>
-      <template #content>
-        <DataTable
-          :value="attendanceData.crossClassAttendanceList"
-          :loading="attendanceList.isLoading.value"
-          :paginator="true"
-          :rows="10"
-          :rows-per-page-options="[10, 20, 50]"
-        >
-          <Column key="studentName" field="studentName" header="姓名" />
-          <Column key="studentUsername" field="studentUsername" header="学号" />
-          <Column key="className" field="className" header="班级" />
-          <Column key="attendanceTime" header="签到时间">
-            <template #body="slotProps">
-              {{ dayjs(slotProps.data.attendanceTime).format('YYYY/MM/DD HH:mm') }}
-            </template>
-          </Column>
-          <Column key="attendanceStatus" header="签到状态">
-            <template #body="slotProps">
-              <Tag :severity="getAttendanceStatus(slotProps.data.attendanceStatus)?.severity">
-                {{ getAttendanceStatus(slotProps.data.attendanceStatus)?.label }}
-              </Tag>
-            </template>
-          </Column>
-        </DataTable>
-      </template>
-    </Card>
+    <AttendanceTableCard title="本班签到列表" :data="attendanceData.normalAttendanceList" :loading="attendanceList.isLoading.value" />
+    <AttendanceTableCard title="跨班签到列表" :data="attendanceData.crossClassAttendanceList" :loading="attendanceList.isLoading.value" />
 
     <!-- 未签到列表 -->
     <Card v-if="attendanceData.notAttendanceList?.length">
@@ -115,9 +58,9 @@ import { useConfirm } from 'primevue/useconfirm'
 import type { StudentAttendanceInfo, AttendanceListResponse } from '@/core/api/generated'
 import { useQueryAttendanceListByClassExperimentId } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
 import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attendance/hooks/useMutateAttendanceUpdate'
-import { ATTENDANCE_STATUS, getAttendanceStatus } from '@/features/shared/constants'
+import { ATTENDANCE_STATUS } from '@/features/shared/constants'
 import PublishAttendanceDialog from './PublishAttendanceDialog.vue'
-import dayjs from 'dayjs'
+import AttendanceTableCard from './AttendanceTableCard.vue'
 
 interface Props {
   classExperimentId: number
