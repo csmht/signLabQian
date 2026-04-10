@@ -4148,54 +4148,6 @@
         ]
       }
     },
-    "/api/teacher/attendance/list": {
-      "get": {
-        "summary": "查询指定班级实验的签到情况",
-        "deprecated": false,
-        "description": "返回分类后的签到列表：非跨班签到、跨班签到、未签到",
-        "tags": [
-          "教师签到记录控制器"
-        ],
-        "parameters": [
-          {
-            "name": "classCode",
-            "in": "query",
-            "description": "班级ID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "experimentId",
-            "in": "query",
-            "description": "实验ID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseAttendanceListResponse",
-                  "description": "签到列表响应"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
     "/api/teacher/attendance/update": {
       "post": {
         "summary": "修改签到状态",
@@ -4386,6 +4338,15 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "classCode",
+            "in": "query",
+            "description": "可选，按班级筛选",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
