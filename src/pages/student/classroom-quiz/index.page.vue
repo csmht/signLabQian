@@ -113,10 +113,7 @@ const router = useRouter()
 const toast = useToast()
 
 // 从路由参数获取 classExperimentId
-const classExperimentId = (() => {
-  const id = route.query.classExperimentId as string | undefined
-  return id ? Number(id) : undefined
-})()
+const classExperimentId = route.query.classExperimentId ? Number(route.query.classExperimentId) : undefined
 
 const classExperimentIdRef = ref(classExperimentId)
 

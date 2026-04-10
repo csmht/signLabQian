@@ -168,11 +168,11 @@ import dayjs from "dayjs"
 import TopicChoiceInput from "@/features/teacher/topic/components/TopicChoiceInput.vue"
 import TopicAnswerInput from "@/features/teacher/topic/components/TopicAnswerInput.vue"
 
-const route = useRoute()
+const route = useRoute('/teacher/topics/[id]')
 const router = useRouter()
 
 // 解析路由参数
-const topicId = computed(() => Number((route.params as { id: string }).id))
+const topicId = ref(Number(route.params.id))
 const isEdit = computed({
   get() {
     return route.query.mode === 'edit'

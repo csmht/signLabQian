@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
@@ -26,22 +26,14 @@ import VideoDetailContent from '@/features/teacher/video/components/VideoDetailC
 import { useQueryVideoDetail } from '@/features/teacher/video/hooks'
 
 const router = useRouter()
-const route = useRoute()
+const route = useRoute('/teacher/videos/[videoId]/detail')
 
-// 类型守卫函数：安全访问 route params
-function getVideoId(): string {
-  const params = route.params as Record<string, string>
-  return params.videoId || ''
-}
-
-const videoIdValue = computed(getVideoId)
+const videoId = ref(route.params.videoId)
 
 // 从 query 获取标题参数
-const pageTitle = computed(() => {
-  return (route.query.tabbarName as string) || '视频详情'
-})
+const pageTitle = (route.query.tabbarName as string) || '视频详情'
 
-const { video, query } = useQueryVideoDetail(videoIdValue)
+const { video, query } = useQueryVideoDetail(videoId)
 const isLoading = computed(() => query.isLoading.value)
 
 // 返回处理

@@ -42,23 +42,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { useQueryExperimentById, useUpdateExperiment, ProcedureList } from '@/features/teacher/experiment'
 import { useGlobalTabManager } from '@/features/teacher/shared/composables/useTabManager'
 
 const router = useRouter()
-const route = useRoute()
+const route = useRoute('/teacher/experiments/[experimentId]/edit')
 const toast = useToast()
 
-const experimentId = computed(() => Number((route.params as { experimentId: string }).experimentId))
+const experimentId = ref(Number(route.params.experimentId))
 
 // 从 query 获取标题参数
-const pageTitle = computed(() => {
-  const title = route.query.tabbarName as string
-  return title || '实验详情'
-})
+const pageTitle = (route.query.tabbarName as string) || '实验详情'
 
 // 查询实验详情
 const { data: experiment, refetch } = useQueryExperimentById(experimentId)

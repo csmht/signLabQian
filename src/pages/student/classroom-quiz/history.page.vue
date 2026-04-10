@@ -11,7 +11,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
 import ClassroomQuizHistoryList from '@/features/student/experiments/components/ClassroomQuizHistoryList.vue'
@@ -19,8 +18,5 @@ import ClassroomQuizHistoryList from '@/features/student/experiments/components/
 const route = useRoute()
 
 // 从路由参数获取 classExperimentId
-const classExperimentId = computed(() => {
-  const id = route.query.classExperimentId as string
-  return id ? Number(id) : undefined
-})
+const classExperimentId = route.query.classExperimentId ? Number(route.query.classExperimentId) : undefined
 </script>
