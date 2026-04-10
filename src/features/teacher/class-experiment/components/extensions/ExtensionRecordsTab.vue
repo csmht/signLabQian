@@ -6,7 +6,7 @@
     暂无延长记录
   </div>
   <div v-else>
-    <DataTable :value="extensionsList" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
+    <DataTable :value="extensionsList" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]" paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown" current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条">
       <Column header="姓名" sortable>
         <template #body="slotProps">
           {{ slotProps.data.studentUsername }}

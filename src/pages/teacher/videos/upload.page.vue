@@ -15,7 +15,8 @@
       <template #content>
         <DataTable :value="videos" :loading="query.isLoading.value" :paginator="true" :rows="size"
           :total-records="total" :lazy="true" @page="onPageChange"
-          paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
+          paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+          current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条"
           :rows-per-page-options="[10, 20, 50]"
           :pt="{ header: { class: 'px-0!' } }">
           <template #header>
@@ -89,7 +90,7 @@ const handleSuccess = () => {
 // 视频列表数据
 const { current, size, videos, total, query } = useQueryVideoPage({
   current: 1,
-  size: 5,
+  size: 10,
 })
 
 const deleteMutation = useDeleteVideo()

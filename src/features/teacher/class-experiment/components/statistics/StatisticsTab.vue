@@ -38,6 +38,8 @@
           :rows="10"
           :rows-per-page-options="[10, 20, 50]"
           responsiveLayout="scroll"
+          paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+          current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条"
         >
           <Column field="number" header="步骤序号" style="width: 100px" />
           <Column field="type" header="步骤类型">
@@ -97,6 +99,8 @@
           :rows-per-page-options="[10, 20, 50]"
           responsiveLayout="scroll"
           dataKey="studentUsername"
+          paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+          current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条"
         >
           <Column selectionMode="multiple" style="width: 3rem" />
           <Column field="studentName" header="姓名" sortable />

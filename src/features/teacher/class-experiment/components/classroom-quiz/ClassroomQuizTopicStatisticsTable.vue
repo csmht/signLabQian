@@ -1,7 +1,7 @@
 <template>
   <div v-if="topics.length > 0">
     <h3 class="mb-3 text-lg font-semibold text-slate-900">题目统计</h3>
-    <DataTable :value="topics" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
+    <DataTable :value="topics" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]" paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown" current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条">
       <Column field="type" header="题型">
         <template #body="slotProps: { data: TopicStatistics }">
           <Tag

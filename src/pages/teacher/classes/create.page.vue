@@ -12,7 +12,10 @@
     <Card>
       <template #content>
         <DataTable :value="classes" :paginator="true" :rows="size" :loading="query.isLoading.value"
-          :total-records="total" lazy @page="onPageChange" :pt="{ header: { class: 'px-0!' } }">
+          :total-records="total" lazy @page="onPageChange" :rows-per-page-options="[10, 20, 50]"
+          paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+          current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条"
+          :pt="{ header: { class: 'px-0!' } }">
           <template #header>
             <h2 class="text-lg font-semibold text-slate-800">已有班级</h2>
           </template>
@@ -57,7 +60,7 @@ const handleSuccess = () => {
 // 班级列表数据
 const { current, size, query } = useQueryClassPage({
   current: 1,
-  size: 5,
+  size: 10,
 })
 
 const deleteMutation = useDeleteClass()
@@ -67,6 +70,7 @@ const total = computed(() => query.data.value?.total || 0)
 
 const onPageChange = (event: DataTablePageEvent) => {
   current.value = event.page + 1
+  size.value = event.rows
 }
 
 const navigateToEdit = (classItem: Class) => {

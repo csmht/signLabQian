@@ -38,6 +38,7 @@
             paginator
             :rows="10"
             :rows-per-page-options="[10, 20, 50]"
+            paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
             current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条"
           >
             <Column field="id" header="ID" sortable />

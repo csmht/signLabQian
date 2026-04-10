@@ -16,7 +16,10 @@
       <DataTable v-model:selection="query.experiments" :value="internalExperiments" :loading="internalLoading"
         selection-mode="multiple" :paginator="true" :rows="query.size.value" :total-records="query.total.value"
         lazy
-        :rows-per-page-options="[10, 20, 50]" :pt="{ header: { class: 'px-0!' } }" @page="onPageChange">
+        :rows-per-page-options="[10, 20, 50]"
+        paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+        current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条"
+        :pt="{ header: { class: 'px-0!' } }" @page="onPageChange">
         <template #header>
           <slot name="header" />
         </template>

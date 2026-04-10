@@ -40,7 +40,7 @@
                 暂无实验数据
               </div>
               <div v-else>
-                <DataTable :value="experiments" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
+                <DataTable :value="experiments" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]" paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown" current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条">
                   <Column field="id" header="实验ID" style="width: 100px" />
                   <Column field="experimentName" header="实验名称" />
                   <Column field="percentage" header="分数占比">
@@ -71,7 +71,7 @@
                 暂无班级数据
               </div>
               <div v-else>
-                <DataTable :value="classExperiments" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]">
+                <DataTable :value="classExperiments" :paginator="true" :rows="10" :rows-per-page-options="[10, 20, 50]" paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown" current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条">
                   <Column field="classCode" header="班级编号" />
                   <Column field="className" header="班级名称" />
                   <Column field="experimentName" header="实验名称" />
@@ -123,18 +123,9 @@ const router = useRouter()
 const route = useRoute()
 const toast = useToast()
 
-const courseId = computed(() => {
-  const params = route.params as { courseId?: string }
-  return params.courseId || ''
-})
-const courseName = computed(() => {
-  const name = route.query.courseName as string
-  return name || ''
-})
-const courseIdNumber = computed(() => {
-  const id = route.query.courseId as string
-  return id ? parseInt(id, 10) : undefined
-})
+const courseId = ref((route.params as { courseId?: string }).courseId || '')
+const courseName = (route.query.courseName as string) || ''
+const courseIdNumber = route.query.courseId ? parseInt(route.query.courseId as string, 10) : undefined
 
 const activeTab = ref('experiments')
 const isSubmitting = ref(false)
@@ -142,7 +133,7 @@ const formData = reactive({ courseName: '' })
 
 // 初始化表单数据
 const initFormData = () => {
-  formData.courseName = courseName.value
+  formData.courseName = courseName
 }
 initFormData()
 
@@ -163,7 +154,7 @@ async function handleUpdateCourseName() {
     return
   }
 
-  if (!courseIdNumber.value) {
+  if (!courseIdNumber) {
     toast.add({
       severity: 'error',
       summary: '错误',
@@ -178,7 +169,7 @@ async function handleUpdateCourseName() {
   isSubmitting.value = true
   try {
     await updateMutation.mutateAsync({
-      path: { id: courseIdNumber.value },
+      path: { id: courseIdNumber },
       body: { courseName: formData.courseName },
     })
 

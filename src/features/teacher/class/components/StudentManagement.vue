@@ -20,6 +20,8 @@
       :rows-per-page-options="[10, 20, 50]"
       :lazy="true"
       @page="onPageChange"
+      paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+      current-page-report-template="显示 {first} 到 {last} 共 {totalRecords} 条"
     >
       <Column key="studentUsername" field="studentUsername" header="学号" />
       <Column key="studentName" field="studentName" header="姓名" />
