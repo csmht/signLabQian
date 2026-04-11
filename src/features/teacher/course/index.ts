@@ -23,8 +23,3 @@ export {
   useExportCourseGrades,
 } from './hooks'
 
-// Utils
-export {
-  navigateToCourseDetail,
-  navigateToCourseCreate,
-} from './utils'
