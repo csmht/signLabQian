@@ -21,6 +21,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCreateClass } from '@/features/teacher/class'
+import { navigateToClassList } from '@/features/teacher/shared'
 import { toast } from '@/core/utils/toast'
 
 const emit = defineEmits<{
@@ -49,7 +50,7 @@ async function handleSubmit() {
     })
     toast.success('班级创建成功')
     emit('success')
-    router.push('/teacher/classes/list')
+    navigateToClassList(router)
   } finally {
     isSubmitting.value = false
   }

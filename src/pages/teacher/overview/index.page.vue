@@ -35,7 +35,7 @@
               </div>
             </div>
             <Button v-if="courses && courses.total > 5" label="查看更多" size="small" text
-              @click="router.push('/teacher/courses')" />
+              @click="navigateToCourseList(router)" />
           </div>
           <div class="space-y-2" data-testid="course-preview-list">
             <div v-if="isLoading" class="text-sm text-slate-400">加载中...</div>
@@ -70,7 +70,7 @@
               </div>
             </div>
             <Button v-if="experiments && experiments.total > 5" label="查看更多" size="small" text
-              @click="router.push('/teacher/experiments')" />
+              @click="navigateToExperimentList(router)" />
           </div>
           <div class="space-y-2" data-testid="experiment-preview-list">
             <div v-if="isLoading" class="text-sm text-slate-400">加载中...</div>
@@ -105,7 +105,7 @@
               </div>
             </div>
             <Button v-if="classes && classes.total > 5" label="查看更多" size="small" text
-              @click="router.push('/teacher/classes')" />
+              @click="navigateToClassList(router)" />
           </div>
           <div class="space-y-2" data-testid="class-preview-list">
             <div v-if="isLoading" class="text-sm text-slate-400">加载中...</div>
@@ -132,9 +132,7 @@ import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import { useOverviewStatistics, ClassCourseExperimentsImportDialog, ClassExperimentOverview } from '@/features/teacher/overview'
-import { navigateToCourseDetail } from '@/features/teacher/course'
-import { navigateToExperimentEdit } from '@/features/teacher/experiment'
-import { navigateToClassEdit } from '@/features/teacher/class'
+import { navigateToCourseDetail, navigateToExperimentEdit, navigateToClassEdit, navigateToCourseList, navigateToExperimentList, navigateToClassList } from '@/features/teacher/shared'
 import type { CourseResponse, ExperimentResponse, Class } from '@/core/api/generated'
 
 const router = useRouter()

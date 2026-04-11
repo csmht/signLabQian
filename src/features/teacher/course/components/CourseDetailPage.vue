@@ -118,6 +118,7 @@ import { useQueryCourseExperimentList, useQueryCourseClassExperiments, useUpdate
 import { useGlobalTabManager } from '@/features/teacher/shared/composables/useTabManager'
 import dayjs from 'dayjs'
 import type { ClassExperimentDetailResponse } from '@/core/api/generated'
+import { navigateToClassExperimentDetail } from '@/features/teacher/shared'
 
 const router = useRouter()
 const route = useRoute()
@@ -214,16 +215,12 @@ const classExperiments = computed(() => {
 const handleViewClassExperiment = (classExperiment: ClassExperimentDetailResponse) => {
   if (!classExperiment.classCode || !classExperiment.classExperimentId) return
 
-  router.push({
-    path: `/teacher/classes/${classExperiment.classCode}/experiments/${classExperiment.classExperimentId}/detail`,
-    query: {
-      tabbarName: classExperiment.experimentName || '实验详情',
-      courseName: formData.courseName,
-      courseId: courseId.value,
-      experimentName: classExperiment.experimentName || '',
-      className: classExperiment.className || '',
-      experimentId: classExperiment.experimentId,
-    },
+  navigateToClassExperimentDetail(router, {
+    classExperimentId: classExperiment.classExperimentId,
+    experimentId: classExperiment.experimentId,
+    courseId: courseId.value,
+    courseName: formData.courseName,
+    experimentName: classExperiment.experimentName,
   })
 }
 

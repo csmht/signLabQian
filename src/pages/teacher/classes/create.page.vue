@@ -49,6 +49,7 @@ import { useQueryClassPage } from '@/features/teacher/class/hooks/useQueryClass'
 import { useDeleteClass } from '@/features/teacher/class/hooks/useMutateClassDelete'
 import type { Class } from '@/core/api/generated'
 import type { DataTablePageEvent } from 'primevue/datatable'
+import { navigateToClassEdit } from '@/features/teacher/shared'
 
 const router = useRouter()
 const confirm = useConfirm()
@@ -74,13 +75,7 @@ const onPageChange = (event: DataTablePageEvent) => {
 }
 
 const navigateToEdit = (classItem: Class) => {
-  router.push({
-    path: `/teacher/classes/${classItem.classCode}/edit`,
-    query: {
-      tabbarName: classItem.className || '编辑班级',
-      ...(classItem.id ? { id: classItem.id.toString() } : {})
-    }
-  })
+  navigateToClassEdit(router, classItem)
 }
 
 const handleDelete = (classItem: Class) => {

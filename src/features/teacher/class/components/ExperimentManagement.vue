@@ -76,6 +76,7 @@ import type { ExperimentDetailItem } from '@/core/api/generated'
 import { useQueryClassExperimentsGroupedByCourse, toCourseGroups } from '@/features/teacher/class/hooks/useQueryClassExperimentsGroupedByCourse'
 import { useUnbindExperiment } from '@/features/teacher/class/hooks/useMutateClassExperiment'
 import { BindClassExperimentDialog } from '@/features/teacher/class-experiment/components'
+import { navigateToClassExperimentDetail } from '@/features/teacher/shared'
 
 const props = defineProps<{
   classCode: string
@@ -139,15 +140,12 @@ const handleViewDetail = (
   courseId: string,
   courseName?: string,
 ) => {
-  router.push({
-    path: `/teacher/classes/${props.classCode}/experiments/${experiment.classExperimentId}/detail`,
-    query: {
-      tabbarName: experiment.experimentName || '实验详情',
-      experimentId: experiment.experimentId,
-      courseId: courseId,
-      courseName: courseName || undefined,
-      className: props.className,
-    },
+  navigateToClassExperimentDetail(router, {
+    classExperimentId: experiment.classExperimentId,
+    experimentId: experiment.experimentId,
+    courseId,
+    courseName,
+    experimentName: experiment.experimentName,
   })
 }
 </script>

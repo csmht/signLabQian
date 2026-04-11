@@ -97,6 +97,7 @@ import { formatChoices } from "@/features/teacher/topic/utils/formatters"
 import dayjs from 'dayjs'
 import { getTagSeverity } from "@/features/teacher/topic/utils/tagHelpers"
 import { useQueryTopicPage, useDeleteTopic } from "@/features/teacher/topic/hooks"
+import { navigateToTopicCreate, navigateToTopicDetail } from '@/features/teacher/shared'
 
 // ✅ 从 API 类型派生筛选条件类型
 type TopicFilters = Pick<TopicQueryRequest, 'type' | 'keyword' | 'tagIds' | 'difficultyTagIds' | 'subjectTagIds'>
@@ -145,17 +146,12 @@ const onPage = (event: any) => {
 
 // 查看详情/编辑（跳转到详情页）
 const handleDetail = (topic: TopicDetailResponse) => {
-  router.push({
-    path: `/teacher/topics/${topic.id}`,
-    query: {
-      tabbarName: topic.content?.substring(0, 30) || '题目详情',
-    },
-  })
+  navigateToTopicDetail(router, topic)
 }
 
 // 新增题目 - 跳转到创建页面
 const handleAdd = () => {
-  router.push('/teacher/topics/create')
+  navigateToTopicCreate(router)
 }
 
 // 删除单个

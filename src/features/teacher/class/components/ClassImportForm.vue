@@ -68,6 +68,7 @@ import { toast } from "@/core/utils/toast"
 import type { FileUploadSelectEvent } from "primevue/fileupload"
 import { useImportStudentsByExcel } from "../hooks/useMutateClassImport"
 import { useDownloadExcelTemplate } from "../hooks/useQueryExcelTemplate"
+import { navigateToClassList } from '@/features/teacher/shared'
 
 interface Emits {
   (e: "success"): void
@@ -130,7 +131,7 @@ async function handleImport() {
   emit("success")
   // 导入成功后返回列表页
   setTimeout(() => {
-    router.push('/teacher/classes/list')
+    navigateToClassList(router)
   }, 2000)
 }
 

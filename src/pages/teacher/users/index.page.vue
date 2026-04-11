@@ -16,10 +16,11 @@
 import Card from 'primevue/card'
 import { useRouter } from 'vue-router'
 import { UserListTable } from '@/features/teacher/user'
+import { navigateToUserImport } from '@/features/teacher/shared'
 
 const router = useRouter()
 
 const goToImport = () => {
-  router.push('/teacher/users/import')
+  navigateToUserImport(router)
 }
 </script>

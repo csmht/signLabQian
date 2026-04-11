@@ -139,6 +139,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
+import { navigateToTopicList } from '@/features/teacher/shared'
 import Card from "primevue/card"
 import Button from "primevue/button"
 import Select from "primevue/select"
@@ -404,7 +405,7 @@ function cancelEdit() {
 
 // 返回
 function handleBack() {
-  router.push('/teacher/topics')
+  navigateToTopicList(router)
 }
 
 // 提交表单

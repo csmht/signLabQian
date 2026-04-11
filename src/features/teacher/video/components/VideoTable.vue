@@ -70,6 +70,7 @@ import { VideoFilter } from '@/features/teacher/video'
 import { formatDuration, formatFileSize, truncateFileName } from '../utils/formatters'
 import dayjs from 'dayjs'
 import { useQueryVideoPage, useDeleteVideo } from '../hooks'
+import { navigateToVideoUpload, navigateToVideoDetail } from '@/features/teacher/shared'
 
 import type { VideoUploadResponse, VideoQueryRequest } from "@/core/api/generated"
 
@@ -84,15 +85,12 @@ const router = useRouter()
 
 // ✅ 上传按钮点击 - 导航到上传页面
 const handleUploadClick = () => {
-  router.push('/teacher/videos/upload')
+  navigateToVideoUpload(router)
 }
 
 // 查看详情 - 导航到详情页面
 const handleView = (video: VideoUploadResponse) => {
-  router.push({
-    path: `/teacher/videos/${video.id}/detail`,
-    query: { tabbarName: video.originalFileName || '视频详情' }
-  })
+  navigateToVideoDetail(router, video)
 }
 
 // ✅ 表格内部调用 hook 获取数据

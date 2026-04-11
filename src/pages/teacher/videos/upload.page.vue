@@ -79,6 +79,7 @@ import { formatDuration, formatFileSize, truncateFileName } from '@/features/tea
 import dayjs from 'dayjs'
 import type { VideoUploadResponse } from '@/core/api/generated'
 import type { DataTablePageEvent } from 'primevue/datatable'
+import { navigateToVideoDetail } from '@/features/teacher/shared'
 
 const router = useRouter()
 const confirm = useConfirm()
@@ -102,10 +103,7 @@ const onPageChange = (event: DataTablePageEvent) => {
 }
 
 const handleView = (video: VideoUploadResponse) => {
-  router.push({
-    path: `/teacher/videos/${video.id}/detail`,
-    query: { tabbarName: video.originalFileName || '视频详情' }
-  })
+  navigateToVideoDetail(router, video)
 }
 
 const handleDelete = (video: VideoUploadResponse) => {
