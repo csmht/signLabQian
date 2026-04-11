@@ -92,12 +92,14 @@ export function useTabManager() {
           return
         }
 
-        // 恢复标签页，确保所有标签页都可关闭
+        // 恢复标签页，规范 key（去掉 activeTab 参数），确保所有标签页都可关闭
         tabs.value = savedTabs.map((tab: TabInfo) => ({
           ...tab,
+          key: getTabKey(tab.key),
+          path: tab.path,
           closable: true,
         }))
-        activeTab.value = parsed.activeTab || ''
+        activeTab.value = parsed.activeTab ? getTabKey(parsed.activeTab) : ''
       } catch {
         // 解析失败，初始化空标签页
         initMainTabs()
@@ -141,12 +143,13 @@ export function useTabManager() {
    */
   const openTab = (title: string, closable: boolean, path?: string) => {
     const currentPath = path || router.currentRoute.value.fullPath
-    const key = currentPath
+    const key = getTabKey(currentPath)
 
     // 检查标签页是否已存在
     const existingTab = tabs.value.find((tab) => tab.key === key)
     if (existingTab) {
-      // 标签页已存在，切换到该标签页
+      // 标签页已存在，更新 path 并切换
+      existingTab.path = currentPath
       switchTab(key)
       return
     }
@@ -263,6 +266,19 @@ export function useTabManager() {
     return queryString ? `${path}?${queryString}` : path
   }
 
+  /**
+   * 从 fullPath 生成 tab 标识 key，忽略内部的 activeTab 参数
+   * 用于区分"页面切换"和"页面内标签页切换"
+   */
+  const getTabKey = (fullPath: string): string => {
+    const [path, search] = fullPath.split('?')
+    if (!search) return fullPath
+    const params = new URLSearchParams(search)
+    params.delete('activeTab')
+    const qs = params.toString()
+    return qs ? `${path}?${qs}` : path!
+  }
+
   // 初始化
   loadTabs()
 
@@ -270,12 +286,15 @@ export function useTabManager() {
   watch(
     () => route.fullPath,
     (newPath) => {
+      const tabKey = getTabKey(newPath)
+
       // 检查标签页是否已存在
-      const existingTab = tabs.value.find((tab) => tab.key === newPath)
+      const existingTab = tabs.value.find((tab) => tab.key === tabKey)
       if (existingTab) {
-        // 标签页已存在，切换到该标签页
-        if (activeTab.value !== newPath) {
-          activeTab.value = newPath
+        // 标签页已存在，更新 path（保留最新的 fullPath 用于切换回来）
+        existingTab.path = newPath
+        if (activeTab.value !== tabKey) {
+          activeTab.value = tabKey
         }
         return
       }
@@ -298,16 +317,16 @@ export function useTabManager() {
         removeOldestTab(tabs.value)
       }
 
-      // 添加新标签页（所有标签页都可关闭）
+      // 添加新标签页（key 不含 activeTab，path 保留完整路径）
       tabs.value.push({
-        key: newPath,
+        key: tabKey,
         title,
         path: newPath,
         closable: true,
       })
 
       // 切换到新标签页
-      activeTab.value = newPath
+      activeTab.value = tabKey
     },
     { immediate: true }
   )
@@ -326,7 +345,7 @@ export function useTabManager() {
 }
 
 // 标签页最大数量
-const MAX_TABS = 10
+const MAX_TABS = 5
 
 /**
  * 关闭最早的标签页（超出上限时自动调用）
