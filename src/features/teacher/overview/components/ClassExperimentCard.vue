@@ -50,18 +50,25 @@
 <script setup lang="ts">
 import Card from 'primevue/card'
 import { useRouter } from 'vue-router'
-import type { ClassExperimentDetailResponse } from '@/core/api/generated'
-import { navigateToClassExperimentDetail } from '@/features/teacher/class-experiment'
+import type { ClassExperimentListResponse } from '@/core/api/generated'
+import { navigateToClassExperimentDetail } from '@/features/teacher/shared'
 
 interface Props {
-  experiment: ClassExperimentDetailResponse
+  experiment: ClassExperimentListResponse
 }
 
 const props = defineProps<Props>()
 const router = useRouter()
 
 function handleClick() {
-  navigateToClassExperimentDetail(router, props.experiment,'attendance')
+  navigateToClassExperimentDetail(router, {
+    classExperimentId: props.experiment.classExperimentId,
+    experimentId: props.experiment.experimentId,
+    courseId: props.experiment.courseId,
+    courseName: props.experiment.courseName,
+    experimentName: props.experiment.experimentName,
+    activeTab: 'attendance',
+  })
 }
 
 /**
@@ -77,10 +84,10 @@ function formatDate(dateTime: string | undefined): string {
 /**
  * 获取班级显示名称
  */
-function getClassDisplayNames(exp: ClassExperimentDetailResponse): string {
-  if (exp.isMergedClass && exp.classNames && exp.classNames.length > 0) {
+function getClassDisplayNames(exp: ClassExperimentListResponse): string {
+  if (exp.classNames && exp.classNames.length > 0) {
     return exp.classNames.join(' + ')
   }
-  return exp.className ?? '未知班级'
+  return '未知班级'
 }
 </script>

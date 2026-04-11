@@ -5,7 +5,7 @@
 
 import { type Ref, unref, computed } from 'vue'
 import { getApiTeacherExperimentsClassExperiments, getApiAdminClassExperiments } from '@/core/api/generated'
-import type { ClassExperimentDetailResponse } from '@/core/api/generated'
+import type { ClassExperimentListResponse } from '@/core/api/generated'
 import { useQuery } from '@tanstack/vue-query'
 import client from '@/core/api/config'
 import { UserManager } from '@/core/entity/UserManager'
@@ -68,8 +68,8 @@ export function getTodayDateString(): string {
  * 筛选出今天的实验
  */
 export function filterTodayExperiments(
-  experiments: ClassExperimentDetailResponse[]
-): ClassExperimentDetailResponse[] {
+  experiments: ClassExperimentListResponse[]
+): ClassExperimentListResponse[] {
   const today = getTodayDateString()
   return experiments.filter((exp) => {
     if (!exp.startTime) return false
@@ -79,17 +79,20 @@ export function filterTodayExperiments(
 }
 
 /**
- * 按班级分组实验
+ * 按班级分组实验（支持合班，一个实验可出现在多个班级下）
  */
 export function groupExperimentsByClass(
-  experiments: ClassExperimentDetailResponse[]
-): Map<string, ClassExperimentDetailResponse[]> {
-  const grouped = new Map<string, ClassExperimentDetailResponse[]>()
+  experiments: ClassExperimentListResponse[]
+): Map<string, ClassExperimentListResponse[]> {
+  const grouped = new Map<string, ClassExperimentListResponse[]>()
 
   experiments.forEach((exp) => {
-    const classCode = exp.classCode ?? 'unknown'
-    const existing = grouped.get(classCode) ?? []
-    grouped.set(classCode, [...existing, exp])
+    const codes = getClassCodes(exp)
+    const targets = codes.length > 0 ? codes : ['unknown']
+    targets.forEach((code) => {
+      const existing = grouped.get(code) ?? []
+      grouped.set(code, [...existing, exp])
+    })
   })
 
   return grouped
@@ -99,9 +102,9 @@ export function groupExperimentsByClass(
  * 按实验分组实验
  */
 export function groupExperimentsByExperiment(
-  experiments: ClassExperimentDetailResponse[]
-): Map<number, ClassExperimentDetailResponse[]> {
-  const grouped = new Map<number, ClassExperimentDetailResponse[]>()
+  experiments: ClassExperimentListResponse[]
+): Map<number, ClassExperimentListResponse[]> {
+  const grouped = new Map<number, ClassExperimentListResponse[]>()
 
   experiments.forEach((exp) => {
     const experimentId = exp.experimentId ?? 0
@@ -115,7 +118,7 @@ export function groupExperimentsByExperiment(
 /**
  * 格式化日期范围显示
  */
-export function formatClassExperimentTime(exp: ClassExperimentDetailResponse): string {
+export function formatClassExperimentTime(exp: ClassExperimentListResponse): string {
   const parts: string[] = []
 
   if (exp.courseTime) {
@@ -133,19 +136,16 @@ export function formatClassExperimentTime(exp: ClassExperimentDetailResponse): s
 /**
  * 获取班级显示名称（支持合班上课）
  */
-export function getClassDisplayNames(exp: ClassExperimentDetailResponse): string {
-  if (exp.isMergedClass && exp.classNames && exp.classNames.length > 0) {
+export function getClassDisplayNames(exp: ClassExperimentListResponse): string {
+  if (exp.classNames && exp.classNames.length > 0) {
     return exp.classNames.join(' + ')
   }
-  return exp.className ?? '未知班级'
+  return '未知班级'
 }
 
 /**
  * 获取班级代码列表（支持合班上课）
  */
-export function getClassCodes(exp: ClassExperimentDetailResponse): string[] {
-  if (exp.isMergedClass && exp.classCodes && exp.classCodes.length > 0) {
-    return exp.classCodes
-  }
-  return exp.classCode ? [exp.classCode] : []
+export function getClassCodes(exp: ClassExperimentListResponse): string[] {
+  return exp.classCodes ?? []
 }

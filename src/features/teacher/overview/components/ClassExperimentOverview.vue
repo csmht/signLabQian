@@ -253,9 +253,14 @@ watch(
   experiments,
   (newExperiments) => {
     newExperiments.forEach((exp) => {
-      if (exp.classCode && exp.className) {
-        classNamesMap.value[exp.classCode] = exp.className
-      }
+      // 支持合班：classCodes 和 classNames 是数组
+      const codes = exp.classCodes?.length ? exp.classCodes : []
+      const names = exp.classNames?.length ? exp.classNames : []
+      codes.forEach((code, i) => {
+        if (code && names[i]) {
+          classNamesMap.value[code] = names[i]
+        }
+      })
       if (exp.experimentId && exp.experimentName) {
         experimentNamesMap.value[exp.experimentId] = exp.experimentName
       }
