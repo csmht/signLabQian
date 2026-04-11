@@ -32,7 +32,7 @@
           </TabList>
           <TabPanels>
             <!-- 实验列表 -->
-            <TabPanel value="experiments">
+            <TabPanel value="experiments" lazy>
               <div v-if="experimentsQuery.isLoading.value" class="flex justify-center p-8">
                 <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
               </div>
@@ -63,7 +63,7 @@
             </TabPanel>
 
             <!-- 班级列表 -->
-            <TabPanel value="classes">
+            <TabPanel value="classes" lazy>
               <div v-if="classExperimentsQuery.isLoading.value" class="flex justify-center p-8">
                 <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
               </div>
@@ -128,7 +128,12 @@ const courseId = ref((route.params as { courseId?: string }).courseId || '')
 const courseName = (route.query.courseName as string) || ''
 const courseIdNumber = route.query.courseId ? parseInt(route.query.courseId as string, 10) : undefined
 
-const activeTab = ref('experiments')
+const activeTab = computed({
+  get: () => (route.query.activeTab as string) || 'experiments',
+  set: (newTab) => {
+    router.replace({ query: { ...route.query, activeTab: newTab } })
+  }
+})
 const isSubmitting = ref(false)
 const formData = reactive({ courseName: '' })
 

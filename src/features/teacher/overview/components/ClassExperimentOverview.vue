@@ -8,7 +8,7 @@
         </TabList>
         <TabPanels>
           <!-- 今日实验 Tab -->
-          <TabPanel value="today">
+          <TabPanel value="today" lazy>
             <div class="space-y-4">
               <div class="flex items-center justify-between text-sm text-slate-600">
                 <span>今日日期：{{ todayDateString }}</span>
@@ -35,7 +35,7 @@
           </TabPanel>
 
           <!-- 按日期筛选 Tab -->
-          <TabPanel value="date">
+          <TabPanel value="date" lazy>
             <div class="space-y-4">
               <!-- 日期筛选表单 -->
               <div class="flex flex-wrap items-center gap-4">
@@ -91,7 +91,7 @@
           </TabPanel>
 
           <!-- 按班级折叠 Tab -->
-          <TabPanel value="class">
+          <TabPanel value="class" lazy>
             <div class="space-y-4">
               <div v-if="query.isLoading.value" class="flex justify-center py-8">
                 <ProgressSpinner />
@@ -132,7 +132,7 @@
           </TabPanel>
 
           <!-- 按实验折叠 Tab -->
-          <TabPanel value="experiment">
+          <TabPanel value="experiment" lazy>
             <div class="space-y-4">
               <div v-if="query.isLoading.value" class="flex justify-center py-8">
                 <ProgressSpinner />
@@ -177,6 +177,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import Tabs from 'primevue/tabs'
 import TabList from 'primevue/tablist'
 import Tab from 'primevue/tab'
@@ -199,8 +200,15 @@ import {
   getTodayDateString,
 } from '@/features/teacher/overview/hooks/useClassExperimentOverview'
 
-// 当前激活的 Tab
-const activeTab = ref('today')
+// 当前激活的 Tab（绑定路由 query，刷新后可恢复）
+const route = useRoute()
+const router = useRouter()
+const activeTab = computed({
+  get: () => (route.query.activeTab as string) || 'today',
+  set: (newTab) => {
+    router.replace({ query: { ...route.query, activeTab: newTab } })
+  }
+})
 
 // 今天日期字符串
 const todayDateString = getTodayDateString()

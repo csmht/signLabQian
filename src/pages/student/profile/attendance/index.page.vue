@@ -6,10 +6,10 @@
         <Tab value="stats">签到统计</Tab>
       </TabList>
       <TabPanels>
-        <TabPanel value="records">
+        <TabPanel value="records" lazy>
           <AttendanceList />
         </TabPanel>
-        <TabPanel value="stats">
+        <TabPanel value="stats" lazy>
           <AttendanceStats />
         </TabPanel>
       </TabPanels>
@@ -18,10 +18,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
 import AttendanceList from '@/features/student/attendance/components/AttendanceList.vue'
 import AttendanceStats from '@/features/student/attendance/components/AttendanceStats.vue'
 
-const activeTab = ref('records')
+const route = useRoute()
+const router = useRouter()
+const activeTab = computed({
+  get: () => (route.query.activeTab as string) || 'records',
+  set: (newTab) => {
+    router.replace({ query: { ...route.query, activeTab: newTab } })
+  }
+})
 </script>

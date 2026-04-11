@@ -18,12 +18,12 @@
           </TabList>
           <TabPanels>
             <!-- 学生标签页 -->
-            <TabPanel value="students">
+            <TabPanel value="students" lazy>
               <StudentManagement ref="studentManagementRef" :class-code="classCode" />
             </TabPanel>
 
             <!-- 实验标签页 -->
-            <TabPanel value="experiments">
+            <TabPanel value="experiments" lazy>
               <ExperimentManagement :class-code="classCode" :class-name="pageTitle" />
             </TabPanel>
           </TabPanels>
@@ -67,7 +67,7 @@ const activeTab = computed<TabValue>({
     return route.query.activeTab as TabValue || 'students'
   },
   set:(newValue) => {
-    router.push({ query: { ...route.query, activeTab: newValue } })
+    router.replace({ query: { ...route.query, activeTab: newValue } })
   }
 })
 </script>
