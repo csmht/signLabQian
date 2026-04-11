@@ -4748,7 +4748,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponsePageResponseClassExperimentDetailResponse",
+                  "$ref": "#/components/schemas/ApiResponsePageResponseClassExperimentListResponse",
                   "description": "分页结果"
                 }
               }
@@ -4789,6 +4789,45 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseClassExperimentMapResponse",
                   "description": "按课程分组的实验详情"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/teacher/experiments/class-experiments/{classExperimentId}/classes": {
+      "get": {
+        "summary": "通过班级实验ID查询绑定的班级编号与名称",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "教师实验管理控制器"
+        ],
+        "parameters": [
+          {
+            "name": "classExperimentId",
+            "in": "path",
+            "description": "班级实验ID",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListObject",
+                  "description": "班级编号与名称列表"
                 }
               }
             }
@@ -7730,7 +7769,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponsePageResponseClassExperimentDetailResponse",
+                  "$ref": "#/components/schemas/ApiResponsePageResponseClassExperimentListResponse",
                   "description": "分页结果"
                 }
               }
@@ -8176,31 +8215,6 @@
           },
           "data": {
             "$ref": "#/components/schemas/WeChatBindResponse",
-            "description": "响应数据"
-          }
-        }
-      },
-      "MapString": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string"
-          }
-        }
-      },
-      "ApiResponseMapString": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "description": "响应状态码"
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息"
-          },
-          "data": {
-            "$ref": "#/components/schemas/MapString",
             "description": "响应数据"
           }
         }
@@ -10197,52 +10211,6 @@
           "courseId",
           "classCodes"
         ]
-      },
-      "stats": {
-        "type": "object",
-        "properties": {
-          "classStudentCount": {
-            "type": "integer"
-          },
-          "crossClassAttendeeCount": {
-            "type": "integer"
-          },
-          "attendedCount": {
-            "type": "integer"
-          },
-          "attendanceRate": {
-            "type": "number"
-          },
-          "totalStudents": {
-            "type": "integer"
-          }
-        }
-      },
-      "data": {
-        "type": "object",
-        "properties": {
-          "studentCode": {
-            "type": "string"
-          },
-          "studentName": {
-            "type": "string"
-          },
-          "classCode": {
-            "type": "string"
-          },
-          "className": {
-            "type": "null"
-          },
-          "studentType": {
-            "type": "string"
-          },
-          "attendanceTime": {
-            "type": "string"
-          },
-          "attendanceStatus": {
-            "type": "integer"
-          }
-        }
       },
       "ApiResponseMapObject": {
         "type": "object",
@@ -12966,6 +12934,75 @@
           }
         }
       },
+      "ClassExperimentListResponse": {
+        "type": "object",
+        "properties": {
+          "classExperimentId": {
+            "type": "integer",
+            "description": "班级实验ID",
+            "format": "int64"
+          },
+          "classCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "班级编号列表（合班上课时返回多个）"
+          },
+          "classNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "班级名称列表（合班上课时返回多个）"
+          },
+          "isMergedClass": {
+            "type": "boolean",
+            "description": "是否为合班上课"
+          },
+          "courseId": {
+            "type": "string",
+            "description": "课程ID"
+          },
+          "courseName": {
+            "type": "string",
+            "description": "课程名称"
+          },
+          "experimentId": {
+            "type": "integer",
+            "description": "实验ID",
+            "format": "int64"
+          },
+          "experimentName": {
+            "type": "string",
+            "description": "实验名称"
+          },
+          "courseTime": {
+            "type": "string",
+            "description": "上课时间（例如：8:00-14:00）"
+          },
+          "startTime": {
+            "type": "string",
+            "description": "实验开始时间"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "实验结束时间"
+          },
+          "experimentLocation": {
+            "type": "string",
+            "description": "实验地点"
+          },
+          "userName": {
+            "type": "string",
+            "description": "授课老师用户名"
+          },
+          "teacherName": {
+            "type": "string",
+            "description": "授课老师姓名"
+          }
+        }
+      },
       "ApiResponseClassroomQuizStatisticsResponse": {
         "type": "object",
         "properties": {
@@ -12980,6 +13017,39 @@
           "data": {
             "$ref": "#/components/schemas/ClassroomQuizStatisticsResponse",
             "description": "响应数据"
+          }
+        }
+      },
+      "PageResponseClassExperimentListResponse": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "integer",
+            "description": "当前页码",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "description": "每页条数",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "description": "总记录数",
+            "format": "int64"
+          },
+          "pages": {
+            "type": "integer",
+            "description": "总页数",
+            "format": "int64"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassExperimentListResponse",
+              "description": "教师端/管理员端班级实验列表响应\n不返回兼容单班级场景的 classCode、className 字段"
+            },
+            "description": "数据列表"
           }
         }
       },
@@ -13010,6 +13080,23 @@
           "correctAnswer": {
             "type": "string",
             "description": "正确答案"
+          }
+        }
+      },
+      "ApiResponsePageResponseClassExperimentListResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseClassExperimentListResponse",
+            "description": "响应数据"
           }
         }
       },
@@ -13080,79 +13167,6 @@
           },
           "data": {
             "$ref": "#/components/schemas/StudentClassroomQuizDetailResponse",
-            "description": "响应数据"
-          }
-        }
-      },
-      "ClassroomQuiz": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "主键ID",
-            "format": "int64"
-          },
-          "classExperimentId": {
-            "type": "integer",
-            "description": "班级实验ID",
-            "format": "int64"
-          },
-          "procedureTopicId": {
-            "type": "integer",
-            "description": "题库配置ID",
-            "format": "int64"
-          },
-          "quizTitle": {
-            "type": "string",
-            "description": "小测标题"
-          },
-          "quizDescription": {
-            "type": "string",
-            "description": "小测描述"
-          },
-          "quizTimeLimit": {
-            "type": "integer",
-            "description": "答题时间限制（分钟）"
-          },
-          "status": {
-            "type": "integer",
-            "description": "状态:0-未开始,1-进行中,2-已结束"
-          },
-          "startTime": {
-            "type": "string",
-            "description": "开始时间"
-          },
-          "endTime": {
-            "type": "string",
-            "description": "结束时间"
-          },
-          "createdBy": {
-            "type": "string",
-            "description": "创建者(教师用户名)"
-          },
-          "createdTime": {
-            "type": "string",
-            "description": "创建时间"
-          }
-        }
-      },
-      "ApiResponseListClassroomQuiz": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "description": "响应状态码"
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ClassroomQuiz",
-              "description": "课堂小测实体\n记录教师在课堂中发起的临时小测活动"
-            },
             "description": "响应数据"
           }
         }
@@ -13286,6 +13300,27 @@
           "durationMinutes": {
             "type": "integer",
             "description": "步骤持续时间(分钟)"
+          }
+        }
+      },
+      "ApiResponseListObject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {}
+            },
+            "description": "响应数据"
           }
         }
       },
