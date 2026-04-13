@@ -11,7 +11,6 @@
       :options="classOptions"
       option-label="label"
       option-value="value"
-      placeholder="选择班级"
       class="w-48"
     />
   </div>
@@ -28,14 +27,14 @@
     <TabPanels>
       <!-- 签到管理 -->
       <TabPanel value="attendance" lazy>
-        <AttendanceTab v-if="activeTab === 'attendance'" :class-experiment-id="classExperimentId" />
+        <AttendanceTab v-if="activeTab === 'attendance'" :class-experiment-id="classExperimentId" :class-code="effectiveClassCode" />
       </TabPanel>
 
       <!-- 学生批改 -->
       <TabPanel value="grading" lazy>
         <GradingTab
-          v-if="selectedClassCode && classExperimentId && courseId && experimentId && activeTab === 'grading'"
-          :class-code="selectedClassCode"
+          v-if="effectiveClassCode && classExperimentId && courseId && experimentId && activeTab === 'grading'"
+          :class-code="effectiveClassCode"
           :class-experiment-id="classExperimentId"
           :course-id="courseId"
           :experiment-id="experimentId"
@@ -45,23 +44,23 @@
 
       <!-- 步骤列表 -->
       <TabPanel value="procedures" lazy>
-        <ProcedureListTab v-if="experimentId && selectedClassCode && activeTab === 'procedures'"
-          :experiment-id="experimentId" :class-experiment-id="classExperimentId" :class-code="selectedClassCode" />
+        <ProcedureListTab v-if="experimentId && effectiveClassCode && activeTab === 'procedures'"
+          :experiment-id="experimentId" :class-experiment-id="classExperimentId" :class-code="effectiveClassCode" />
       </TabPanel>
 
       <!-- 延长记录 -->
       <TabPanel value="extensions" lazy>
         <ExtensionRecordsTab v-if="experimentId && activeTab === 'extensions'"
-          :experiment-id="experimentId" :class-experiment-id="classExperimentId" :class-code="selectedClassCode" />
+          :experiment-id="experimentId" :class-experiment-id="classExperimentId" :class-code="effectiveClassCode" />
       </TabPanel>
 
       <!-- 步骤统计 -->
       <TabPanel value="statistics" lazy>
         <StatisticsTab
-          v-if="classExperimentId && experimentId && selectedClassCode && activeTab === 'statistics'"
+          v-if="classExperimentId && experimentId && effectiveClassCode && activeTab === 'statistics'"
           :class-experiment-id="classExperimentId"
           :experiment-id="experimentId"
-          :class-code="selectedClassCode"
+          :class-code="effectiveClassCode"
         />
       </TabPanel>
 
@@ -69,7 +68,7 @@
       <TabPanel value="quiz" lazy>
         <ClassroomQuizTab
           v-if="classExperimentId && activeTab === 'quiz'"
-          :class-code="selectedClassCode"
+          :class-code="effectiveClassCode"
           :class-experiment-id="classExperimentId"
         />
       </TabPanel>
@@ -78,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Select from 'primevue/select'
 import { useQueryClassExperimentClasses } from '@/features/teacher/experiment/attendance/hooks/useQueryClassExperimentClasses'
@@ -118,21 +117,41 @@ const courseId = route.query.courseId ? String(route.query.courseId) : undefined
 // 获取该班级实验绑定的班级列表
 const { data: classes } = useQueryClassExperimentClasses(classExperimentId)
 
-// 班级下拉选项
-const classOptions = computed(() =>
-  (classes.value ?? []).map((c) => ({
+// "全部班级"的哨兵值（不能用空字符串，PrimeVue 会视为未选中）
+const ALL_CLASSES = '__ALL__'
+
+// 班级下拉选项，首项为"全部班级"
+const classOptions = computed(() => [
+  { label: '全部班级', value: ALL_CLASSES },
+  ...(classes.value ?? []).map((c) => ({
     label: c.className,
     value: c.classCode,
   })),
-)
+])
 
-// 选中的班级，默认第一个
-const selectedClassCode = ref<string>('')
-watchEffect(() => {
-  if (!selectedClassCode.value && classes.value?.length) {
-    selectedClassCode.value = classes.value[0]!.classCode
-  }
+// 选中的班级（用于 Select v-model），持久化到 URL query 中以跨 tab 保持
+const selectedClassCode = computed({
+  get: () => {
+    const queryClassCode = route.query.classCode as string | undefined
+    if (queryClassCode) return queryClassCode
+    // 仅一个班级时自动选中
+    if (classes.value?.length === 1) return classes.value[0]!.classCode
+    return ALL_CLASSES
+  },
+  set: (newClassCode) => {
+    router.replace({
+      query: {
+        ...route.query,
+        classCode: newClassCode === ALL_CLASSES ? undefined : newClassCode,
+      },
+    })
+  },
 })
+
+// 实际传给子组件的 classCode，全部班级时为 undefined
+const effectiveClassCode = computed(() =>
+  selectedClassCode.value === ALL_CLASSES ? undefined : selectedClassCode.value,
+)
 
 const activeTab = computed({
   get: () => {

@@ -1,17 +1,7 @@
 <template>
   <div class="space-y-4">
-    <!-- 班级筛选 + 发布签到 -->
-    <div class="flex items-center gap-4 justify-end">
-      <Select
-        v-if="classes?.length && classes.length > 1"
-        v-model="selectedClassCode"
-        :options="classOptions"
-        option-label="label"
-        option-value="value"
-        placeholder="全部班级"
-        show-clear
-        class="w-48"
-      />
+    <!-- 发布签到 -->
+    <div class="flex justify-end">
       <Button
         label="发布签到"
         icon="pi pi-qrcode"
@@ -72,11 +62,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
-import Select from 'primevue/select'
 import ProgressSpinner from 'primevue/progressspinner'
 import type { StudentAttendanceInfo, AttendanceListResponse } from '@/core/api/generated'
 import { useQueryAttendanceListByClassExperimentId } from '@/features/teacher/experiment/attendance/hooks/useQueryAttendanceList'
-import { useQueryClassExperimentClasses } from '@/features/teacher/experiment/attendance/hooks/useQueryClassExperimentClasses'
 import { useUpdateAttendanceSuccess } from '@/features/teacher/experiment/attendance/hooks/useMutateAttendanceUpdate'
 import { ATTENDANCE_STATUS } from '@/features/shared/constants'
 import PublishAttendanceDialog from './PublishAttendanceDialog.vue'
@@ -84,6 +72,7 @@ import AttendanceTableCard from './AttendanceTableCard.vue'
 
 interface Props {
   classExperimentId: number
+  classCode?: string
 }
 
 const props = defineProps<Props>()
@@ -91,24 +80,11 @@ const props = defineProps<Props>()
 const publishDialogVisible = ref(false)
 const confirm = useConfirm()
 
-// 查询该班级实验绑定的班级列表
-const { data: classes } = useQueryClassExperimentClasses(props.classExperimentId)
-
-// 选中的班级（用于筛选签到列表）
-const selectedClassCode = ref<string | undefined>(undefined)
-
-// 班级下拉选项
-const classOptions = computed(() =>
-  (classes.value ?? []).map((c) => ({
-    label: c.className,
-    value: c.classCode,
-  })),
-)
-
-// 签到列表查询，传入选中的 classCode
+// 签到列表查询，使用父组件传入的 classCode
+const classCodeRef = computed(() => props.classCode || undefined)
 const attendanceList = useQueryAttendanceListByClassExperimentId(
   props.classExperimentId,
-  selectedClassCode,
+  classCodeRef,
 )
 
 const updateMutation = useUpdateAttendanceSuccess()

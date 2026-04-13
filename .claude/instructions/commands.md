@@ -19,7 +19,8 @@ pnpm typecheck    # 类型检查
 
 修改项目后的验证流程：
 
-1. 评估可能影响的模块
-2. 使用 Playwright MCP 验证功能是否正常
-3. 出现 bug 时，使用 Playwright MCP 复现并调试
-4. 找出病因修复，并再次验证
+1. **任务开始前**运行 `pnpm typecheck` 确立错误边界，只关注本次引入的类型错误
+2. 评估可能影响的模块
+3. 使用 Playwright MCP 验证功能是否正常
+4. 出现 bug 时，使用 Playwright MCP 复现并调试
+5. 找出病因修复，并再次验证
