@@ -12,6 +12,12 @@ disable-model-invocation: true
 
 本技能使用 `playwright-cli`（全局已安装）对项目进行实际浏览器测试。
 
+## 开始测试前：查询经验文件
+
+**每次测试前，先查询 [learnings.md](learnings.md) 了解已知经验**。
+
+该文件包含经验索引和历史记录，可帮助你复用已有模式，避免重复踩坑。
+
 ## 测试全流程
 
 每次测试会话遵循以下完整流程：**环境准备 → 测试执行 → 环境清理**
@@ -60,6 +66,8 @@ playwright-cli open http://localhost:5174/signlab/login --persistent --headed
 
 执行 checkpoints.md 中的待验证项或用户指定的测试任务（见下方各章节）。
 
+**遇到困难时**：先查询 [learnings.md](learnings.md) 中是否有相关经验记录。
+
 ### 步骤 4：环境清理（关闭浏览器 + 停止服务器）
 
 **测试完成后必须执行清理**：
@@ -78,8 +86,20 @@ playwright-cli close
 
 ### 步骤 5：更新检查点和经验
 
-1. 将 checkpoints.md 中已验证的项标记为 `[x]`
-2. 遇到的坑追加到 learnings.md
+**每次测试会话结束时必须执行**：
+
+1. 回顾本次测试中的发现（新流程、新陷阱、新定位模式等）
+2. 在 `experiences/` 目录下创建新的经验文件，或更新现有文件
+3. 在 [learnings.md](learnings.md) 的经验文件列表中注册：文件名、主题概要、日期
+4. 将已验证的检查点标记为 `[x]`（在 `checkpoints.md` 中）
+
+**经验文件组织**：
+- `learnings.md`：经验索引（文件位置 + 概要），不存储详细内容
+- `experiences/*.md`：按主题分文件存储详细经验
+
+**不要将经验内容直接写在本文件中**。本文件只说明流程和规范，具体经验一律存入 `experiences/` 目录。
+
+这确保每次测试都在前人经验基础上进行，减少重复踩坑和无效 token 消耗。
 
 ## 登录
 
@@ -222,6 +242,24 @@ playwright-cli click <选项ref>
 playwright-cli fill <ref> "内容" --submit
 ```
 
+### 数据收集步骤表单（2026-04-15 更新）
+
+**测试数据收集步骤的误差范围配置**：
+
+1. 导航到实验编辑页：`/signlab/teacher/experiments/[experimentId]/edit`
+2. 点击"添加步骤" → 选择"数据收集"
+3. 填写步骤描述、选择数据类型（关键数据/表格数据）
+4. 展开"附加选项" → 找到"误差范围"输入框
+5. 误差范围输入框特征：
+   - `role="spinbutton"`
+   - placeholder: "用于数值类答案的判分，允许的相对误差百分比"
+   - 提示语："设置数值答案允许的相对误差百分比（如：10 表示±10% 的误差）"
+
+**判分逻辑**：
+- 公式：|学生答案 - 正确答案| / |正确答案| ≤ tolerance / 100
+- 示例：tolerance=10，正确答案=100，则学生答案在 90~110 范围内都正确
+- 特殊情况：正确答案为 0 时，要求精确匹配（避免除以 0）
+
 ## 调试技巧
 
 ### 控制台和网络
@@ -301,14 +339,17 @@ playwright-cli close              # 关闭浏览器
 playwright-cli delete-data        # （可选）清除持久化数据
 ```
 
-## 经验积累（learnings.md）
+## 经验积累
 
-测试过程中遇到的坑和解决方案会持续积累在 [learnings.md](.claude/skills/test-app/learnings.md) 中。
+**查询经验**：遇到问题时先查询 [learnings.md](learnings.md)，其中包含经验索引和指向详细文档的链接。
 
-**每次测试会话结束时，必须执行以下更新流程**：
+**每次测试会话结束时，必须执行**：
 
-1. 回顾本次测试中遇到的意外情况（定位困难、操作失败、非预期行为）
-2. 如果发现了新的经验模式，将其追加到 `learnings.md` 对应分类下
+1. 回顾本次测试中的发现（新流程、新陷阱、新定位模式等）
+2. 在 `experiences/` 目录下创建新的经验文件，或更新现有文件
+3. 在 [learnings.md](learnings.md) 的经验文件列表中注册：文件名、主题概要、日期
+
+**不要将经验内容直接写在本文件中**。本文件只说明流程和规范，具体经验一律存入 `experiences/` 目录，并在 `learnings.md` 中注册索引。
 3. 如果经验模式涉及页面结构或组件变化，同步更新本 SKILL.md 中的相关章节
 
 这确保每次测试都在前人经验基础上进行，减少重复踩坑和无效 token 消耗。
@@ -319,3 +360,18 @@ playwright-cli delete-data        # （可选）清除持久化数据
 - **等待加载**：动态数据可能需要等待，使用 `playwright-cli snapshot` 等待页面稳定后再操作
 - **侧边栏菜单**：必须先展开父级再点击子菜单，或直接用 URL 跳转（更可靠）
 - **TabManager**：项目使用标签页管理系统，详情页可能在新 tab 中打开
+
+## 固定流程与模式
+
+具体经验已整理至 `experiences/` 目录，请在 [learnings.md](learnings.md) 中查询索引。
+
+### 截图固定命令
+
+```bash
+# 全页截图
+playwright-cli screenshot --filename=debug.png
+
+# 元素截图（需要先 snapshot 获取 ref）
+playwright-cli snapshot
+playwright-cli screenshot e123 --filename=element.png
+```

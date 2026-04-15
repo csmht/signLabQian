@@ -1,49 +1,34 @@
 # 测试经验积累
 
-本文件记录测试过程中积累的经验，避免重复踩坑。每次测试会话结束后按分类追加。
+**本文件是经验索引** - 详细经验按主题分文件存储于 `experiences/` 目录
 
-## 环境与启动
+---
 
-### 2026-04-13: 端口冲突与项目验证
-- **问题**：5173 端口被其他项目（CRM 系统）占用，访问 `/signlab/login` 显示 404 和 base URL 不匹配提示
-- **解决**：使用 `pnpm dev --port 5174`，测试 URL 改为 `http://localhost:5174/signlab/`
-- **教训**：启动前必须 `curl` 检查端口，且通过 `document.title` 验证运行的是本项目（"广工大实验教学系统"）
-- **清理**：测试完成后必须关闭由本次会话启动的 dev server，避免残留进程
+## 经验文件列表
 
-### 2026-04-13: 有头浏览器参数
-- **用法**：`playwright-cli open <url> --persistent --headed`
-- `--persistent`：状态持久化，auth 数据跨会话保留
-- `--headed`：显示浏览器窗口，方便观察
+| 文件 | 主题概要 | 创建日期 |
+|------|----------|----------|
+| [data-collection-tolerance.md](experiences/data-collection-tolerance.md) | 数据收集步骤误差范围配置、判分公式、UI 特征 | 2026-04-15 |
+| [playwright-locator-patterns.md](experiences/playwright-locator-patterns.md) | Playwright 元素定位模式、PrimeVue role 映射、常见陷阱 | 2026-04-15 |
+| [experiment-management-flow.md](experiences/experiment-management-flow.md) | 实验管理测试流程：创建课程→实验→编辑步骤 | 2026-04-15 |
 
-## 登录
+---
 
-### 2026-04-13: 登录流程已验证
-- 登录页 URL：`http://localhost:5174/signlab/login`
-- 页面标题：广工大实验教学系统
-- 输入框和按钮 ref 不固定，每次需要 snapshot 获取
-- 登录成功后自动跳转到 `/signlab/teacher/overview/`
-- Auth 状态保存：`playwright-cli state-save newlab-auth.json`
+## 查询指引
 
-## 导航
+遇到问题时，根据主题查看对应文件。新发现的经验按上表格式注册新行。
 
-### 2026-04-13: 侧边栏菜单交互
-- 侧边栏为可折叠结构，父级菜单需要先点击展开
-- 展开后子菜单的 ref 才会出现在 snapshot 中
-- **更可靠的方式**：直接用 `playwright-cli goto <URL>` 跳转，避免依赖 snapshot ref
+---
 
-### 2026-04-13: 概览页结构
-- 顶部 tabs：今日实验（默认选中）、按日期筛选、按班级、按实验
-- 三个统计卡片：课程总数、实验总数、班级总数
-- 每个卡片下展示最近 5 条记录，点击可跳转详情
+## 历史记录
 
-## 表单与组件
+### 环境与端口
+- **测试端口**: `5174`
+- **验证方式**: `curl` 检查端口 + `document.title` 验证项目
 
-<!-- 在此追加表单相关的经验 -->
+### 登录
+- **登录页**: `/signlab/login`
+- **Auth 保存**: `playwright-cli state-save newlab-auth.json`
 
-## 常见陷阱
-
-<!-- 在此追加踩坑经验 -->
-
-## 性能优化
-
-<!-- 在此追加减少 token 消耗的经验 -->
+### 导航
+- **侧边栏**: 可折叠结构，建议直接用 URL 跳转
