@@ -4826,7 +4826,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListObject",
+                  "$ref": "#/components/schemas/ApiResponseListClassCodeNameResponse",
                   "description": "班级编号与名称列表"
                 }
               }
@@ -7138,7 +7138,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateTopicProcedureRequest24",
+                "$ref": "#/components/schemas/UpdateTopicProcedureRequest23",
                 "description": "修改题库练习请求"
               }
             }
@@ -8854,6 +8854,19 @@
           }
         }
       },
+      "FillBlankRemarkDTO": {
+        "type": "object",
+        "properties": {
+          "fillBlanks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataField",
+              "description": "数据收集字段\n用于替代 Map<String, String> 结构（数据收集字段）\nKey: 字段名，Value: 字段值"
+            },
+            "description": "填空数据列表（字段名 + 值 + 误差）"
+          }
+        }
+      },
       "BatchBindClassesToExperimentResponse": {
         "type": "object",
         "properties": {
@@ -8888,6 +8901,54 @@
               "description": "班级结果内部类"
             },
             "description": "失败的班级列表"
+          }
+        }
+      },
+      "TableRemarkDTO": {
+        "type": "object",
+        "properties": {
+          "tableRowHeaders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "表格行表头"
+          },
+          "tableColumnHeaders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "表格列表头"
+          },
+          "tableCellAnswers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableCellAnswer",
+              "description": "表格单元格答案\n用于替代 Map<String, String> 结构（表格答案）\nKey: 单元格位置，Value: 答案值"
+            },
+            "description": "表格单元格答案列表（坐标 + 值 + 误差）"
+          },
+          "columnTolerances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColumnTolerance",
+              "description": "表格列级误差\n用于替代 Map<String, Double> 结构（列级误差映射）\nKey: 列名，Value: 误差百分比"
+            },
+            "description": "列级误差列表（列名 + 误差百分比）"
+          }
+        }
+      },
+      "ColumnTolerance": {
+        "type": "object",
+        "properties": {
+          "columnName": {
+            "type": "string",
+            "description": "列名（如 \"A\"、\"B\"）"
+          },
+          "tolerance": {
+            "type": "number",
+            "description": "列级误差百分比（单位：%）\n示例：5 表示允许±5%的相对误差"
           }
         }
       },
@@ -10652,11 +10713,15 @@
           },
           "type": {
             "type": "integer",
-            "description": "数据收集类型（1-关键数据，2-表格数据）"
+            "description": "数据收集类型（1-关键数据，2-表格数据，3-文件）"
           },
-          "remark": {
-            "type": "string",
-            "description": "数据描述"
+          "fillBlankRemark": {
+            "$ref": "#/components/schemas/FillBlankRemarkDTO",
+            "description": "填空类型数据描述（type=1时返回）"
+          },
+          "tableRemark": {
+            "$ref": "#/components/schemas/TableRemarkDTO",
+            "description": "表格类型数据描述（type=2时返回）"
           },
           "needPhoto": {
             "type": "boolean",
@@ -10700,7 +10765,7 @@
           },
           "correctAnswer": {
             "type": "string",
-            "description": "正确答案（仅在当前时间超过步骤答题时间后才返回）\n格式：JSON字符串，包含fillBlankCorrectAnswer和tableCellCorrectAnswer"
+            "description": "正确答案"
           },
           "tolerance": {
             "type": "number",
@@ -10960,11 +11025,15 @@
           },
           "type": {
             "type": "integer",
-            "description": "数据收集类型（1-关键数据，2-表格数据）"
+            "description": "数据收集类型（1-关键数据，2-表格数据，3-文件）"
           },
-          "remark": {
-            "type": "string",
-            "description": "数据描述"
+          "fillBlankRemark": {
+            "$ref": "#/components/schemas/FillBlankRemarkDTO",
+            "description": "填空类型数据描述（type=1时返回）"
+          },
+          "tableRemark": {
+            "$ref": "#/components/schemas/TableRemarkDTO",
+            "description": "表格类型数据描述（type=2时返回）"
           },
           "needPhoto": {
             "type": "boolean",
@@ -10990,14 +11059,10 @@
             },
             "description": "表格答案列表"
           },
-          "correctAnswer": {
-            "type": "string",
-            "description": "正确答案（JSON格式）"
-          },
           "photos": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AttachmentInfo8",
+              "$ref": "#/components/schemas/AttachmentInfo",
               "description": "附件信息"
             },
             "description": "提交的照片文件列表"
@@ -11005,14 +11070,22 @@
           "documents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AttachmentInfo8",
+              "$ref": "#/components/schemas/AttachmentInfo",
               "description": "附件信息"
             },
             "description": "提交的文档文件列表"
+          },
+          "correctAnswer": {
+            "type": "string",
+            "description": "正确答案"
+          },
+          "tolerance": {
+            "type": "number",
+            "description": "误差范围（用于数值类答案的判分）"
           }
         }
       },
-      "TopicItem9": {
+      "TopicItem8": {
         "type": "object",
         "properties": {
           "id": {
@@ -11058,7 +11131,7 @@
           }
         }
       },
-      "TopicDetail10": {
+      "TopicDetail9": {
         "type": "object",
         "properties": {
           "topicId": {
@@ -11125,19 +11198,19 @@
             "description": "步骤分数占比"
           },
           "videoDetail": {
-            "$ref": "#/components/schemas/VideoDetail11",
+            "$ref": "#/components/schemas/VideoDetail10",
             "description": "视频详情（类型1）"
           },
           "dataCollectionDetail": {
-            "$ref": "#/components/schemas/DataCollectionDetail12",
+            "$ref": "#/components/schemas/DataCollectionDetail11",
             "description": "数据收集详情（类型2）"
           },
           "topicDetail": {
-            "$ref": "#/components/schemas/TopicDetail13",
+            "$ref": "#/components/schemas/TopicDetail12",
             "description": "题库详情（类型3）"
           },
           "timedQuizDetail": {
-            "$ref": "#/components/schemas/TimedQuizDetail14",
+            "$ref": "#/components/schemas/TimedQuizDetail13",
             "description": "限时答题详情（类型5）"
           }
         }
@@ -11301,7 +11374,7 @@
           }
         }
       },
-      "VideoDetail11": {
+      "VideoDetail10": {
         "type": "object",
         "properties": {
           "id": {
@@ -11460,7 +11533,7 @@
           }
         }
       },
-      "DataCollectionDetail12": {
+      "DataCollectionDetail11": {
         "type": "object",
         "properties": {
           "id": {
@@ -11470,11 +11543,15 @@
           },
           "type": {
             "type": "integer",
-            "description": "数据收集类型（1-关键数据，2-表格数据）"
+            "description": "数据收集类型（1-关键数据，2-表格数据，3-文件）"
           },
-          "remark": {
-            "type": "string",
-            "description": "数据描述"
+          "fillBlankRemark": {
+            "$ref": "#/components/schemas/FillBlankRemarkDTO",
+            "description": "填空类型数据描述（type=1时返回）"
+          },
+          "tableRemark": {
+            "$ref": "#/components/schemas/TableRemarkDTO",
+            "description": "表格类型数据描述（type=2时返回）"
           },
           "needPhoto": {
             "type": "boolean",
@@ -11545,7 +11622,7 @@
           }
         }
       },
-      "TopicItem15": {
+      "TopicItem14": {
         "type": "object",
         "properties": {
           "id": {
@@ -11591,7 +11668,7 @@
           }
         }
       },
-      "TopicDetail16": {
+      "TopicDetail15": {
         "type": "object",
         "properties": {
           "id": {
@@ -11614,7 +11691,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicItem15",
+              "$ref": "#/components/schemas/TopicItem14",
               "description": "题目项（带答案）"
             },
             "description": "题目列表（带答案）"
@@ -11642,7 +11719,7 @@
             "description": "步骤分数占比"
           },
           "topicDetail": {
-            "$ref": "#/components/schemas/TopicDetail16",
+            "$ref": "#/components/schemas/TopicDetail15",
             "description": "题库详情"
           },
           "submissionTime": {
@@ -11680,7 +11757,7 @@
           }
         }
       },
-      "TopicItem17": {
+      "TopicItem16": {
         "type": "object",
         "properties": {
           "id": {
@@ -11726,7 +11803,7 @@
           }
         }
       },
-      "TimedQuizDetail18": {
+      "TimedQuizDetail17": {
         "type": "object",
         "properties": {
           "id": {
@@ -11753,7 +11830,7 @@
           "tags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo19",
+              "$ref": "#/components/schemas/TagInfo18",
               "description": "标签信息"
             },
             "description": "标签限制列表（随机模式有效）"
@@ -11765,7 +11842,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicItem17",
+              "$ref": "#/components/schemas/TopicItem16",
               "description": "题目项（带答案）"
             },
             "description": "题目列表（带答案，仅非随机模式有效）"
@@ -11793,7 +11870,7 @@
             "description": "步骤分数占比"
           },
           "timedQuizDetail": {
-            "$ref": "#/components/schemas/TimedQuizDetail18",
+            "$ref": "#/components/schemas/TimedQuizDetail17",
             "description": "限时答题详情"
           },
           "submissionTime": {
@@ -12018,45 +12095,6 @@
           }
         }
       },
-      "AttachmentInfo8": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "附件ID",
-            "format": "int64"
-          },
-          "fileType": {
-            "type": "integer",
-            "description": "文件类型（1-照片，2-文档）"
-          },
-          "fileFormat": {
-            "type": "string",
-            "description": "文件格式"
-          },
-          "originalFileName": {
-            "type": "string",
-            "description": "原始文件名"
-          },
-          "fileSize": {
-            "type": "integer",
-            "description": "文件大小（字节）",
-            "format": "int64"
-          },
-          "remark": {
-            "type": "string",
-            "description": "文件备注"
-          },
-          "createTime": {
-            "type": "string",
-            "description": "创建时间"
-          },
-          "downloadKey": {
-            "type": "string",
-            "description": "文件下载密钥"
-          }
-        }
-      },
       "ApiResponseBoolean": {
         "type": "object",
         "properties": {
@@ -12260,7 +12298,7 @@
           }
         }
       },
-      "TagInfo19": {
+      "TagInfo18": {
         "type": "object",
         "properties": {
           "id": {
@@ -12324,7 +12362,7 @@
           }
         }
       },
-      "TopicItem20": {
+      "TopicItem19": {
         "type": "object",
         "properties": {
           "id": {
@@ -12371,7 +12409,7 @@
           }
         }
       },
-      "TimedQuizDetail14": {
+      "TimedQuizDetail13": {
         "type": "object",
         "properties": {
           "id": {
@@ -12403,7 +12441,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicItem20",
+              "$ref": "#/components/schemas/TopicItem19",
               "description": "题目项（不含答案）"
             },
             "description": "题目列表（不含答案）"
@@ -13053,7 +13091,7 @@
           }
         }
       },
-      "TopicDetail21": {
+      "TopicDetail20": {
         "type": "object",
         "properties": {
           "id": {
@@ -13147,7 +13185,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail10",
+              "$ref": "#/components/schemas/TopicDetail9",
               "description": "题目详情"
             },
             "description": "题目详情列表"
@@ -13278,8 +13316,12 @@
             "description": "表格单元格答案列表，当dataType=2时使用，只对数字类型单元格进行自动判分。每个单元格可单独配置tolerance属性（百分比，单位：%），优先级最高"
           },
           "tableColumnTolerances": {
-            "$ref": "#/components/schemas/MapDouble",
-            "description": "表格列级误差映射（可选，列名→误差百分比，单位：%），同一列所有单元格共享该误差配置，优先级低于单元格级误差，高于步骤级误差"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColumnTolerance",
+              "description": "表格列级误差\n用于替代 Map<String, Double> 结构（列级误差映射）\nKey: 列名，Value: 误差百分比"
+            },
+            "description": "表格列级误差列表（可选），同一列所有单元格共享该误差配置，优先级低于单元格级误差，高于步骤级误差"
           },
           "tolerance": {
             "type": "number",
@@ -13300,27 +13342,6 @@
           "durationMinutes": {
             "type": "integer",
             "description": "步骤持续时间(分钟)"
-          }
-        }
-      },
-      "ApiResponseListObject": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "description": "响应状态码"
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {}
-            },
-            "description": "响应数据"
           }
         }
       },
@@ -13473,8 +13494,12 @@
             "description": "表格单元格答案列表，当dataType=2时使用，只对数字类型单元格进行自动判分。每个单元格可单独配置tolerance属性（百分比，单位：%），优先级最高"
           },
           "tableColumnTolerances": {
-            "$ref": "#/components/schemas/MapDouble",
-            "description": "表格列级误差映射（可选，列名→误差百分比，单位：%），同一列所有单元格共享该误差配置，优先级低于单元格级误差，高于步骤级误差"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColumnTolerance",
+              "description": "表格列级误差\n用于替代 Map<String, Double> 结构（列级误差映射）\nKey: 列名，Value: 误差百分比"
+            },
+            "description": "表格列级误差列表（可选），同一列所有单元格共享该误差配置，优先级低于单元格级误差，高于步骤级误差"
           },
           "tolerance": {
             "type": "number",
@@ -13495,6 +13520,19 @@
           "durationMinutes": {
             "type": "integer",
             "description": "步骤持续时间(分钟)"
+          }
+        }
+      },
+      "ClassCodeNameResponse": {
+        "type": "object",
+        "properties": {
+          "classCode": {
+            "type": "string",
+            "description": "班级编号"
+          },
+          "className": {
+            "type": "string",
+            "description": "班级名称"
           }
         }
       },
@@ -13554,6 +13592,27 @@
           "durationMinutes": {
             "type": "integer",
             "description": "步骤持续时间(分钟)"
+          }
+        }
+      },
+      "ApiResponseListClassCodeNameResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassCodeNameResponse",
+              "description": "班级编号与名称响应"
+            },
+            "description": "响应数据"
           }
         }
       },
@@ -13655,8 +13714,12 @@
             "description": "表格单元格答案列表，当dataType=2时使用，只对数字类型单元格进行自动判分。每个单元格可单独配置tolerance属性（百分比，单位：%），优先级最高"
           },
           "tableColumnTolerances": {
-            "$ref": "#/components/schemas/MapDouble",
-            "description": "表格列级误差映射（可选，列名→误差百分比，单位：%），同一列所有单元格共享该误差配置，优先级低于单元格级误差，高于步骤级误差"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColumnTolerance",
+              "description": "表格列级误差\n用于替代 Map<String, Double> 结构（列级误差映射）\nKey: 列名，Value: 误差百分比"
+            },
+            "description": "表格列级误差列表（可选），同一列所有单元格共享该误差配置，优先级低于单元格级误差，高于步骤级误差"
           },
           "tolerance": {
             "type": "number",
@@ -13936,7 +13999,7 @@
           }
         }
       },
-      "TopicDetail22": {
+      "TopicDetail21": {
         "type": "object",
         "properties": {
           "id": {
@@ -14036,9 +14099,13 @@
             "description": "数据收集类型（1-关键数据，2-表格数据）（类型2时有效）",
             "format": "int64"
           },
-          "dataRemark": {
-            "type": "string",
-            "description": "数据描述（类型2时有效）"
+          "fillBlankRemark": {
+            "$ref": "#/components/schemas/FillBlankRemarkDTO",
+            "description": "填空类型数据描述（类型2且 dataCollectionType=1 时有效）"
+          },
+          "tableRemark": {
+            "$ref": "#/components/schemas/TableRemarkDTO",
+            "description": "表格类型数据描述（类型2且 dataCollectionType=2 时有效）"
           },
           "dataNeedPhoto": {
             "type": "boolean",
@@ -14068,7 +14135,7 @@
           "topicTags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo23",
+              "$ref": "#/components/schemas/TagInfo22",
               "description": "标签信息"
             },
             "description": "标签限制列表（类型3、随机模式时有效）"
@@ -14087,7 +14154,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail21",
+              "$ref": "#/components/schemas/TopicDetail20",
               "description": "题目详情"
             },
             "description": "题目详情列表（类型3、非随机模式时有效）"
@@ -14112,7 +14179,7 @@
           "timedQuizTags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo23",
+              "$ref": "#/components/schemas/TagInfo22",
               "description": "标签信息"
             },
             "description": "标签限制列表（类型5、随机模式时有效）"
@@ -14323,14 +14390,6 @@
           "data": {
             "$ref": "#/components/schemas/PageResponseStudentProcedureExtension",
             "description": "响应数据"
-          }
-        }
-      },
-      "MapDouble": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "number"
           }
         }
       },
@@ -14826,7 +14885,7 @@
           }
         }
       },
-      "UpdateTopicProcedureRequest24": {
+      "UpdateTopicProcedureRequest23": {
         "type": "object",
         "properties": {
           "procedureId": {
@@ -14942,9 +15001,13 @@
             "description": "数据收集类型（1-关键数据，2-表格数据）",
             "format": "int64"
           },
-          "dataRemark": {
-            "type": "string",
-            "description": "数据描述"
+          "fillBlankRemark": {
+            "$ref": "#/components/schemas/FillBlankRemarkDTO",
+            "description": "填空类型数据描述（dataCollectionType=1 时有效）"
+          },
+          "tableRemark": {
+            "$ref": "#/components/schemas/TableRemarkDTO",
+            "description": "表格类型数据描述（dataCollectionType=2 时有效）"
           },
           "dataNeedPhoto": {
             "type": "boolean",
@@ -15027,7 +15090,7 @@
           }
         }
       },
-      "TagInfo23": {
+      "TagInfo22": {
         "type": "object",
         "properties": {
           "id": {
@@ -15106,7 +15169,7 @@
           "topicTags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo23",
+              "$ref": "#/components/schemas/TagInfo22",
               "description": "标签信息"
             },
             "description": "标签限制列表（类型3、随机模式时有效）"
@@ -15125,7 +15188,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail21",
+              "$ref": "#/components/schemas/TopicDetail20",
               "description": "题目详情"
             },
             "description": "题目详情列表（类型3、非随机模式时有效）"
@@ -15150,7 +15213,7 @@
           "timedQuizTags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo23",
+              "$ref": "#/components/schemas/TagInfo22",
               "description": "标签信息"
             },
             "description": "标签限制列表（类型5、随机模式时有效）"
@@ -15203,7 +15266,7 @@
           }
         }
       },
-      "TopicDetail13": {
+      "TopicDetail12": {
         "type": "object",
         "properties": {
           "id": {
@@ -15226,7 +15289,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicItem20",
+              "$ref": "#/components/schemas/TopicItem19",
               "description": "题目项（不含答案）"
             },
             "description": "题目列表（不含答案）"
@@ -15367,9 +15430,13 @@
             "description": "数据收集类型（1-关键数据，2-表格数据）（类型2时有效）",
             "format": "int64"
           },
-          "dataRemark": {
-            "type": "string",
-            "description": "数据描述（类型2时有效）"
+          "fillBlankRemark": {
+            "$ref": "#/components/schemas/FillBlankRemarkDTO",
+            "description": "填空类型数据描述（类型2且 dataCollectionType=1 时有效）"
+          },
+          "tableRemark": {
+            "$ref": "#/components/schemas/TableRemarkDTO",
+            "description": "表格类型数据描述（类型2且 dataCollectionType=2 时有效）"
           },
           "dataNeedPhoto": {
             "type": "boolean",
@@ -15394,7 +15461,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail22",
+              "$ref": "#/components/schemas/TopicDetail21",
               "description": "题目详情"
             },
             "description": "题目列表（类型3时有效）"
@@ -15402,7 +15469,7 @@
           "timedQuizTopics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail22",
+              "$ref": "#/components/schemas/TopicDetail21",
               "description": "题目详情"
             },
             "description": "限时答题题目列表（类型5时有效）"

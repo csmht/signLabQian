@@ -29,39 +29,6 @@ export interface DataCollectionSubmitParams {
   attachments?: File
 }
 
-/**
- * remark 字段中的配置结构（关键数据类型）
- */
-interface KeyDataRemarkConfig {
-  dataFields?: string[]
-}
-
-/**
- * remark 字段中的配置结构（表格数据类型）
- * 支持两种字段名格式：
- * - tableRowHeaders / tableColumnHeaders（教师端创建时使用）
- * - rowHeaders / columnHeaders（兼容旧格式）
- */
-interface TableDataRemarkConfig {
-  rowHeaders?: string[]
-  columnHeaders?: string[]
-  tableRowHeaders?: string[]
-  tableColumnHeaders?: string[]
-}
-
-/**
- * 检查对象是否有 fillBlankAnswers 字段（已内联使用）
- */
-// function hasFillBlankAnswers(_obj: unknown): boolean {
-//   return false
-// }
-
-/**
- * 检查对象是否有 tableCellAnswers 字段（已内联使用）
- */
-// function hasTableCellAnswers(_obj: unknown): boolean {
-//   return false
-// }
 
 /**
  * 将 FillBlankAnswer 数组转换为 Record
@@ -110,10 +77,10 @@ export function recordToTableCellAnswers(record: Record<string, string>): TableC
 }
 
 /**
- * 从 DataCollectionDetail 或 DataCollectionDetail1 转换为表单数据
+ * 从 DataCollectionDetail 转换为表单数据
  *
- * 学生端 API 返回的 detail 只有 remark 字段（包含 JSON 配置）
- * 已完成的提交会有 fillBlankAnswers/tableCellAnswers 字段
+ * 新结构直接提供 fillBlankRemark / tableRemark，无需 JSON.parse
+ * 已完成的提交会有 fillBlankAnswers / tableCellAnswers 字段
  */
 export function dataCollectionToFormData(detail?: DataCollectionDetail | null): {
   dataFields: Record<string, string>
@@ -123,59 +90,33 @@ export function dataCollectionToFormData(detail?: DataCollectionDetail | null): 
     answers: Record<string, string>
   }
 } {
-  // 处理关键数据字段
-  // 优先使用 fillBlankAnswers（已完成的提交），否则从 remark 解析
   let dataFields: Record<string, string> = {}
+  let tableData = { rowHeaders: [] as string[], columnHeaders: [] as string[], answers: {} as Record<string, string> }
 
-  // 使用类型守卫检查是否有 fillBlankAnswers 字段
-  const hasFillBlank = detail && 'fillBlankAnswers' in detail && Array.isArray(detail.fillBlankAnswers)
-  if (hasFillBlank) {
+  if (!detail) return { dataFields, tableData }
+
+  // type=1（填空类型）：优先使用已提交答案，否则从 fillBlankRemark 获取字段配置
+  if (detail.fillBlankRemark?.fillBlanks) {
+    dataFields = fillBlankAnswersToRecord(detail.fillBlankRemark.fillBlanks)
+  }
+  // 已完成的提交覆盖为实际答案
+  if (Array.isArray(detail.fillBlankAnswers) && detail.fillBlankAnswers.length > 0) {
     dataFields = fillBlankAnswersToRecord(detail.fillBlankAnswers)
   }
 
-  // 如果没有 fillBlankAnswers，从 remark 解析 dataFields 配置
-  if (Object.keys(dataFields).length === 0 && detail?.remark) {
-    try {
-      const config = JSON.parse(detail.remark) as KeyDataRemarkConfig
-      if (config.dataFields) {
-        // 将字段名数组转换为 Record（值为空字符串，等待用户填写）
-        dataFields = config.dataFields.reduce((acc, field) => {
-          acc[field] = ''
-          return acc
-        }, {} as Record<string, string>)
-      }
-    } catch (error) {
-      console.warn('[dataCollectionToFormData] 解析 dataFields 配置失败:', error, { remark: detail.remark })
+  // type=2（表格类型）：从 tableRemark 获取表头配置
+  const { tableRemark } = detail
+  if (tableRemark?.tableRowHeaders && tableRemark?.tableColumnHeaders) {
+    tableData = {
+      rowHeaders: tableRemark.tableRowHeaders,
+      columnHeaders: tableRemark.tableColumnHeaders,
+      answers: {},
     }
   }
-
-  // 处理表格数据
-  let tableData = { rowHeaders: [] as string[], columnHeaders: [] as string[], answers: {} as Record<string, string> }
-
-  // 使用类型守卫检查是否有 tableCellAnswers 字段
-  const hasTableCell = detail && 'tableCellAnswers' in detail && Array.isArray(detail.tableCellAnswers)
-  if (hasTableCell) {
+  // 已完成的提交覆盖为实际答案
+  if (Array.isArray(detail.tableCellAnswers) && detail.tableCellAnswers.length > 0) {
     const answers = tableCellAnswersToRecord(detail.tableCellAnswers)
     tableData = parseTableConfig(answers)
-  }
-
-  // 如果没有 tableCellAnswers，从 remark 解析表格配置
-  if (Object.keys(tableData.answers).length === 0 && detail?.remark) {
-    try {
-      const config = JSON.parse(detail.remark) as TableDataRemarkConfig
-      // 支持两种字段名格式：tableRowHeaders/tableColumnHeaders 和 rowHeaders/columnHeaders
-      const rowHeaders = config.tableRowHeaders ?? config.rowHeaders
-      const columnHeaders = config.tableColumnHeaders ?? config.columnHeaders
-      if (rowHeaders && columnHeaders) {
-        tableData = {
-          rowHeaders,
-          columnHeaders,
-          answers: {},
-        }
-      }
-    } catch (error) {
-      console.warn('[dataCollectionToFormData] 解析表格配置失败:', error, { remark: detail.remark })
-    }
   }
 
   return { dataFields, tableData }
