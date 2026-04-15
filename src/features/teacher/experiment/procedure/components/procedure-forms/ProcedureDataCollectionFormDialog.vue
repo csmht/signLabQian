@@ -52,11 +52,11 @@
               :minFractionDigits="0"
               :maxFractionDigits="10"
               class="w-full"
-              placeholder="用于数值类答案的判分，允许的误差范围"
+              placeholder="用于数值类答案的判分，允许的相对误差百分比"
             />
             <p class="text-xs text-slate-500 mt-1">
               <i class="pi pi-info-circle mr-1"></i>
-              设置数值答案允许的误差范围（如：±0.1）
+              设置数值答案允许的相对误差百分比（如：10 表示±10% 的误差）
             </p>
           </div>
 

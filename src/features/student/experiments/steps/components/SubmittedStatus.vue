@@ -270,12 +270,12 @@ const tolerance = computed<number | undefined>(() => {
 // 格式化正确答案显示（带误差范围）
 function formatCorrectAnswer(answer: string): string {
   if (tolerance.value !== undefined) {
-    return `${answer} (±${tolerance.value})`
+    return `${answer} (±${tolerance.value}%)`
   }
   return answer
 }
 
-// 判断答案是否正确（支持误差范围）
+// 判断答案是否正确（支持百分比误差范围）
 function isAnswerCorrect(fieldName: string): boolean {
   const studentAnswer = submittedData.value.fillBlankAnswers[fieldName]
   const correctAnswer = correctAnswerMap.value[fieldName]
@@ -287,7 +287,13 @@ function isAnswerCorrect(fieldName: string): boolean {
     const studentNum = parseFloat(studentAnswer.trim())
     const correctNum = parseFloat(correctAnswer.trim())
     if (!isNaN(studentNum) && !isNaN(correctNum)) {
-      return Math.abs(studentNum - correctNum) <= toleranceValue
+      // 正确答案为 0 时，要求精确匹配
+      if (correctNum === 0) {
+        return studentNum === 0
+      }
+      // 百分比误差计算公式：|学生答案 - 正确答案| / |正确答案| ≤ tolerance / 100
+      const relativeError = Math.abs(studentNum - correctNum) / Math.abs(correctNum)
+      return relativeError <= toleranceValue / 100
     }
   }
 
@@ -295,7 +301,7 @@ function isAnswerCorrect(fieldName: string): boolean {
   return studentAnswer.trim() === correctAnswer.trim()
 }
 
-// 判断表格单元格答案是否正确（支持误差范围）
+// 判断表格单元格答案是否正确（支持百分比误差范围）
 function isTableCellCorrect(cellPosition: string): boolean {
   const studentAnswer = submittedData.value.tableCellAnswers[cellPosition]
   const correctAnswer = correctAnswerMap.value[cellPosition]
@@ -307,7 +313,13 @@ function isTableCellCorrect(cellPosition: string): boolean {
     const studentNum = parseFloat(studentAnswer.trim())
     const correctNum = parseFloat(correctAnswer.trim())
     if (!isNaN(studentNum) && !isNaN(correctNum)) {
-      return Math.abs(studentNum - correctNum) <= toleranceValue
+      // 正确答案为 0 时，要求精确匹配
+      if (correctNum === 0) {
+        return studentNum === 0
+      }
+      // 百分比误差计算公式：|学生答案 - 正确答案| / |正确答案| ≤ tolerance / 100
+      const relativeError = Math.abs(studentNum - correctNum) / Math.abs(correctNum)
+      return relativeError <= toleranceValue / 100
     }
   }
 
