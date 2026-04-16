@@ -31,7 +31,9 @@
     "primeicons": "^7.0.0",
     "primevue": "^4.5.4",
     "qrcode.vue": "^3.8.0",
-    "vue": "^3.5.24"
+    "vue": "^3.5.24",
+    "vxe-pc-ui": "^4.13.23",
+    "vxe-table": "^4.18.12"
   },
   "devDependencies": {
     "@hey-api/client-axios": "^0.9.1",

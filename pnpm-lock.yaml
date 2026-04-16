@@ -35,6 +35,12 @@ importers:
       vue:
         specifier: ^3.5.24
         version: 3.5.27(typescript@5.9.3)
+      vxe-pc-ui:
+        specifier: ^4.13.23
+        version: 4.13.23(vue@3.5.27(typescript@5.9.3))
+      vxe-table:
+        specifier: ^4.18.12
+        version: 4.18.12(vue@3.5.27(typescript@5.9.3))
     devDependencies:
       '@hey-api/client-axios':
         specifier: ^0.9.1
@@ -712,6 +718,11 @@ packages:
     peerDependencies:
       vue: ^3.5.0
 
+  '@vxe-ui/core@4.4.4':
+    resolution: {integrity: sha512-vC7vRHZYApHnQrdMfTdPKAbaGY74lnLaH/2GTujtPdFP4CDp9nM9BwHMzm2nMJOg7sa9RYczI3Pd13zpTNxcCw==}
+    peerDependencies:
+      vue: ^3.2.0
+
   acorn@8.15.0:
     resolution: {integrity: sha512-NZyJarBfL7nWwIq+FDL6Zp/yHEhePMNnnJ0y3qfieCrmNvYct8uvtiV41UvlSe6apAfk0fY1FbWx+NwfmpvtTg==}
     engines: {node: '>=0.4.0'}
@@ -832,6 +843,9 @@ packages:
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
+
+  dom-zindex@1.0.6:
+    resolution: {integrity: sha512-FKWIhiU96bi3xpP9ewRMgANsoVmMUBnMnmpCT6dPMZOunVYJQmJhSRruoI0XSPoHeIif3kyEuiHbFrOJwEJaEA==}
 
   dotenv@17.3.1:
     resolution: {integrity: sha512-IO8C/dzEb6O3F9/twg6ZLXz164a2fhTnEWb95H23Dm4OuN+92NmEAlTrupP9VW6Jm3sO26tQlqyvyi4CsnY9GA==}
@@ -1383,6 +1397,12 @@ packages:
       typescript:
         optional: true
 
+  vxe-pc-ui@4.13.23:
+    resolution: {integrity: sha512-FRicMKRas/qod0L3j4WUCb/R6rmKGGC18NlWccFspHY+nTvxa9mcgjGAAnIkOGd8OBXexEvCYKAadS5Bc1bAUA==}
+
+  vxe-table@4.18.12:
+    resolution: {integrity: sha512-FjcM/YWV5ytStY8lUR+wTQ26rtvuEugf1om8qyApVVyVVIaEixYwM7ufrcK0s4nUKiDcUVRE06OTDt0dz4kGXA==}
+
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
@@ -1393,6 +1413,9 @@ packages:
   wsl-utils@0.3.1:
     resolution: {integrity: sha512-g/eziiSUNBSsdDJtCLB8bdYEUMj4jR7AGeUo96p/3dTafgjHhpF4RiCFPiRILwjQoDXx5MqkBr4fwWtR3Ky4Wg==}
     engines: {node: '>=20'}
+
+  xe-utils@4.0.4:
+    resolution: {integrity: sha512-1IUuTZRHa5w88Y3kEf0O4Y/99O0hIdh5o8EXqmgqyhY3MaT1xWZgS5iuD7pys6v+9JrJOzECb07+6gxRahDsyw==}
 
   y18n@5.0.8:
     resolution: {integrity: sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==}
@@ -1899,6 +1922,12 @@ snapshots:
     dependencies:
       vue: 3.5.27(typescript@5.9.3)
 
+  '@vxe-ui/core@4.4.4(vue@3.5.27(typescript@5.9.3))':
+    dependencies:
+      dom-zindex: 1.0.6
+      vue: 3.5.27(typescript@5.9.3)
+      xe-utils: 4.0.4
+
   acorn@8.15.0: {}
 
   alien-signals@3.1.2: {}
@@ -2005,6 +2034,8 @@ snapshots:
   destr@2.0.5: {}
 
   detect-libc@2.1.2: {}
+
+  dom-zindex@1.0.6: {}
 
   dotenv@17.3.1: {}
 
@@ -2525,6 +2556,18 @@ snapshots:
     optionalDependencies:
       typescript: 5.9.3
 
+  vxe-pc-ui@4.13.23(vue@3.5.27(typescript@5.9.3)):
+    dependencies:
+      '@vxe-ui/core': 4.4.4(vue@3.5.27(typescript@5.9.3))
+    transitivePeerDependencies:
+      - vue
+
+  vxe-table@4.18.12(vue@3.5.27(typescript@5.9.3)):
+    dependencies:
+      vxe-pc-ui: 4.13.23(vue@3.5.27(typescript@5.9.3))
+    transitivePeerDependencies:
+      - vue
+
   webpack-virtual-modules@0.6.2: {}
 
   wrap-ansi@9.0.2:
@@ -2537,6 +2580,8 @@ snapshots:
     dependencies:
       is-wsl: 3.1.0
       powershell-utils: 0.1.0
+
+  xe-utils@4.0.4: {}
 
   y18n@5.0.8: {}
 

@@ -56,7 +56,7 @@ const PRIMEVUE_OPTIMIZE_DEPS = [
 export default defineConfig(({ mode }) => {
   // 加载环境变量
   const env = loadEnv(mode, process.cwd(), '');
-
+  console.log(env.VITE_PROXY_PREFIX, env.VITE_PROXY_TARGET);
   return {
     base: env.VITE_PREFIX_PATH || '/',
     plugins: [
@@ -84,7 +84,7 @@ export default defineConfig(({ mode }) => {
       sourcemap: mode === 'development',
     },
     optimizeDeps: {
-      include: [...PRIMEVUE_OPTIMIZE_DEPS],
+      include: [...PRIMEVUE_OPTIMIZE_DEPS, 'vxe-table', 'vxe-pc-ui'],
     },
     server: {
       proxy: {
