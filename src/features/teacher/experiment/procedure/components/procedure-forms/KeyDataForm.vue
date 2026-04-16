@@ -16,8 +16,7 @@
             <div v-if="dataFieldsList.length > 0" class="flex items-center gap-2 text-xs text-slate-500 px-1">
               <span class="flex-1">数据名称</span>
               <span class="flex-1">正确答案</span>
-              <span class="w-24">误差(%)</span>
-              <span class="w-10"></span>
+              <span class="flex-1">误差(%)</span>
             </div>
             <!-- 数据字段列表 -->
             <div
@@ -43,7 +42,7 @@
                 :min="0"
                 :minFractionDigits="0"
                 :maxFractionDigits="10"
-                class="w-24"
+                class="flex-1"
                 @input="syncToJson"
               />
               <Button

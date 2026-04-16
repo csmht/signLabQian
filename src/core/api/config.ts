@@ -11,6 +11,7 @@ type PublicRoute = keyof RouteNamedMap & ("/" | "/login");
 export const baseURL = import.meta.env.DEV
   ? import.meta.env.VITE_PROXY_PREFIX
   : import.meta.env.VITE_BACK_API;
+console.log("API Base URL:", baseURL);
 /**
  * 创建 axios 实例
  */
