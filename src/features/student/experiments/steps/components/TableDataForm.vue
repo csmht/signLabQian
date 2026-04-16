@@ -11,45 +11,41 @@
 
     <!-- 表格编辑器 -->
     <div v-else class="overflow-x-auto border border-slate-200 rounded">
-      <table class="min-w-full divide-y divide-slate-200">
-        <thead class="bg-slate-50">
-          <tr>
-            <!-- 左上角空单元格 -->
-            <th class="px-4 py-2 text-center text-xs font-medium text-slate-500 uppercase tracking-wider bg-slate-100 border-b border-r border-slate-200">
-              行 \ 列
-            </th>
-            <!-- 列表头 -->
-            <th
-              v-for="(col, colIndex) in columnHeaders"
-              :key="colIndex"
-              class="px-4 py-2 text-left text-xs font-medium text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200"
-            >
-              {{ col || '(未命名)' }}
-            </th>
-          </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-slate-200">
-          <tr v-for="(row, rowIndex) in rowHeaders" :key="rowIndex">
-            <!-- 行表头 -->
-            <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-slate-700 bg-slate-50 border-r border-slate-200">
-              {{ row || '(未命名)' }}
-            </td>
-            <!-- 数据单元格 -->
-            <td
-              v-for="(_, colIndex) in columnHeaders"
-              :key="colIndex"
-              class="px-2 py-2"
-            >
-              <InputText
-                :model-value="modelValue[`${rowIndex}-${colIndex}`] ?? ''"
-                placeholder="请输入"
-                class="w-full"
-                @update:model-value="(val) => val !== undefined && updateCell(rowIndex, colIndex, val)"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div
+        class="grid min-w-full"
+        :style="{ gridTemplateColumns: `100px repeat(${columnHeaders.length}, minmax(100px, 1fr))` }"
+      >
+        <!-- 左上角 -->
+        <div class="px-4 py-2 text-center text-xs font-medium text-slate-500 uppercase tracking-wider bg-slate-100 border-b border-r border-slate-200 flex items-center justify-center">
+          行 \ 列
+        </div>
+        <!-- 列表头 -->
+        <div
+          v-for="(col, colIndex) in columnHeaders"
+          :key="colIndex"
+          class="px-4 py-2 text-left text-xs font-medium text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200 flex items-center"
+        >
+          {{ col || '(未命名)' }}
+        </div>
+        <!-- 数据行 -->
+        <template v-for="(row, rowIndex) in rowHeaders" :key="rowIndex">
+          <div class="px-4 py-2 whitespace-nowrap text-sm font-medium text-slate-700 bg-slate-50 border-b border-r border-slate-200 flex items-center">
+            {{ row || '(未命名)' }}
+          </div>
+          <div
+            v-for="(_, colIndex) in columnHeaders"
+            :key="colIndex"
+            class="px-2 py-2 border-b border-slate-200"
+          >
+            <InputText
+              :model-value="modelValue[`${rowIndex}-${colIndex}`] ?? ''"
+              placeholder="请输入"
+              class="w-full"
+              @update:model-value="(val) => val !== undefined && updateCell(rowIndex, colIndex, val)"
+            />
+          </div>
+        </template>
+      </div>
     </div>
   </div>
 </template>
