@@ -45,12 +45,14 @@ export function fillBlankAnswersToRecord(answers?: FillBlankAnswer[] | null): Re
 
 /**
  * 将 TableCellAnswer 数组转换为 Record
+ * key 格式为 "rowIndex-columnIndex"（如 "0-0", "1-2"）
  */
 export function tableCellAnswersToRecord(answers?: TableCellAnswer[] | null): Record<string, string> {
   if (!answers || !Array.isArray(answers)) return {}
   return answers.reduce((acc, item) => {
-    if (item.cellPosition) {
-      acc[item.cellPosition] = item.value ?? ''
+    if (item.rowIndex != null && item.columnIndex != null) {
+      const key = `${item.rowIndex}-${item.columnIndex}`
+      acc[key] = item.value ?? ''
     }
     return acc
   }, {} as Record<string, string>)
@@ -68,12 +70,17 @@ export function recordToFillBlankAnswers(record: Record<string, string>): FillBl
 
 /**
  * 将 Record 转换为 TableCellAnswer 数组
+ * key 格式为 "rowIndex-columnIndex"，解析为 rowIndex + columnIndex 字段
  */
 export function recordToTableCellAnswers(record: Record<string, string>): TableCellAnswer[] {
-  return Object.entries(record).map(([cellPosition, value]) => ({
-    cellPosition,
-    value,
-  }))
+  return Object.entries(record).map(([key, value]) => {
+    const parts = key.split('-')
+    return {
+      rowIndex: Number(parts[0]),
+      columnIndex: Number(parts[1]),
+      value,
+    }
+  })
 }
 
 /**
@@ -115,8 +122,7 @@ export function dataCollectionToFormData(detail?: DataCollectionDetail | null): 
   }
   // 已完成的提交覆盖为实际答案
   if (Array.isArray(detail.tableCellAnswers) && detail.tableCellAnswers.length > 0) {
-    const answers = tableCellAnswersToRecord(detail.tableCellAnswers)
-    tableData = parseTableConfig(answers)
+    tableData.answers = tableCellAnswersToRecord(detail.tableCellAnswers)
   }
 
   return { dataFields, tableData }

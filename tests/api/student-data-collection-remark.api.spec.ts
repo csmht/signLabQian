@@ -137,12 +137,12 @@ test.describe("学生端数据收集 remark 重构 API 验证", () => {
         tableRowHeaders: ["Trial1", "Trial2"],
         tableColumnHeaders: ["Force", "Distance"],
         tableCellAnswers: [
-          { cellPosition: "Trial1-Force", value: "10" },
-          { cellPosition: "Trial1-Distance", value: "2.5" },
-          { cellPosition: "Trial2-Force", value: "15", tolerance: 5 },
-          { cellPosition: "Trial2-Distance", value: "3.0" },
+          { rowIndex: 0, columnIndex: 0, value: "10" },
+          { rowIndex: 0, columnIndex: 1, value: "2.5" },
+          { rowIndex: 1, columnIndex: 0, value: "15", tolerance: 5 },
+          { rowIndex: 1, columnIndex: 1, value: "3.0" },
         ],
-        tableColumnTolerances: [{ columnName: "Distance", tolerance: 8 }],
+        tableColumnTolerances: [{ columnIndex: 1, tolerance: 8 }],
         tolerance: 3,
         needPhoto: false,
         needDoc: false,
@@ -183,14 +183,14 @@ test.describe("学生端数据收集 remark 重构 API 验证", () => {
 
     // tableCellAnswers 现在是 TableCellAnswer[] 数组
     const cellAnswers = tr.tableCellAnswers!;
-    expect(cellAnswers.find(c => c.cellPosition === "Trial1-Force")?.value).toBe("10");
-    expect(cellAnswers.find(c => c.cellPosition === "Trial2-Force")?.value).toBe("15");
+    expect(cellAnswers.find(c => c.rowIndex === 0 && c.columnIndex === 0)?.value).toBe("10");
+    expect(cellAnswers.find(c => c.rowIndex === 1 && c.columnIndex === 0)?.value).toBe("15");
     // tolerance 已合并到 tableCellAnswers 每个元素中
-    expect(cellAnswers.find(c => c.cellPosition === "Trial2-Force")?.tolerance).toBe(5);
+    expect(cellAnswers.find(c => c.rowIndex === 1 && c.columnIndex === 0)?.tolerance).toBe(5);
 
-    // columnTolerances 现在是 ColumnTolerance[] 数组
+    // columnTolerances 现在是 ColumnTolerance[] 数组（使用 columnIndex）
     const colTol = tr.columnTolerances!;
-    expect(colTol.find(c => c.columnName === "Distance")?.tolerance).toBe(8);
+    expect(colTol.find(c => c.columnIndex === 1)?.tolerance).toBe(8);
 
     expect(dcd!.fillBlankRemark).toBeNull();
 

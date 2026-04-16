@@ -20,8 +20,8 @@
             </th>
             <!-- 列表头 -->
             <th
-              v-for="col in columnHeaders"
-              :key="col"
+              v-for="(col, colIndex) in columnHeaders"
+              :key="colIndex"
               class="px-4 py-2 text-left text-xs font-medium text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200"
             >
               {{ col || '(未命名)' }}
@@ -29,22 +29,22 @@
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-slate-200">
-          <tr v-for="row in rowHeaders" :key="row">
+          <tr v-for="(row, rowIndex) in rowHeaders" :key="rowIndex">
             <!-- 行表头 -->
             <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-slate-700 bg-slate-50 border-r border-slate-200">
               {{ row || '(未命名)' }}
             </td>
             <!-- 数据单元格 -->
             <td
-              v-for="col in columnHeaders"
-              :key="`${row}-${col}`"
+              v-for="(_, colIndex) in columnHeaders"
+              :key="colIndex"
               class="px-2 py-2"
             >
               <InputText
-                :model-value="modelValue[`${row}-${col}`] ?? ''"
+                :model-value="modelValue[`${rowIndex}-${colIndex}`] ?? ''"
                 placeholder="请输入"
                 class="w-full"
-                @update:model-value="(val) => val !== undefined && updateCell(row, col, val)"
+                @update:model-value="(val) => val !== undefined && updateCell(rowIndex, colIndex, val)"
               />
             </td>
           </tr>
@@ -67,8 +67,8 @@ const props = defineProps<Props>()
 const modelValue = defineModel<Record<string, string>>({ required: true })
 
 // 更新单元格答案
-function updateCell(row: string, col: string, value: string) {
-  const key = `${row}-${col}`
+function updateCell(rowIndex: number, colIndex: number, value: string) {
+  const key = `${rowIndex}-${colIndex}`
   if (value) {
     modelValue.value[key] = value
   } else {
@@ -83,9 +83,9 @@ watch(
   [() => props.rowHeaders, () => props.columnHeaders],
   ([newRows, newCols]) => {
     const validKeys = new Set<string>()
-    newRows?.forEach((row) => {
-      newCols?.forEach((col) => {
-        validKeys.add(`${row}-${col}`)
+    newRows?.forEach((_, ri) => {
+      newCols?.forEach((_, ci) => {
+        validKeys.add(`${ri}-${ci}`)
       })
     })
 

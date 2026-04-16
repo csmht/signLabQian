@@ -219,10 +219,12 @@ function openEdit(procedure: TeacherProcedureDetailResponse) {
     const answers: Record<string, string> = {}
     const cellTols: Record<string, number> = {}
     for (const cell of tr.tableCellAnswers ?? []) {
-      if (cell.cellPosition) {
-        answers[cell.cellPosition] = cell.value ?? ''
+      // 使用 rowIndex + columnIndex 构建 "rowIndex-columnIndex" key
+      if (cell.rowIndex != null && cell.columnIndex != null) {
+        const key = `${cell.rowIndex}-${cell.columnIndex}`
+        answers[key] = cell.value ?? ''
         if (cell.tolerance != null) {
-          cellTols[cell.cellPosition] = cell.tolerance
+          cellTols[key] = cell.tolerance
         }
       }
     }
@@ -231,8 +233,8 @@ function openEdit(procedure: TeacherProcedureDetailResponse) {
 
     const colTols = tr.columnTolerances ?? []
     const colTolArr = colTols
-      .filter(c => c.columnName && c.tolerance != null)
-      .map(c => ({ columnName: c.columnName!, tolerance: c.tolerance! }))
+      .filter(c => c.columnIndex != null && c.tolerance != null)
+      .map(c => ({ columnIndex: c.columnIndex!, tolerance: c.tolerance! }))
     tableColumnTolerancesStr = colTolArr.length > 0 ? JSON.stringify(colTolArr) : ''
   }
 
@@ -296,6 +298,19 @@ const handleSubmit = async () => {
       toast.add({ severity: 'warn', summary: '提示', detail: '请输入表格行列头', life: 3000 })
       return
     }
+    if (formData.value.dataType === 2) {
+      const rowNames = formData.value.tableRowHeadersStr.split(',').map(h => h.trim()).filter(Boolean)
+      const colNames = formData.value.tableColumnHeadersStr.split(',').map(h => h.trim()).filter(Boolean)
+      const dupRows = rowNames.filter((name, i) => rowNames.indexOf(name) !== i)
+      const dupCols = colNames.filter((name, i) => colNames.indexOf(name) !== i)
+      if (dupRows.length > 0 || dupCols.length > 0) {
+        const details: string[] = []
+        if (dupRows.length > 0) details.push(`行名"${[...new Set(dupRows)].join('、')}"重复`)
+        if (dupCols.length > 0) details.push(`列名"${[...new Set(dupCols)].join('、')}"重复`)
+        toast.add({ severity: 'warn', summary: '提示', detail: details.join('，') + '，名称必须唯一', life: 3000 })
+        return
+      }
+    }
   }
 
   const body: Record<string, unknown> = {
@@ -318,18 +333,21 @@ const handleSubmit = async () => {
       return field
     })
   } else if (formData.value.dataType === 2) {
-    body.tableRowHeaders = parseArray(formData.value.tableRowHeadersStr)
-    body.tableColumnHeaders = parseArray(formData.value.tableColumnHeadersStr)
+    body.tableRowHeaders = formData.value.tableRowHeadersStr ? formData.value.tableRowHeadersStr.split(',') : []
+    body.tableColumnHeaders = formData.value.tableColumnHeadersStr ? formData.value.tableColumnHeadersStr.split(',') : []
     const cellAnswersRecord = parseJson(formData.value.tableCellAnswersStr || '{}')
     const cellTols = formData.value.tableCellTolerancesStr ? parseJson(formData.value.tableCellTolerancesStr) : {}
-    body.tableCellAnswers = Object.entries(cellAnswersRecord).map(([cellPosition, value]) => {
-      const cell: Record<string, unknown> = { cellPosition, value: String(value) }
-      if (cellTols[cellPosition] != null) {
-        cell.tolerance = Number(cellTols[cellPosition])
+    body.tableCellAnswers = Object.entries(cellAnswersRecord).map(([key, value]) => {
+      const parts = key.split('-')
+      const rowIndex = Number(parts[0])
+      const columnIndex = Number(parts[1])
+      const cell: Record<string, unknown> = { rowIndex, columnIndex, value: String(value) }
+      if (cellTols[key] != null) {
+        cell.tolerance = Number(cellTols[key])
       }
       return cell
     })
-    // 列级误差
+    // 列级误差（格式已经是 [{columnIndex, tolerance}]）
     if (formData.value.tableColumnTolerancesStr) {
       try {
         body.tableColumnTolerances = JSON.parse(formData.value.tableColumnTolerancesStr)

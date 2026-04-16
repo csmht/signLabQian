@@ -190,12 +190,12 @@ test.describe("数据收集 remark 重构 API 验证", () => {
         tableRowHeaders: ["实验1", "实验2"],
         tableColumnHeaders: ["温度", "压力"],
         tableCellAnswers: [
-          { cellPosition: "实验1-温度", value: "100" },
-          { cellPosition: "实验1-压力", value: "1.5" },
-          { cellPosition: "实验2-温度", value: "95", tolerance: 3 },
-          { cellPosition: "实验2-压力", value: "1.2" },
+          { rowIndex: 0, columnIndex: 0, value: "100" },
+          { rowIndex: 0, columnIndex: 1, value: "1.5" },
+          { rowIndex: 1, columnIndex: 0, value: "95", tolerance: 3 },
+          { rowIndex: 1, columnIndex: 1, value: "1.2" },
         ],
-        tableColumnTolerances: [{ columnName: "温度", tolerance: 10 }],
+        tableColumnTolerances: [{ columnIndex: 0, tolerance: 10 }],
         tolerance: 8,
         needPhoto: true,
         needDoc: false,
@@ -239,18 +239,18 @@ test.describe("数据收集 remark 重构 API 验证", () => {
     // 单元格答案：现在是 TableCellAnswer[] 数组
     expect(tableRemark.tableCellAnswers).toBeDefined();
     const cellAnswers = tableRemark.tableCellAnswers!;
-    expect(cellAnswers.find(c => c.cellPosition === "实验1-温度")?.value).toBe("100");
-    expect(cellAnswers.find(c => c.cellPosition === "实验1-压力")?.value).toBe("1.5");
-    expect(cellAnswers.find(c => c.cellPosition === "实验2-温度")?.value).toBe("95");
-    expect(cellAnswers.find(c => c.cellPosition === "实验2-压力")?.value).toBe("1.2");
+    expect(cellAnswers.find(c => c.rowIndex === 0 && c.columnIndex === 0)?.value).toBe("100");
+    expect(cellAnswers.find(c => c.rowIndex === 0 && c.columnIndex === 1)?.value).toBe("1.5");
+    expect(cellAnswers.find(c => c.rowIndex === 1 && c.columnIndex === 0)?.value).toBe("95");
+    expect(cellAnswers.find(c => c.rowIndex === 1 && c.columnIndex === 1)?.value).toBe("1.2");
 
     // 单元格级误差：已合并到 tableCellAnswers 每个元素中
-    expect(cellAnswers.find(c => c.cellPosition === "实验2-温度")?.tolerance).toBe(3);
+    expect(cellAnswers.find(c => c.rowIndex === 1 && c.columnIndex === 0)?.tolerance).toBe(3);
 
-    // 列级误差：现在是 ColumnTolerance[] 数组
+    // 列级误差：现在是 ColumnTolerance[] 数组（使用 columnIndex）
     expect(tableRemark.columnTolerances).toBeDefined();
     const columnTolerances = tableRemark.columnTolerances!;
-    expect(columnTolerances.find(c => c.columnName === "温度")?.tolerance).toBe(10);
+    expect(columnTolerances.find(c => c.columnIndex === 0)?.tolerance).toBe(10);
 
     // 步骤级误差
     expect(detail!.tolerance).toBe(8);

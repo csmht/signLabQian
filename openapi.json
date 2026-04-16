@@ -8925,30 +8925,30 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TableCellAnswer",
-              "description": "表格单元格答案\n用于替代 Map<String, String> 结构（表格答案）\nKey: 单元格位置，Value: 答案值"
+              "description": "表格单元格答案\n使用 rowIndex + columnIndex 定位单元格（从 0 开始）"
             },
-            "description": "表格单元格答案列表（坐标 + 值 + 误差）"
+            "description": "表格单元格答案列表（行索引 + 列索引 + 值 + 误差）"
           },
           "columnTolerances": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ColumnTolerance",
-              "description": "表格列级误差\n用于替代 Map<String, Double> 结构（列级误差映射）\nKey: 列名，Value: 误差百分比"
+              "description": "表格列级误差\n使用 columnIndex 定位列（从 0 开始，对应 tableColumnHeaders 数组下标）"
             },
-            "description": "列级误差列表（列名 + 误差百分比）"
+            "description": "列级误差列表（列索引 + 误差百分比）"
           }
         }
       },
       "ColumnTolerance": {
         "type": "object",
         "properties": {
-          "columnName": {
-            "type": "string",
-            "description": "列名（如 \"A\"、\"B\"）"
+          "columnIndex": {
+            "type": "integer",
+            "description": "列索引（从 0 开始，对应 tableColumnHeaders 数组下标）"
           },
           "tolerance": {
             "type": "number",
-            "description": "列级误差百分比（单位：%）\n示例：5 表示允许±5%的相对误差"
+            "description": "列级误差百分比（单位：%），示例：5 表示允许±5%的相对误差"
           }
         }
       },
@@ -10368,7 +10368,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TableCellAnswer",
-              "description": "表格单元格答案\n用于替代 Map<String, String> 结构（表格答案）\nKey: 单元格位置，Value: 答案值"
+              "description": "表格单元格答案\n使用 rowIndex + columnIndex 定位单元格（从 0 开始）"
             },
             "description": "表格答案列表（类型2有效）"
           },
@@ -10473,9 +10473,13 @@
       "TableCellAnswer": {
         "type": "object",
         "properties": {
-          "cellPosition": {
-            "type": "string",
-            "description": "单元格位置（如 A1, B2）"
+          "rowIndex": {
+            "type": "integer",
+            "description": "行索引（从 0 开始，对应 tableRowHeaders 数组下标）"
+          },
+          "columnIndex": {
+            "type": "integer",
+            "description": "列索引（从 0 开始，对应 tableColumnHeaders 数组下标）"
           },
           "value": {
             "type": "string",
@@ -10483,7 +10487,7 @@
           },
           "tolerance": {
             "type": "number",
-            "description": "单元格级误差百分比（可选，覆盖步骤级误差，单位：%）\n示例：5 表示允许±5%的相对误差"
+            "description": "单元格级误差百分比（可选，覆盖列级和步骤级误差，单位：%）"
           }
         }
       },
@@ -10628,7 +10632,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TableCellAnswer",
-              "description": "表格单元格答案\n用于替代 Map<String, String> 结构（表格答案）\nKey: 单元格位置，Value: 答案值"
+              "description": "表格单元格答案\n使用 rowIndex + columnIndex 定位单元格（从 0 开始）"
             },
             "description": "表格答案列表（类型2有效）"
           },
@@ -10743,7 +10747,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TableCellAnswer",
-              "description": "表格单元格答案\n用于替代 Map<String, String> 结构（表格答案）\nKey: 单元格位置，Value: 答案值"
+              "description": "表格单元格答案\n使用 rowIndex + columnIndex 定位单元格（从 0 开始）"
             },
             "description": "表格答案列表"
           },
@@ -11055,7 +11059,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TableCellAnswer",
-              "description": "表格单元格答案\n用于替代 Map<String, String> 结构（表格答案）\nKey: 单元格位置，Value: 答案值"
+              "description": "表格单元格答案\n使用 rowIndex + columnIndex 定位单元格（从 0 开始）"
             },
             "description": "表格答案列表"
           },
@@ -13311,7 +13315,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TableCellAnswer",
-              "description": "表格单元格答案\n用于替代 Map<String, String> 结构（表格答案）\nKey: 单元格位置，Value: 答案值"
+              "description": "表格单元格答案\n使用 rowIndex + columnIndex 定位单元格（从 0 开始）"
             },
             "description": "表格单元格答案列表，当dataType=2时使用，只对数字类型单元格进行自动判分。每个单元格可单独配置tolerance属性（百分比，单位：%），优先级最高"
           },
@@ -13319,7 +13323,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ColumnTolerance",
-              "description": "表格列级误差\n用于替代 Map<String, Double> 结构（列级误差映射）\nKey: 列名，Value: 误差百分比"
+              "description": "表格列级误差\n使用 columnIndex 定位列（从 0 开始，对应 tableColumnHeaders 数组下标）"
             },
             "description": "表格列级误差列表（可选），同一列所有单元格共享该误差配置，优先级低于单元格级误差，高于步骤级误差"
           },
@@ -13489,7 +13493,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TableCellAnswer",
-              "description": "表格单元格答案\n用于替代 Map<String, String> 结构（表格答案）\nKey: 单元格位置，Value: 答案值"
+              "description": "表格单元格答案\n使用 rowIndex + columnIndex 定位单元格（从 0 开始）"
             },
             "description": "表格单元格答案列表，当dataType=2时使用，只对数字类型单元格进行自动判分。每个单元格可单独配置tolerance属性（百分比，单位：%），优先级最高"
           },
@@ -13497,7 +13501,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ColumnTolerance",
-              "description": "表格列级误差\n用于替代 Map<String, Double> 结构（列级误差映射）\nKey: 列名，Value: 误差百分比"
+              "description": "表格列级误差\n使用 columnIndex 定位列（从 0 开始，对应 tableColumnHeaders 数组下标）"
             },
             "description": "表格列级误差列表（可选），同一列所有单元格共享该误差配置，优先级低于单元格级误差，高于步骤级误差"
           },
@@ -13709,7 +13713,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TableCellAnswer",
-              "description": "表格单元格答案\n用于替代 Map<String, String> 结构（表格答案）\nKey: 单元格位置，Value: 答案值"
+              "description": "表格单元格答案\n使用 rowIndex + columnIndex 定位单元格（从 0 开始）"
             },
             "description": "表格单元格答案列表，当dataType=2时使用，只对数字类型单元格进行自动判分。每个单元格可单独配置tolerance属性（百分比，单位：%），优先级最高"
           },
@@ -13717,7 +13721,7 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ColumnTolerance",
-              "description": "表格列级误差\n用于替代 Map<String, Double> 结构（列级误差映射）\nKey: 列名，Value: 误差百分比"
+              "description": "表格列级误差\n使用 columnIndex 定位列（从 0 开始，对应 tableColumnHeaders 数组下标）"
             },
             "description": "表格列级误差列表（可选），同一列所有单元格共享该误差配置，优先级低于单元格级误差，高于步骤级误差"
           },

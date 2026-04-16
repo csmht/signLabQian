@@ -85,8 +85,8 @@
                     行 \ 列
                   </th>
                   <th
-                    v-for="col in tableHeaders.columnHeaders"
-                    :key="col"
+                    v-for="(col, colIndex) in tableHeaders.columnHeaders"
+                    :key="colIndex"
                     class="px-4 py-2 text-left text-xs font-medium text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200"
                   >
                     {{ col || '(未命名)' }}
@@ -94,28 +94,28 @@
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-slate-200">
-                <tr v-for="row in tableHeaders.rowHeaders" :key="row">
+                <tr v-for="(row, rowIndex) in tableHeaders.rowHeaders" :key="rowIndex">
                   <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-slate-700 bg-slate-50 border-r border-slate-200">
                     {{ row || '(未命名)' }}
                   </td>
                   <td
-                    v-for="col in tableHeaders.columnHeaders"
-                    :key="`${row}-${col}`"
+                    v-for="(_, colIndex) in tableHeaders.columnHeaders"
+                    :key="colIndex"
                     class="px-4 py-2 text-sm"
                   >
                     <!-- 学生答案：正确用绿色，错误用红色 -->
                     <span
-                      :class="isTableCellCorrect(`${row}-${col}`) ? 'text-green-600' : 'text-red-600'"
+                      :class="isTableCellCorrect(`${rowIndex}-${colIndex}`) ? 'text-green-600' : 'text-red-600'"
                       class="font-medium"
                     >
-                      {{ submittedData.tableCellAnswers[`${row}-${col}`] || '-' }}
+                      {{ submittedData.tableCellAnswers[`${rowIndex}-${colIndex}`] || '-' }}
                     </span>
                     <!-- 显示正确答案（有误差范围时总是显示，错误时也显示） -->
                     <span
-                      v-if="correctAnswerMap[`${row}-${col}`] && (tolerance !== undefined || !isTableCellCorrect(`${row}-${col}`))"
+                      v-if="correctAnswerMap[`${rowIndex}-${colIndex}`] && (tolerance !== undefined || !isTableCellCorrect(`${rowIndex}-${colIndex}`))"
                       class="text-green-600 ml-1"
                     >
-                      （{{ formatCorrectAnswer(correctAnswerMap[`${row}-${col}`]!) }}）
+                      （{{ formatCorrectAnswer(correctAnswerMap[`${rowIndex}-${colIndex}`]!) }}）
                     </span>
                   </td>
                 </tr>
@@ -172,7 +172,7 @@ import { computed } from 'vue'
 import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
 import { DATA_COLLECTION_TYPE_LABELS } from '@/features/student/experiments/constants'
 import dayjs from 'dayjs'
-import { parseTableConfig, fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/features/student/experiments/utils/dataCollection'
+import { fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/features/student/experiments/utils/dataCollection'
 import type { DataCollectionDetail } from '@/core/api/generated'
 import { baseURL } from '@/core/api/config'
 
@@ -239,9 +239,13 @@ const submittedData = computed(() => {
 // 关键数据字段名列表
 const fieldKeys = computed(() => Object.keys(submittedData.value.fillBlankAnswers))
 
-// 解析表格表头
+// 解析表格表头：从 tableRemark 获取（而非从答案 key 推断）
 const tableHeaders = computed(() => {
-  return parseTableConfig(submittedData.value.tableCellAnswers)
+  const remark = props.dataCollectionDetail?.tableRemark
+  return {
+    rowHeaders: remark?.tableRowHeaders ?? [],
+    columnHeaders: remark?.tableColumnHeaders ?? [],
+  }
 })
 
 // 解析正确答案 JSON
