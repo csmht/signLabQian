@@ -18,6 +18,7 @@
     <KeyDataForm
       v-if="dataType === DATA_COLLECTION_TYPE.KEY_DATA"
       v-model="dataFieldsJson"
+      v-model:tolerances-json="tolerancesJson"
     />
 
     <!-- 表格数据类型 -->
@@ -26,6 +27,8 @@
       v-model:row-headers-str="tableRowHeadersStr"
       v-model:column-headers-str="tableColumnHeadersStr"
       v-model:cell-answers-str="tableCellAnswersStr"
+      v-model:cell-tolerances-str="tableCellTolerancesStr"
+      v-model:column-tolerances-str="tableColumnTolerancesStr"
     />
   </div>
 </template>
@@ -40,7 +43,10 @@ import TableDataForm from './TableDataForm.vue'
 
 const dataType = defineModel<number | null>('dataType', { default: null })
 const dataFieldsJson = defineModel<string>('dataFieldsJson', { default: '' })
+const tolerancesJson = defineModel<string>('tolerancesJson', { default: '' })
 const tableRowHeadersStr = defineModel<string>('tableRowHeadersStr', { default: '' })
 const tableColumnHeadersStr = defineModel<string>('tableColumnHeadersStr', { default: '' })
 const tableCellAnswersStr = defineModel<string>('tableCellAnswersStr', { default: '' })
+const tableCellTolerancesStr = defineModel<string>('tableCellTolerancesStr', { default: '' })
+const tableColumnTolerancesStr = defineModel<string>('tableColumnTolerancesStr', { default: '' })
 </script>

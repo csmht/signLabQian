@@ -35,11 +35,9 @@
       <table class="min-w-full divide-y divide-slate-200">
         <thead class="bg-slate-50">
           <tr>
-            <!-- 左上角空单元格 -->
             <th class="px-2 py-2 text-center text-xs font-medium text-slate-500 bg-slate-100 border-b border-r border-slate-200 w-16">
               行\列
             </th>
-            <!-- 列表头（可编辑） -->
             <th
               v-for="(_, colIndex) in columnHeaders"
               :key="`col-${colIndex}`"
@@ -63,10 +61,31 @@
               </div>
             </th>
           </tr>
+          <!-- 列级误差行 -->
+          <tr class="bg-amber-50">
+            <th class="px-2 py-1 text-center text-xs font-medium text-amber-600 border-b border-r border-slate-200">
+              误差%
+            </th>
+            <th
+              v-for="(_, colIndex) in columnHeaders"
+              :key="`col-tol-${colIndex}`"
+              class="px-2 py-1 border-b border-slate-200"
+            >
+              <InputNumber
+                v-model="columnTolerances[colIndex]"
+                placeholder="列误差"
+                :min="0"
+                :minFractionDigits="0"
+                :maxFractionDigits="10"
+                class="w-full text-xs"
+                input-class="text-xs"
+                @input="syncData"
+              />
+            </th>
+          </tr>
         </thead>
         <tbody class="bg-white divide-y divide-slate-200">
           <tr v-for="(_, rowIndex) in rowHeaders" :key="`row-${rowIndex}`">
-            <!-- 行表头（可编辑） -->
             <td class="px-2 py-2 bg-slate-50 border-r border-slate-200">
               <div class="flex items-center gap-1">
                 <span class="text-xs text-slate-500">{{ rowIndex + 1 }}.</span>
@@ -86,18 +105,29 @@
                 />
               </div>
             </td>
-            <!-- 数据单元格（答案输入） -->
             <td
               v-for="(_, colIndex) in columnHeaders"
               :key="`cell-${rowIndex}-${colIndex}`"
               class="px-2 py-2"
             >
-              <InputText
-                v-model="cellAnswers[getCellKey(rowIndex, colIndex)]"
-                placeholder="参考答案（可选）"
-                class="w-full text-xs"
-                @input="syncData"
-              />
+              <div class="flex items-center gap-1">
+                <InputText
+                  v-model="cellAnswers[getCellKey(rowIndex, colIndex)]"
+                  placeholder="参考答案"
+                  class="flex-1 text-xs"
+                  @input="syncData"
+                />
+                <InputNumber
+                  v-model="cellTolerances[getCellKey(rowIndex, colIndex)]"
+                  placeholder="误差%"
+                  :min="0"
+                  :minFractionDigits="0"
+                  :maxFractionDigits="10"
+                  class="w-16 text-xs"
+                  input-class="text-xs"
+                  @input="syncData"
+                />
+              </div>
             </td>
           </tr>
         </tbody>
@@ -117,9 +147,10 @@
         <strong>提示：</strong>
       </p>
       <ul class="text-xs text-amber-700 mt-1 space-y-1 ml-4">
-        <li>• 点击表格中的"列名"或"行名"可以直接编辑表头</li>
-        <li>• 在单元格中填写参考答案（可选），用于教师判分时参考</li>
-        <li>• 答案不是必填的，可以只填部分关键单元格的答案</li>
+        <li>点击表格中的"列名"或"行名"可以直接编辑表头</li>
+        <li>在单元格中填写参考答案（可选），用于教师判分时参考</li>
+        <li>答案不是必填的，可以只填部分关键单元格的答案</li>
+        <li>误差优先级：单元格级 > 列级 > 步骤级，留空则使用更低优先级</li>
       </ul>
     </div>
 
@@ -133,7 +164,6 @@
       <div class="space-y-4">
         <p class="text-sm text-slate-600">以下是学生填写数据时将看到的表格样式：</p>
 
-        <!-- 学生视角预览 -->
         <div class="overflow-x-auto border border-slate-200 rounded">
           <table class="min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50">
@@ -171,7 +201,6 @@
           </table>
         </div>
 
-        <!-- 答案统计 -->
         <div v-if="filledAnswerCount > 0" class="p-3 bg-green-50 rounded border border-green-200">
           <p class="text-xs text-green-800">
             <i class="pi pi-check-circle mr-1"></i>
@@ -194,6 +223,10 @@ import { ref, computed, watch } from 'vue'
 const rowHeadersStr = defineModel<string>('rowHeadersStr', { default: '' })
 const columnHeadersStr = defineModel<string>('columnHeadersStr', { default: '' })
 const cellAnswersStr = defineModel<string>('cellAnswersStr', { default: '' })
+/** 单元格级误差 JSON: Record<string, number> (cellPosition → tolerance) */
+const cellTolerancesStr = defineModel<string>('cellTolerancesStr', { default: '' })
+/** 列级误差 JSON: [{columnName, tolerance}] */
+const columnTolerancesStr = defineModel<string>('columnTolerancesStr', { default: '' })
 
 // 预览对话框状态
 const showPreview = ref(false)
@@ -202,8 +235,10 @@ const showPreview = ref(false)
 const rowHeaders = ref<string[]>([])
 const columnHeaders = ref<string[]>([])
 const cellAnswers = ref<Record<string, string>>({})
+const cellTolerances = ref<Record<string, number | null>>({})
+const columnTolerances = ref<(number | null)[]>([])
 
-// 获取单元格的 key
+// 获取单元格的 key（内部使用索引）
 const getCellKey = (rowIndex: number, colIndex: number) => `${rowIndex}-${colIndex}`
 
 // 添加行
@@ -215,10 +250,15 @@ const addRow = () => {
 // 删除行
 const removeRow = (index: number) => {
   rowHeaders.value.splice(index, 1)
-  // 清理该行的答案
+  // 清理该行的答案和误差
   Object.keys(cellAnswers.value).forEach(key => {
     if (key.startsWith(`${index}-`)) {
       delete cellAnswers.value[key]
+    }
+  })
+  Object.keys(cellTolerances.value).forEach(key => {
+    if (key.startsWith(`${index}-`)) {
+      delete cellTolerances.value[key]
     }
   })
   syncData()
@@ -227,18 +267,27 @@ const removeRow = (index: number) => {
 // 添加列
 const addColumn = () => {
   columnHeaders.value.push(`列${columnHeaders.value.length + 1}`)
+  columnTolerances.value.push(null)
   syncData()
 }
 
 // 删除列
 const removeColumn = (index: number) => {
   columnHeaders.value.splice(index, 1)
-  // 清理该列的答案
+  columnTolerances.value.splice(index, 1)
+  // 清理该列的答案和误差
   Object.keys(cellAnswers.value).forEach(key => {
     const parts = key.split('-')
     const colIndex = parts[1] ? parseInt(parts[1]) : -1
     if (colIndex === index) {
       delete cellAnswers.value[key]
+    }
+  })
+  Object.keys(cellTolerances.value).forEach(key => {
+    const parts = key.split('-')
+    const colIndex = parts[1] ? parseInt(parts[1]) : -1
+    if (colIndex === index) {
+      delete cellTolerances.value[key]
     }
   })
   syncData()
@@ -250,11 +299,11 @@ const syncData = () => {
   rowHeadersStr.value = rowHeaders.value.filter(h => h.trim()).join(',')
   columnHeadersStr.value = columnHeaders.value.filter(h => h.trim()).join(',')
 
-  // 同步答案：只保存有值的答案
+  // 同步答案和单元格级误差：使用表头名称作为 key
   const answers: Record<string, string> = {}
+  const cellTols: Record<string, number> = {}
   Object.entries(cellAnswers.value).forEach(([key, value]) => {
     if (value && value.trim()) {
-      // 将行列索引转换为表头名称
       const parts = key.split('-')
       const rowIndex = parts[0] ? Number(parts[0]) : -1
       const colIndex = parts[1] ? Number(parts[1]) : -1
@@ -262,12 +311,28 @@ const syncData = () => {
         const rowName = rowHeaders.value[rowIndex]
         const colName = columnHeaders.value[colIndex]
         if (rowName && colName) {
-          answers[`${rowName}-${colName}`] = value
+          const position = `${rowName}-${colName}`
+          answers[position] = value
+          // 单元格级误差
+          const tol = cellTolerances.value[key]
+          if (tol != null) {
+            cellTols[position] = tol
+          }
         }
       }
     }
   })
   cellAnswersStr.value = JSON.stringify(answers)
+  cellTolerancesStr.value = Object.keys(cellTols).length > 0 ? JSON.stringify(cellTols) : ''
+
+  // 同步列级误差
+  const colTols: { columnName: string; tolerance: number }[] = []
+  columnHeaders.value.forEach((colName, colIndex) => {
+    if (colName && columnTolerances.value[colIndex] != null) {
+      colTols.push({ columnName: colName, tolerance: columnTolerances.value[colIndex]! })
+    }
+  })
+  columnTolerancesStr.value = colTols.length > 0 ? JSON.stringify(colTols) : ''
 }
 
 // 从字符串初始化数据
@@ -285,12 +350,32 @@ const initFromStrings = () => {
     columnHeaders.value = []
   }
 
-  // 初始化答案
+  // 解析列级误差
+  const parsedColTols: Record<string, number> = {}
+  if (columnTolerancesStr.value) {
+    try {
+      const arr = JSON.parse(columnTolerancesStr.value) as { columnName: string; tolerance: number }[]
+      for (const item of arr) {
+        parsedColTols[item.columnName] = item.tolerance
+      }
+    } catch { /* ignore */ }
+  }
+  columnTolerances.value = columnHeaders.value.map(col => parsedColTols[col] ?? null)
+
+  // 解析答案和单元格级误差
   cellAnswers.value = {}
+  cellTolerances.value = {}
+
+  const parsedCellTols: Record<string, number> = {}
+  if (cellTolerancesStr.value) {
+    try {
+      Object.assign(parsedCellTols, JSON.parse(cellTolerancesStr.value))
+    } catch { /* ignore */ }
+  }
+
   if (cellAnswersStr.value) {
     try {
       const answers = JSON.parse(cellAnswersStr.value) as Record<string, string>
-      // 将表头名称转换为行列索引
       Object.entries(answers).forEach(([key, value]) => {
         const parts = key.split('-')
         const rowName = parts[0] || ''
@@ -298,7 +383,11 @@ const initFromStrings = () => {
         const rowIndex = rowHeaders.value.indexOf(rowName)
         const colIndex = columnHeaders.value.indexOf(colName)
         if (rowIndex >= 0 && colIndex >= 0) {
-          cellAnswers.value[getCellKey(rowIndex, colIndex)] = value
+          const internalKey = getCellKey(rowIndex, colIndex)
+          cellAnswers.value[internalKey] = value
+          if (parsedCellTols[key] != null) {
+            cellTolerances.value[internalKey] = parsedCellTols[key]
+          }
         }
       })
     } catch {
@@ -309,11 +398,11 @@ const initFromStrings = () => {
 
 // 监听字符串变化，初始化数据
 watch(
-  [() => rowHeadersStr.value, () => columnHeadersStr.value, () => cellAnswersStr.value],
+  [() => rowHeadersStr.value, () => columnHeadersStr.value, () => cellAnswersStr.value, () => cellTolerancesStr.value, () => columnTolerancesStr.value],
   () => {
     initFromStrings()
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 // 统计数据

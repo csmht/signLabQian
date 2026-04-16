@@ -11,6 +11,8 @@
 | [data-collection-tolerance.md](experiences/data-collection-tolerance.md) | 数据收集步骤误差范围配置、判分公式、UI 特征 | 2026-04-15 |
 | [playwright-locator-patterns.md](experiences/playwright-locator-patterns.md) | Playwright 元素定位模式、PrimeVue role 映射、常见陷阱 | 2026-04-15 |
 | [experiment-management-flow.md](experiences/experiment-management-flow.md) | 实验管理测试流程：创建课程→实验→编辑步骤 | 2026-04-15 |
+| [class-experiment-binding.md](experiences/class-experiment-binding.md) | ClassExperiment 绑定必填字段、学生端数据链路、API 踩坑 | 2026-04-16 |
+| [remark-refactor-e2e-test.md](experiences/remark-refactor-e2e-test.md) | remark Map→List 重构端到端验证清单与代码改动 | 2026-04-16 |
 
 ---
 

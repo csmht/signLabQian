@@ -29,4 +29,33 @@
 
 ---
 
+### 2026-04-16 教师端编辑数据收集步骤回填
+- **页面**：/signlab/teacher/experiments/[id]/edit
+- **操作**：点击数据收集步骤的编辑按钮
+- **预期**：填空类型回填字段名和值，表格类型回填行列头和单元格答案，误差范围回填
+- **关联文件**：ProcedureDataCollectionFormDialog.vue, KeyDataForm.vue
+- **状态**：[x] 已通过
+
+### 2026-04-16 学生端关键数据采集表单渲染
+- **页面**：/signlab/student/experiment-steps/[id]?stepType=2
+- **操作**：进入填空类型数据采集步骤
+- **预期**：字段名正确显示，输入框可填写，提交后自动评分
+- **关联文件**：dataCollection.ts, DataCollectionForm.vue
+- **状态**：[x] 已通过
+
+### 2026-04-16 学生端表格数据采集表单渲染
+- **页面**：/signlab/student/experiment-steps/[id]?stepType=2
+- **操作**：进入表格类型数据采集步骤
+- **预期**：行列头正确显示，单元格输入框可填写
+- **关联文件**：dataCollection.ts, DataCollectionForm.vue
+- **状态**：[x] 已通过
+
+### 2026-04-16 学生端步骤状态流转
+- **页面**：/signlab/student/experiments/[id]?courseId=xxx
+- **操作**：完成第一个步骤后查看第二步
+- **预期**：第一步变为"已完成"，第二步从"不可访问"变为"进行中"
+- **状态**：[x] 已通过
+
+---
+
 <!-- 在此追加新检查点 -->

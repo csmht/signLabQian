@@ -32,19 +32,25 @@
           v-model:duration-minutes="formData.durationMinutes" />
 
         <!-- 数据收集配置 -->
-        <ProcedureDataCollectionForm v-model:data-type="formData.dataType"
-          v-model:data-fields-json="formData.dataFieldsJson" v-model:table-row-headers-str="formData.tableRowHeadersStr"
+        <ProcedureDataCollectionForm
+          v-model:data-type="formData.dataType"
+          v-model:data-fields-json="formData.dataFieldsJson"
+          v-model:tolerances-json="formData.tolerancesJson"
+          v-model:table-row-headers-str="formData.tableRowHeadersStr"
           v-model:table-column-headers-str="formData.tableColumnHeadersStr"
-          v-model:table-cell-answers-str="formData.tableCellAnswersStr" />
+          v-model:table-cell-answers-str="formData.tableCellAnswersStr"
+          v-model:table-cell-tolerances-str="formData.tableCellTolerancesStr"
+          v-model:table-column-tolerances-str="formData.tableColumnTolerancesStr"
+        />
 
         <!-- 附加选项 -->
         <div class="border-t border-slate-200 pt-3">
           <h3 class="text-sm font-medium text-slate-700 mb-3">附加选项</h3>
 
-          <!-- 误差范围 -->
+          <!-- 误差范围（步骤级） -->
           <div class="mb-3">
             <label class="mb-2 block text-sm font-medium text-slate-700">
-              误差范围（可选）
+              步骤级误差（可选）
             </label>
             <InputNumber
               v-model="formData.tolerance"
@@ -52,11 +58,11 @@
               :minFractionDigits="0"
               :maxFractionDigits="10"
               class="w-full"
-              placeholder="用于数值类答案的判分，允许的相对误差百分比"
+              placeholder="所有字段/单元格的默认相对误差百分比"
             />
             <p class="text-xs text-slate-500 mt-1">
               <i class="pi pi-info-circle mr-1"></i>
-              设置数值答案允许的相对误差百分比（如：10 表示±10% 的误差）
+              步骤级误差是最低优先级。字段/单元格级、列级误差优先。如：10 表示±10%
             </p>
           </div>
 
@@ -132,15 +138,18 @@ const dialogTitle = computed(() => {
 interface FormData extends BaseProcedureFields {
   dataType: number | null
   dataFieldsJson: string
+  tolerancesJson: string
   tableRowHeadersStr: string
   tableColumnHeadersStr: string
   tableCellAnswersStr: string
+  tableCellTolerancesStr: string
+  tableColumnTolerancesStr: string
   tolerance: number | null
   needPhoto: boolean
   needDoc: boolean
 }
 
-const formData = ref<FormData>({
+const EMPTY_FORM: FormData = {
   type: PROCEDURE_TYPE.DATA_COLLECTION,
   remark: '',
   proportion: DEFAULT_VALUES.PROPORTION,
@@ -149,31 +158,21 @@ const formData = ref<FormData>({
   durationMinutes: DEFAULT_VALUES.DURATION_MINUTES,
   dataType: null,
   dataFieldsJson: '',
+  tolerancesJson: '',
   tableRowHeadersStr: '',
   tableColumnHeadersStr: '',
   tableCellAnswersStr: '',
+  tableCellTolerancesStr: '',
+  tableColumnTolerancesStr: '',
   tolerance: null,
   needPhoto: false,
   needDoc: false,
-})
+}
+
+const formData = ref<FormData>({ ...EMPTY_FORM })
 
 const resetForm = () => {
-  formData.value = {
-    type: PROCEDURE_TYPE.DATA_COLLECTION,
-    remark: '',
-    proportion: DEFAULT_VALUES.PROPORTION,
-    isSkip: false,
-    offsetMinutes: DEFAULT_VALUES.OFFSET_MINUTES,
-    durationMinutes: DEFAULT_VALUES.DURATION_MINUTES,
-    dataType: null,
-    dataFieldsJson: '',
-    tableRowHeadersStr: '',
-    tableColumnHeadersStr: '',
-    tableCellAnswersStr: '',
-    tolerance: null,
-    needPhoto: false,
-    needDoc: false,
-  }
+  formData.value = { ...EMPTY_FORM }
   isEditing.value = false
   isInserting.value = false
   editingProcedureId.value = null
@@ -192,34 +191,49 @@ function openEdit(procedure: TeacherProcedureDetailResponse) {
   isEditing.value = true
   editingProcedureId.value = procedure.id ?? null
 
-  // 从 fillBlankRemark / tableRemark 填充数据收集配置
   let dataFieldsJson = ''
+  let tolerancesJson = ''
   let tableRowHeadersStr = ''
   let tableColumnHeadersStr = ''
   let tableCellAnswersStr = ''
+  let tableCellTolerancesStr = ''
+  let tableColumnTolerancesStr = ''
 
   if (procedure.dataCollectionType === 1 && procedure.fillBlankRemark?.fillBlanks) {
-    // 填空类型：fillBlanks 数组 → Record JSON
     const record: Record<string, string> = {}
+    const tols: Record<string, number> = {}
     for (const field of procedure.fillBlankRemark.fillBlanks) {
       if (field.fieldName) {
         record[field.fieldName] = field.value ?? ''
+        if (field.tolerance != null) {
+          tols[field.fieldName] = field.tolerance
+        }
       }
     }
     dataFieldsJson = JSON.stringify(record, null, 2)
+    tolerancesJson = Object.keys(tols).length > 0 ? JSON.stringify(tols, null, 2) : ''
   } else if (procedure.dataCollectionType === 2 && procedure.tableRemark) {
     const tr = procedure.tableRemark
-    // 表头数组 → 逗号分隔字符串
     tableRowHeadersStr = (tr.tableRowHeaders ?? []).join(',')
     tableColumnHeadersStr = (tr.tableColumnHeaders ?? []).join(',')
-    // TableCellAnswer 数组 → Record JSON
     const answers: Record<string, string> = {}
+    const cellTols: Record<string, number> = {}
     for (const cell of tr.tableCellAnswers ?? []) {
       if (cell.cellPosition) {
         answers[cell.cellPosition] = cell.value ?? ''
+        if (cell.tolerance != null) {
+          cellTols[cell.cellPosition] = cell.tolerance
+        }
       }
     }
     tableCellAnswersStr = JSON.stringify(answers)
+    tableCellTolerancesStr = Object.keys(cellTols).length > 0 ? JSON.stringify(cellTols) : ''
+
+    const colTols = tr.columnTolerances ?? []
+    const colTolArr = colTols
+      .filter(c => c.columnName && c.tolerance != null)
+      .map(c => ({ columnName: c.columnName!, tolerance: c.tolerance! }))
+    tableColumnTolerancesStr = colTolArr.length > 0 ? JSON.stringify(colTolArr) : ''
   }
 
   formData.value = {
@@ -231,9 +245,12 @@ function openEdit(procedure: TeacherProcedureDetailResponse) {
     durationMinutes: procedure.durationMinutes ?? DEFAULT_VALUES.DURATION_MINUTES,
     dataType: procedure.dataCollectionType ?? null,
     dataFieldsJson,
+    tolerancesJson,
     tableRowHeadersStr,
     tableColumnHeadersStr,
     tableCellAnswersStr,
+    tableCellTolerancesStr,
+    tableColumnTolerancesStr,
     tolerance: procedure.tolerance ?? null,
     needPhoto: procedure.dataNeedPhoto ?? false,
     needDoc: procedure.dataNeedDoc ?? false,
@@ -262,11 +279,9 @@ const handleSubmit = async () => {
     return
   }
 
-  // 如果未勾选需要上传图片或文档，且数据类型不是仅上传，则必须填写数据收集字段
   const needUpload = formData.value.needPhoto || formData.value.needDoc
-  const isUploadOnly = formData.value.dataType === 3 // UPLOAD_ONLY
+  const isUploadOnly = formData.value.dataType === 3
 
-  // 数据类型为仅上传时，必须勾选上传图片或文档
   if (isUploadOnly && !needUpload) {
     toast.add({ severity: 'warn', summary: '提示', detail: '请选择要求学生提交照片或文档', life: 3000 })
     return
@@ -293,25 +308,36 @@ const handleSubmit = async () => {
   }
 
   if (formData.value.dataType === 1) {
-    // 关键数据类型：将 Record 转换为 DataField 数组
     const dataFieldsRecord = parseJson(formData.value.dataFieldsJson)
-    body.dataFields = Object.entries(dataFieldsRecord).map(([fieldName, value]) => ({
-      fieldName,
-      value: String(value),
-    }))
+    const tolerances = formData.value.tolerancesJson ? parseJson(formData.value.tolerancesJson) : {}
+    body.dataFields = Object.entries(dataFieldsRecord).map(([fieldName, value]) => {
+      const field: Record<string, unknown> = { fieldName, value: String(value) }
+      if (tolerances[fieldName] != null) {
+        field.tolerance = Number(tolerances[fieldName])
+      }
+      return field
+    })
   } else if (formData.value.dataType === 2) {
-    // 表格数据类型
     body.tableRowHeaders = parseArray(formData.value.tableRowHeadersStr)
     body.tableColumnHeaders = parseArray(formData.value.tableColumnHeadersStr)
-    // 表格答案：将 Record 转换为 TableCellAnswer 数组
     const cellAnswersRecord = parseJson(formData.value.tableCellAnswersStr || '{}')
-    body.tableCellAnswers = Object.entries(cellAnswersRecord).map(([cellPosition, value]) => ({
-      cellPosition,
-      value: String(value),
-    }))
+    const cellTols = formData.value.tableCellTolerancesStr ? parseJson(formData.value.tableCellTolerancesStr) : {}
+    body.tableCellAnswers = Object.entries(cellAnswersRecord).map(([cellPosition, value]) => {
+      const cell: Record<string, unknown> = { cellPosition, value: String(value) }
+      if (cellTols[cellPosition] != null) {
+        cell.tolerance = Number(cellTols[cellPosition])
+      }
+      return cell
+    })
+    // 列级误差
+    if (formData.value.tableColumnTolerancesStr) {
+      try {
+        body.tableColumnTolerances = JSON.parse(formData.value.tableColumnTolerancesStr)
+      } catch { /* ignore */ }
+    }
   }
 
-  // 附加选项（可选）
+  // 步骤级误差
   if (formData.value.tolerance !== null) {
     body.tolerance = formData.value.tolerance
   }
@@ -323,7 +349,6 @@ const handleSubmit = async () => {
   }
 
   if (isEditing.value) {
-    // 编辑模式
     await updateMutation.mutateAsync({
       body: {
         id: editingProcedureId.value!,
@@ -332,7 +357,6 @@ const handleSubmit = async () => {
     })
     toast.add({ severity: 'success', summary: '成功', detail: '步骤更新成功', life: 3000 })
   } else if (isInserting.value) {
-    // 插入模式
     await insertMutation.mutateAsync({
       body: {
         ...body,
@@ -342,7 +366,6 @@ const handleSubmit = async () => {
     })
     toast.add({ severity: 'success', summary: '成功', detail: '步骤插入成功', life: 3000 })
   } else {
-    // 添加模式
     await createMutation.mutateAsync({
       body: {
         ...body,

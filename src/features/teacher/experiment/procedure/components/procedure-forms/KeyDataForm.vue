@@ -12,6 +12,13 @@
         <!-- 交互式输入 -->
         <TabPanel value="interactive">
           <div class="space-y-2">
+            <!-- 表头 -->
+            <div v-if="dataFieldsList.length > 0" class="flex items-center gap-2 text-xs text-slate-500 px-1">
+              <span class="flex-1">数据名称</span>
+              <span class="flex-1">正确答案</span>
+              <span class="w-24">误差(%)</span>
+              <span class="w-10"></span>
+            </div>
             <!-- 数据字段列表 -->
             <div
               v-for="(field, index) in dataFieldsList"
@@ -28,6 +35,15 @@
                 v-model="field.value"
                 placeholder="正确答案（如：25）"
                 class="flex-1"
+                @input="syncToJson"
+              />
+              <InputNumber
+                v-model="field.tolerance"
+                placeholder="可选"
+                :min="0"
+                :minFractionDigits="0"
+                :maxFractionDigits="10"
+                class="w-24"
                 @input="syncToJson"
               />
               <Button
@@ -53,7 +69,7 @@
             <!-- 提示信息 -->
             <p class="text-xs text-slate-500 mt-2">
               <i class="pi pi-info-circle mr-1"></i>
-              添加需要收集的数据字段和正确答案，系统将自动判分
+              误差为可选字段，留空则使用步骤级误差或精确匹配
             </p>
           </div>
         </TabPanel>
@@ -85,10 +101,13 @@ import { JSON_FIELD_PLACEHOLDER } from '@/features/teacher/experiment/procedure/
 interface DataField {
   name: string
   value: string
+  tolerance: number | null
 }
 
 // 定义模型
 const dataFieldsJson = defineModel<string>({ default: '' })
+/** 字段级误差 JSON: Record<string, number> */
+const tolerancesJson = defineModel<string>('tolerancesJson', { default: '' })
 
 // Tab 状态
 const activeTab = ref('interactive')
@@ -104,7 +123,7 @@ let isInternalSync = false
 
 // 添加数据字段
 const addField = () => {
-  dataFieldsList.value.push({ name: '', value: '' })
+  dataFieldsList.value.push({ name: '', value: '', tolerance: null })
   syncToJson()
 }
 
@@ -120,11 +139,18 @@ const syncToJson = () => {
   const validFields = dataFieldsList.value.filter((field) => field.name && field.value)
 
   const obj: Record<string, string> = {}
+  const tolerances: Record<string, number> = {}
   validFields.forEach((field) => {
     obj[field.name] = field.value
+    if (field.tolerance != null) {
+      tolerances[field.name] = field.tolerance
+    }
   })
 
   dataFieldsJson.value = JSON.stringify(obj, null, 2)
+  tolerancesJson.value = Object.keys(tolerances).length > 0
+    ? JSON.stringify(tolerances, null, 2)
+    : ''
   jsonError.value = ''
 }
 
@@ -132,9 +158,11 @@ const syncToJson = () => {
 const syncFromJson = () => {
   try {
     const obj = JSON.parse(dataFieldsJson.value)
+    const tolerances = tolerancesJson.value ? JSON.parse(tolerancesJson.value) : {}
     dataFieldsList.value = Object.entries(obj).map(([name, value]) => ({
       name,
       value: String(value),
+      tolerance: tolerances[name] != null ? Number(tolerances[name]) : null,
     }))
     jsonError.value = ''
   } catch (e) {
@@ -143,7 +171,6 @@ const syncFromJson = () => {
 }
 
 // 监听 dataFieldsJson 变化，自动同步到列表
-// 区分内部变更（交互式输入）和外部变更（父组件赋值/JSON 编辑器）
 watch(
   () => dataFieldsJson.value,
   (newValue) => {
