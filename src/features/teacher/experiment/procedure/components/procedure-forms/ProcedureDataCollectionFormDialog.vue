@@ -192,7 +192,36 @@ function openEdit(procedure: TeacherProcedureDetailResponse) {
   isEditing.value = true
   editingProcedureId.value = procedure.id ?? null
 
-  // 填充表单数据（只填充基本字段，详细配置需要重新设置）
+  // 从 fillBlankRemark / tableRemark 填充数据收集配置
+  let dataFieldsJson = ''
+  let tableRowHeadersStr = ''
+  let tableColumnHeadersStr = ''
+  let tableCellAnswersStr = ''
+
+  if (procedure.dataCollectionType === 1 && procedure.fillBlankRemark?.fillBlanks) {
+    // 填空类型：fillBlanks 数组 → Record JSON
+    const record: Record<string, string> = {}
+    for (const field of procedure.fillBlankRemark.fillBlanks) {
+      if (field.fieldName) {
+        record[field.fieldName] = field.value ?? ''
+      }
+    }
+    dataFieldsJson = JSON.stringify(record, null, 2)
+  } else if (procedure.dataCollectionType === 2 && procedure.tableRemark) {
+    const tr = procedure.tableRemark
+    // 表头数组 → 逗号分隔字符串
+    tableRowHeadersStr = (tr.tableRowHeaders ?? []).join(',')
+    tableColumnHeadersStr = (tr.tableColumnHeaders ?? []).join(',')
+    // TableCellAnswer 数组 → Record JSON
+    const answers: Record<string, string> = {}
+    for (const cell of tr.tableCellAnswers ?? []) {
+      if (cell.cellPosition) {
+        answers[cell.cellPosition] = cell.value ?? ''
+      }
+    }
+    tableCellAnswersStr = JSON.stringify(answers)
+  }
+
   formData.value = {
     type: PROCEDURE_TYPE.DATA_COLLECTION,
     remark: procedure.remark ?? '',
@@ -201,11 +230,11 @@ function openEdit(procedure: TeacherProcedureDetailResponse) {
     offsetMinutes: procedure.offsetMinutes ?? DEFAULT_VALUES.OFFSET_MINUTES,
     durationMinutes: procedure.durationMinutes ?? DEFAULT_VALUES.DURATION_MINUTES,
     dataType: procedure.dataCollectionType ?? null,
-    dataFieldsJson: '',
-    tableRowHeadersStr: '',
-    tableColumnHeadersStr: '',
-    tableCellAnswersStr: '',
-    tolerance: null,
+    dataFieldsJson,
+    tableRowHeadersStr,
+    tableColumnHeadersStr,
+    tableCellAnswersStr,
+    tolerance: procedure.tolerance ?? null,
     needPhoto: procedure.dataNeedPhoto ?? false,
     needDoc: procedure.dataNeedDoc ?? false,
   }

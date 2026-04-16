@@ -99,6 +99,9 @@ const dataFieldsList = ref<DataField[]>([])
 // JSON 解析错误信息
 const jsonError = ref('')
 
+// 标记是否由 syncToJson 触发的内部变更，防止 watch 回写
+let isInternalSync = false
+
 // 添加数据字段
 const addField = () => {
   dataFieldsList.value.push({ name: '', value: '' })
@@ -113,6 +116,7 @@ const removeField = (index: number) => {
 
 // 从列表同步到 JSON
 const syncToJson = () => {
+  isInternalSync = true
   const validFields = dataFieldsList.value.filter((field) => field.name && field.value)
 
   const obj: Record<string, string> = {}
@@ -139,12 +143,18 @@ const syncFromJson = () => {
 }
 
 // 监听 dataFieldsJson 变化，自动同步到列表
+// 区分内部变更（交互式输入）和外部变更（父组件赋值/JSON 编辑器）
 watch(
   () => dataFieldsJson.value,
   (newValue) => {
-    if (activeTab.value === 'json' && newValue) {
+    if (isInternalSync) {
+      isInternalSync = false
+      return
+    }
+    if (newValue) {
       syncFromJson()
     }
   },
+  { immediate: true },
 )
 </script>
