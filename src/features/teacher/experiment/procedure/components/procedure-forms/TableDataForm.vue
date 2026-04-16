@@ -6,144 +6,56 @@
         <p class="text-xs text-slate-500">定义表头并填写参考答案（可选）</p>
       </div>
       <div class="flex gap-2">
-        <Button
-          label="添加行"
-          icon="pi pi-plus"
-          size="small"
-          outlined
-          @click="addRow"
-        />
-        <Button
-          label="添加列"
-          icon="pi pi-plus"
-          size="small"
-          outlined
-          @click="addColumn"
-        />
-        <Button
-          label="预览"
-          icon="pi pi-eye"
-          size="small"
-          outlined
-          @click="showPreview = true"
-        />
+        <Button label="添加行" icon="pi pi-plus" size="small" outlined @click="addRow" />
+        <Button label="添加列" icon="pi pi-plus" size="small" outlined @click="addColumn" />
+        <Button label="预览" icon="pi pi-eye" size="small" outlined @click="showPreview = true" />
       </div>
     </div>
 
-    <!-- 交互式表格编辑 -->
-    <div class="overflow-x-auto border border-slate-200 rounded">
-      <table class="min-w-full divide-y divide-slate-200">
-        <thead class="bg-slate-50">
-          <tr>
-            <th class="px-2 py-2 text-center text-xs font-medium text-slate-500 bg-slate-100 border-b border-r border-slate-200 w-16">
-              行\列
-            </th>
-            <th
-              v-for="(_, colIndex) in columnHeaders"
-              :key="`col-${colIndex}`"
-              class="px-2 py-2 bg-slate-100 border-b border-slate-200 min-w-[120px]"
-            >
-              <div class="flex items-center gap-1">
-                <InputText
-                  v-model="columnHeaders[colIndex]"
-                  placeholder="列名"
-                  class="flex-1 text-xs"
-                  @input="syncData"
-                />
-                <Button
-                  icon="pi pi-trash"
-                  severity="danger"
-                  text
-                  size="small"
-                  @click="removeColumn(colIndex)"
-                  v-tooltip.top="'删除列'"
-                />
-              </div>
-            </th>
-          </tr>
-          <!-- 列级误差行 -->
-          <tr class="bg-amber-50">
-            <th class="px-2 py-1 text-center text-xs font-medium text-amber-600 border-b border-r border-slate-200">
-              误差%
-            </th>
-            <th
-              v-for="(_, colIndex) in columnHeaders"
-              :key="`col-tol-${colIndex}`"
-              class="px-2 py-1 border-b border-slate-200"
-            >
-              <InputNumber
-                v-model="columnTolerances[colIndex]"
-                placeholder="列误差"
-                :min="0"
-                :minFractionDigits="0"
-                :maxFractionDigits="10"
-                class="w-full text-xs"
-                input-class="text-xs"
-                @input="syncData"
-              />
-            </th>
-          </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-slate-200">
-          <tr v-for="(_, rowIndex) in rowHeaders" :key="`row-${rowIndex}`">
-            <td class="px-2 py-2 bg-slate-50 border-r border-slate-200">
-              <div class="flex items-center gap-1">
-                <span class="text-xs text-slate-500">{{ rowIndex + 1 }}.</span>
-                <InputText
-                  v-model="rowHeaders[rowIndex]"
-                  placeholder="行名"
-                  class="flex-1 text-xs"
-                  @input="syncData"
-                />
-                <Button
-                  icon="pi pi-trash"
-                  severity="danger"
-                  text
-                  size="small"
-                  @click="removeRow(rowIndex)"
-                  v-tooltip.top="'删除行'"
-                />
-              </div>
-            </td>
-            <td
-              v-for="(_, colIndex) in columnHeaders"
-              :key="`cell-${rowIndex}-${colIndex}`"
-              class="px-2 py-2"
-            >
-              <div class="flex items-center gap-1">
-                <InputText
-                  v-model="cellAnswers[getCellKey(rowIndex, colIndex)]"
-                  placeholder="参考答案"
-                  class="flex-1 text-xs"
-                  @input="syncData"
-                />
-                <InputNumber
-                  v-model="cellTolerances[getCellKey(rowIndex, colIndex)]"
-                  placeholder="误差%"
-                  :min="0"
-                  :minFractionDigits="0"
-                  :maxFractionDigits="10"
-                  class="w-16 text-xs"
-                  input-class="text-xs"
-                  @input="syncData"
-                />
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- vxe-table -->
+    <div class="border border-slate-200 rounded overflow-hidden">
+      <vxe-table border="inner" show-overflow :data="tableData" :row-config="{ keyField: '_id' }"
+        :column-config="{ resizable: true }">
+        <!-- 行名列 -->
+        <vxe-column title="行\列" width="140">
+          <template #default="{ row }">
+            <div class="flex items-center gap-0.5">
+              <span class="text-xs text-slate-500 shrink-0">{{ row._index + 1 }}.</span>
+              <vxe-input v-model="rowHeaders[row._index]" placeholder="行名" size="mini" style="width: 70px"
+                @input="syncData" />
+              <Button icon="pi pi-trash" severity="danger" text size="small" @click="removeRow(row._index)"
+                v-tooltip.top="'删除行'" />
+            </div>
+          </template>
+        </vxe-column>
 
-    <!-- 重复名称警告 -->
-    <div v-if="duplicateRows.length > 0 || duplicateCols.length > 0" class="mt-3 p-3 bg-red-50 rounded border border-red-200">
-      <p class="text-xs text-red-700">
-        <i class="pi pi-exclamation-triangle mr-1"></i>
-        <strong>名称重复：</strong>
-      </p>
-      <ul class="text-xs text-red-600 mt-1 space-y-1 ml-4">
-        <li v-for="name in duplicateRows" :key="'dr-'+name">行名"{{ name }}"重复，行名必须唯一</li>
-        <li v-for="name in duplicateCols" :key="'dc-'+name">列名"{{ name }}"重复，列名必须唯一</li>
-      </ul>
+        <!-- 动态数据列 -->
+        <vxe-column v-for="(_, colIndex) in columnHeaders" :key="colIndex" :min-width="200">
+          <template #header>
+            <div class="flex flex-col  w-full py-0.5">
+              <div class="flex items-center gap-0.5">
+                <vxe-input v-model="columnHeaders[colIndex]" placeholder="列名" size="mini" style="width: 60px"
+                  @input="syncData" />
+                <Button icon="pi pi-trash" severity="danger" text size="small" @click="removeColumn(colIndex)"
+                  v-tooltip.top="'删除列'" />
+              </div>
+              <div class="flex items-center gap-0.5">
+                <span class="text-xs text-amber-600 whitespace-nowrap shrink-0">误差%</span>
+                <vxe-number-input v-model="columnTolerances[colIndex]" placeholder="列误差" :min="0" size="mini"
+                  class="w-32!" @input="syncData" />
+              </div>
+            </div>
+          </template>
+          <template #default="{ row }">
+            <div class="flex items-center gap-1 w-full">
+              <vxe-input v-model="cellAnswers[getCellKey(row._index, colIndex)]" placeholder="参考答案" size="mini"
+                class="w-16!" @input="syncData" />
+              <vxe-number-input v-model="cellTolerances[getCellKey(row._index, colIndex)]" placeholder="误差%" :min="0"
+                size="mini" style="width: 72px" @input="syncData" />
+            </div>
+          </template>
+        </vxe-column>
+      </vxe-table>
     </div>
 
     <!-- 空状态 -->
@@ -152,8 +64,22 @@
       <p class="text-sm text-blue-700">点击"添加行"和"添加列"开始创建表格</p>
     </div>
 
+    <!-- 重复名称警告 -->
+    <div v-if="duplicateRows.length > 0 || duplicateCols.length > 0"
+      class="mt-3 p-3 bg-red-50 rounded border border-red-200">
+      <p class="text-xs text-red-700">
+        <i class="pi pi-exclamation-triangle mr-1"></i>
+        <strong>名称重复：</strong>
+      </p>
+      <ul class="text-xs text-red-600 mt-1 space-y-1 ml-4">
+        <li v-for="name in duplicateRows" :key="'dr-' + name">行名"{{ name }}"重复，行名必须唯一</li>
+        <li v-for="name in duplicateCols" :key="'dc-' + name">列名"{{ name }}"重复，列名必须唯一</li>
+      </ul>
+    </div>
+
     <!-- 提示信息 -->
-    <div v-if="duplicateRows.length === 0 && duplicateCols.length === 0" class="mt-4 p-3 bg-amber-50 rounded border border-amber-200">
+    <div v-if="duplicateRows.length === 0 && duplicateCols.length === 0"
+      class="mt-4 p-3 bg-amber-50 rounded border border-amber-200">
       <p class="text-xs text-amber-800">
         <i class="pi pi-info-circle mr-1"></i>
         <strong>提示：</strong>
@@ -167,50 +93,23 @@
     </div>
 
     <!-- 预览对话框 -->
-    <Dialog
-      v-model:visible="showPreview"
-      header="学生视角预览"
-      :style="{ width: '90vw', maxWidth: '800px' }"
-      modal
-    >
+    <Dialog v-model:visible="showPreview" header="学生视角预览" :style="{ width: '90vw', maxWidth: '800px' }" modal>
       <div class="space-y-4">
         <p class="text-sm text-slate-600">以下是学生填写数据时将看到的表格样式：</p>
 
-        <div class="overflow-x-auto border border-slate-200 rounded">
-          <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50">
-              <tr>
-                <th class="px-4 py-2 text-center text-xs font-medium text-slate-500 uppercase tracking-wider bg-slate-100 border-b border-r border-slate-200">
-                  行 \ 列
-                </th>
-                <th
-                  v-for="col in columnHeaders"
-                  :key="col"
-                  class="px-4 py-2 text-left text-xs font-medium text-slate-700 uppercase tracking-wider bg-slate-100 border-b border-slate-200"
-                >
-                  {{ col || '(未命名)' }}
-                </th>
-              </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-slate-200">
-              <tr v-for="row in rowHeaders" :key="row">
-                <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-slate-700 bg-slate-50 border-r border-slate-200">
-                  {{ row || '(未命名)' }}
-                </td>
-                <td
-                  v-for="col in columnHeaders"
-                  :key="`${row}-${col}`"
-                  class="px-4 py-2"
-                >
-                  <InputText
-                    disabled
-                    placeholder="在此输入数据"
-                    class="w-full"
-                  />
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="border border-slate-200 rounded overflow-hidden">
+          <vxe-table border="inner" :data="previewData">
+            <vxe-column title="行\列" width="120">
+              <template #default="{ row }">
+                <span class="text-sm font-medium text-slate-700">{{ row.header || '(未命名)' }}</span>
+              </template>
+            </vxe-column>
+            <vxe-column v-for="(col, ci) in columnHeaders" :key="ci" :title="col || '(未命名)'" :min-width="150">
+              <template #default>
+                <vxe-input disabled placeholder="在此输入数据" size="mini" />
+              </template>
+            </vxe-column>
+          </vxe-table>
         </div>
 
         <div v-if="filledAnswerCount > 0" class="p-3 bg-green-50 rounded border border-green-200">
@@ -263,6 +162,19 @@ const columnTolerances = ref<(number | null)[]>([])
 // 获取单元格的 key（内部使用索引）
 const getCellKey = (rowIndex: number, colIndex: number) => `${rowIndex}-${colIndex}`
 
+// vxe-table 行数据 — 依赖所有响应式数据以确保单元格更新时触发重渲染
+const tableData = computed(() => {
+  const _a = { ...cellAnswers.value }
+  const _t = { ...cellTolerances.value }
+  const _c = [...columnTolerances.value]
+  return rowHeaders.value.map((_, index) => ({ _id: index, _index: index, _a, _t, _c }))
+})
+
+// 预览数据
+const previewData = computed(() =>
+  rowHeaders.value.map((header, index) => ({ _id: index, header })),
+)
+
 // 添加行
 const addRow = () => {
   rowHeaders.value.push(`行${rowHeaders.value.length + 1}`)
@@ -272,7 +184,6 @@ const addRow = () => {
 // 删除行
 const removeRow = (index: number) => {
   rowHeaders.value.splice(index, 1)
-  // 清理该行的答案和误差
   Object.keys(cellAnswers.value).forEach(key => {
     if (key.startsWith(`${index}-`)) {
       delete cellAnswers.value[key]
@@ -297,7 +208,6 @@ const addColumn = () => {
 const removeColumn = (index: number) => {
   columnHeaders.value.splice(index, 1)
   columnTolerances.value.splice(index, 1)
-  // 清理该列的答案和误差
   Object.keys(cellAnswers.value).forEach(key => {
     const parts = key.split('-')
     const colIndex = parts[1] ? parseInt(parts[1]) : -1
@@ -317,11 +227,9 @@ const removeColumn = (index: number) => {
 
 // 同步数据到字符串模型
 const syncData = () => {
-  // 同步表头
   rowHeadersStr.value = rowHeaders.value.join(',')
   columnHeadersStr.value = columnHeaders.value.join(',')
 
-  // 同步答案和单元格级误差：使用 rowIndex-columnIndex 作为 key
   const answers: Record<string, string> = {}
   const cellTols: Record<string, number> = {}
   Object.entries(cellAnswers.value).forEach(([key, value]) => {
@@ -338,7 +246,6 @@ const syncData = () => {
   cellAnswersStr.value = JSON.stringify(answers)
   cellTolerancesStr.value = Object.keys(cellTols).length > 0 ? JSON.stringify(cellTols) : ''
 
-  // 同步列级误差：使用 columnIndex
   const colTols: { columnIndex: number; tolerance: number }[] = []
   columnTolerances.value.forEach((tol, colIndex) => {
     if (tol != null && columnHeaders.value[colIndex]?.trim()) {
@@ -350,11 +257,9 @@ const syncData = () => {
 
 // 从字符串初始化数据
 const initFromStrings = () => {
-  // 初始化表头
   rowHeaders.value = rowHeadersStr.value ? rowHeadersStr.value.split(',') : []
   columnHeaders.value = columnHeadersStr.value ? columnHeadersStr.value.split(',') : []
 
-  // 解析列级误差：key 是 columnIndex
   const parsedColTols: Record<number, number> = {}
   if (columnTolerancesStr.value) {
     try {
@@ -366,7 +271,6 @@ const initFromStrings = () => {
   }
   columnTolerances.value = columnHeaders.value.map((_, colIndex) => parsedColTols[colIndex] ?? null)
 
-  // 解析答案和单元格级误差：key 是 "rowIndex-columnIndex"，直接作为内部 key
   cellAnswers.value = {}
   cellTolerances.value = {}
 
@@ -381,19 +285,15 @@ const initFromStrings = () => {
     try {
       const answers = JSON.parse(cellAnswersStr.value) as Record<string, string>
       Object.entries(answers).forEach(([key, value]) => {
-        // key 就是 "rowIndex-columnIndex"，直接作为内部 key
         cellAnswers.value[key] = value
         if (parsedCellTols[key] != null) {
           cellTolerances.value[key] = parsedCellTols[key]
         }
       })
-    } catch {
-      // JSON 解析失败，忽略
-    }
+    } catch { /* ignore */ }
   }
 }
 
-// 监听字符串变化，初始化数据
 watch(
   [() => rowHeadersStr.value, () => columnHeadersStr.value, () => cellAnswersStr.value, () => cellTolerancesStr.value, () => columnTolerancesStr.value],
   () => {
@@ -402,9 +302,15 @@ watch(
   { immediate: true },
 )
 
-// 统计数据
 const totalCells = computed(() => rowHeaders.value.length * columnHeaders.value.length)
 const filledAnswerCount = computed(() => {
   return Object.values(cellAnswers.value).filter(v => v && v.trim()).length
 })
 </script>
+
+<style scoped>
+:deep(.vxe-body--column),
+:deep(.vxe-header--column) {
+  padding: 2px 4px !important;
+}
+</style>
