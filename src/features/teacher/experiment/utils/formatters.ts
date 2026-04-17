@@ -4,6 +4,8 @@
 
 const MINUTES_PER_HOUR = 60
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
+/** 超过此天数视为不限时 */
+const UNLIMITED_DAYS = 180
 
 /**
  * 将分钟数转换为易读的中文时长
@@ -45,6 +47,9 @@ export function formatReadableMinutes(minutes?: number | null): string {
 export function formatOffsetDescription(minutes: number): string {
   if (minutes === 0) return '上课时开始'
 
+  const absMinutes = Math.abs(minutes)
+  if (absMinutes > UNLIMITED_DAYS * MINUTES_PER_DAY) return '不限时'
+
   const prefix = minutes > 0 ? '上课后' : '上课前'
   return `${prefix} ${formatReadableMinutes(minutes)}开始`
 }
@@ -64,6 +69,14 @@ export function formatOffsetDescription(minutes: number): string {
  * formatDurationDescription(1500) // "持续 1 天 1 小时"
  */
 export function formatDurationDescription(minutes?: number | null): string {
+  if (typeof minutes === 'number' && minutes > UNLIMITED_DAYS * MINUTES_PER_DAY) return '不限时'
   const durationText = formatReadableMinutes(minutes)
   return durationText === '-' ? '-' : `持续 ${durationText}`
+}
+
+/** 判断偏移量+持续时间是否都为不限时 */
+export function isUnlimited(offsetMinutes?: number | null, durationMinutes?: number | null): boolean {
+  const threshold = UNLIMITED_DAYS * MINUTES_PER_DAY
+  return typeof offsetMinutes === 'number' && Math.abs(offsetMinutes) > threshold
+    && typeof durationMinutes === 'number' && durationMinutes > threshold
 }

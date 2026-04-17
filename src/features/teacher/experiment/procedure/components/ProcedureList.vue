@@ -15,12 +15,12 @@
       striped-rows
     >
       <Column key="number" field="number" header="序号" />
-      <Column key="type" header="类型">
-        <template #body="slotProps">
-          <Tag :value="getTypeText(slotProps.data.type)" :severity="getTypeSeverity(slotProps.data.type)" />
+      <Column key="type" header="类型" >
+        <template #body="slotProps" >
+          <Tag class="min-w-12" :value="getTypeText(slotProps.data.type)" :severity="getTypeSeverity(slotProps.data.type)"/>
         </template>
       </Column>
-      <Column key="remark" field="remark" header="步骤描述" />
+      <Column key="remark" field="remark" header="步骤描述" class="max-w-24"/>
       <Column key="proportion" field="proportion" header="分数占比">
         <template #body="slotProps">
           {{ slotProps.data.proportion }}%
@@ -31,11 +31,16 @@
           <Tag :value="slotProps.data.isSkip ? '是' : '否'" :severity="slotProps.data.isSkip ? 'info' : 'secondary'" />
         </template>
       </Column>
-      <Column key="timeConfig" header="时间配置">
+      <Column key="timeConfig" header="时间配置" class="max-w-24">
         <template #body="slotProps">
-          <div class="text-xs space-y-1">
-            <div class="text-slate-600">{{ formatOffsetDescription(slotProps.data.offsetMinutes ?? 0) }}</div>
-            <div class="text-slate-600">{{ formatDurationDescription(slotProps.data.durationMinutes) }}</div>
+          <div class="text-xs space-y-1 min-w-16">
+            <template v-if="isUnlimited(slotProps.data.offsetMinutes, slotProps.data.durationMinutes)">
+              <div class="text-slate-600">不限时</div>
+            </template>
+            <template v-else>
+              <div class="text-slate-600">{{ formatOffsetDescription(slotProps.data.offsetMinutes ?? 0) }}</div>
+              <div class="text-slate-600">{{ formatDurationDescription(slotProps.data.durationMinutes) }}</div>
+            </template>
           </div>
         </template>
       </Column>
@@ -67,7 +72,7 @@ import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
 import { useDeleteProcedure } from '@/features/teacher/experiment/procedure/hooks/useMutateProcedureDelete'
-import { formatDurationDescription, formatOffsetDescription } from '@/features/teacher/experiment/utils'
+import { formatDurationDescription, formatOffsetDescription, isUnlimited } from '@/features/teacher/experiment/utils'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import ProcedureFormDialog from './ProcedureFormDialog.vue'
 

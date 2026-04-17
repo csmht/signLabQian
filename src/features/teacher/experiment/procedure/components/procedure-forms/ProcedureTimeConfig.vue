@@ -118,12 +118,10 @@ const offsetDescription = computed(() => formatOffsetDescription(offsetMinutes.v
 
 // 时间窗口描述
 const timeWindowDescription = computed(() => {
-  const offsetText = offsetMinutes.value === 0
-    ? '上课时'
-    : offsetMinutes.value > 0
-      ? `上课后 ${offsetMinutes.value} 分钟`
-      : `上课前 ${-offsetMinutes.value} 分钟`
-  return `${offsetText}开始 → 持续 ${durationMinutes.value} 分钟`
+  const offsetText = formatOffsetDescription(offsetMinutes.value)
+  const durationText = formatDurationDescription(durationMinutes.value)
+  if (offsetText === '不限时' && durationText === '不限时') return '不限时'
+  return `${offsetText} → ${durationText}`
 })
 
 // 初始化显示值

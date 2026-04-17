@@ -12,13 +12,13 @@
           <section>
             <h3 class="mb-3 text-base font-semibold text-slate-900">实验信息</h3>
             <form @submit.prevent="handleUpdateExperiment" class="flex flex-wrap items-end gap-3">
-              <div class="flex-1 min-w-48">
+              <div class="flex-3 min-w-48 ">
                 <label class="mb-2 block text-sm font-medium text-slate-700">
                   实验名称 <span class="text-red-500">*</span>
                 </label>
                 <InputText v-model="formData.experimentName" class="w-full" placeholder="请输入实验名称" />
               </div>
-              <div class="w-32">
+              <div class="flex-1 min-w-48">
                 <label class="mb-2 block text-sm font-medium text-slate-700">
                   分数占比(%)
                 </label>
