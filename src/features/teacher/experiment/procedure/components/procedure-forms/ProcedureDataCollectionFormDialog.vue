@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model:visible="visible" :header="dialogTitle" :modal="true" :style="{ maxWidth: '100vw' }">
+  <Dialog v-model:visible="visible" :header="dialogTitle" :modal="true" :style="{ width: '90vw', maxWidth: '1200px' }">
     <form @submit.prevent="handleSubmit">
       <div class="mb-4 flex flex-col gap-3">
         <!-- 步骤描述 -->

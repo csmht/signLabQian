@@ -14,14 +14,17 @@
 
     <!-- vxe-table -->
     <div class="border border-slate-200 rounded overflow-hidden">
-      <vxe-table border="inner" show-overflow :data="tableData" :row-config="{ keyField: '_id' }"
-        :column-config="{ resizable: true }">
+      <vxe-table border="inner" :data="tableData" :row-config="{ keyField: '_id', isHover: true }"
+        :row-class-name="rowClassName" :column-config="{ resizable: true }">
         <!-- 行名列 -->
         <vxe-column title="行\列" width="140">
           <template #default="{ row }">
-            <div class="flex items-center gap-0.5">
+            <template v-if="row._isTol">
+              <span class="text-xs text-amber-600 font-medium">列误差%</span>
+            </template>
+            <div v-else class="flex items-center gap-0.5">
               <span class="text-xs text-slate-500 shrink-0">{{ row._index + 1 }}.</span>
-              <vxe-input v-model="rowHeaders[row._index]" placeholder="行名" size="mini" style="width: 70px"
+              <vxe-input v-model="rowHeaders[row._index]" placeholder="行名" size="mini" 
                 @input="syncData" />
               <Button icon="pi pi-trash" severity="danger" text size="small" @click="removeRow(row._index)"
                 v-tooltip.top="'删除行'" />
@@ -30,28 +33,25 @@
         </vxe-column>
 
         <!-- 动态数据列 -->
-        <vxe-column v-for="(_, colIndex) in columnHeaders" :key="colIndex" :min-width="200">
+        <vxe-column v-for="(_, colIndex) in columnHeaders" :key="colIndex" :min-width="80">
           <template #header>
-            <div class="flex flex-col  w-full py-0.5">
-              <div class="flex items-center gap-0.5">
-                <vxe-input v-model="columnHeaders[colIndex]" placeholder="列名" size="mini" style="width: 60px"
-                  @input="syncData" />
-                <Button icon="pi pi-trash" severity="danger" text size="small" @click="removeColumn(colIndex)"
-                  v-tooltip.top="'删除列'" />
-              </div>
-              <div class="flex items-center gap-0.5">
-                <span class="text-xs text-amber-600 whitespace-nowrap shrink-0">误差%</span>
-                <vxe-number-input v-model="columnTolerances[colIndex]" placeholder="列误差" :min="0" size="mini"
-                  class="w-32!" @input="syncData" />
-              </div>
+            <div class="flex items-center gap-0.5 w-full py-0.5">
+              <vxe-input v-model="columnHeaders[colIndex]" placeholder="列名" size="mini" 
+                @input="syncData" />
+              <Button icon="pi pi-trash" severity="danger" text size="small" @click="removeColumn(colIndex)"
+                v-tooltip.top="'删除列'" />
             </div>
           </template>
           <template #default="{ row }">
-            <div class="flex items-center gap-1 w-full">
-              <vxe-input v-model="cellAnswers[getCellKey(row._index, colIndex)]" placeholder="参考答案" size="mini"
-                class="w-16!" @input="syncData" />
-              <vxe-number-input v-model="cellTolerances[getCellKey(row._index, colIndex)]" placeholder="误差%" :min="0"
-                size="mini" style="width: 72px" @input="syncData" />
+            <template v-if="row._isTol">
+              <vxe-number-input v-model="columnTolerances[colIndex]" placeholder="列误差" :min="0" size="mini"
+                 @input="syncData" />
+            </template>
+            <div v-else class="flex flex-col gap-0.5 w-full">
+              <vxe-input v-model="cellAnswers[getCellKey(row._index, colIndex)]" placeholder="参考答案" size="mini" style="width: 100%"
+                @input="syncData" />
+              <vxe-number-input v-model="cellTolerances[getCellKey(row._index, colIndex)]" placeholder="误差%" :min="0" style="width: 100%"
+                size="mini" @input="syncData" />
             </div>
           </template>
         </vxe-column>
@@ -167,8 +167,23 @@ const tableData = computed(() => {
   const _a = { ...cellAnswers.value }
   const _t = { ...cellTolerances.value }
   const _c = [...columnTolerances.value]
-  return rowHeaders.value.map((_, index) => ({ _id: index, _index: index, _a, _t, _c }))
+  const rows = rowHeaders.value.map((_, index) => ({
+    _id: index + 1,
+    _index: index,
+    _isTol: false,
+    _a,
+    _t,
+    _c,
+  }))
+  // 有列时在第一行插入列误差行
+  if (columnHeaders.value.length > 0) {
+    rows.unshift({ _id: 0, _index: -1, _isTol: true, _a, _t, _c })
+  }
+  return rows
 })
+
+const rowClassName = ({ row }: { row: { _isTol?: boolean } }) =>
+  row._isTol ? 'bg-amber-50' : ''
 
 // 预览数据
 const previewData = computed(() =>
@@ -311,6 +326,9 @@ const filledAnswerCount = computed(() => {
 <style scoped>
 :deep(.vxe-body--column),
 :deep(.vxe-header--column) {
-  padding: 2px 4px !important;
+  height: auto !important;
+}
+:deep(.vxe-number-input--side-control) {
+  display: none !important;
 }
 </style>
