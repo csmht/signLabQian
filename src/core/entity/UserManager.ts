@@ -3,7 +3,7 @@ import { TokenManager } from './TokenManager'
 /**
  * 用户信息存储的键名
  */
-const USER_INFO_KEY = 'userInfo'
+const USER_INFO_KEY = import.meta.env.VITE_USER_INFO_KEY
 
 /**
  * 用户信息接口

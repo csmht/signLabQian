@@ -2,7 +2,14 @@
 /// <reference types="unplugin-vue-router/client" />
 
 interface ImportMetaEnv {
+  readonly VITE_PREFIX_PATH: string
+  readonly VITE_PROXY_PREFIX: string
+  readonly VITE_BACK_API: string
   readonly VITE_OPENAPI_URL: string
+  readonly VITE_PROXY_TARGET: string
+  readonly VITE_TOKEN_KEY: string
+  readonly VITE_USER_INFO_KEY: string
+  readonly VITE_SIGNLAB_FRONT_PATH: string
   readonly BASE_API: string
 }
 

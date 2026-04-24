@@ -1,7 +1,7 @@
 /**
  * Token 存储的键名
  */
-const TOKEN_KEY = 'token'
+const TOKEN_KEY = import.meta.env.VITE_TOKEN_KEY
 
 /**
  * Token Payload 接口
