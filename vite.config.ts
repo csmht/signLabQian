@@ -58,7 +58,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   console.log(env.VITE_PROXY_PREFIX, env.VITE_PROXY_TARGET);
   return {
-    base: env.VITE_PREFIX_PATH || '/',
+    base: (env.VITE_PREFIX_PATH || '') + '/',
     plugins: [
       tailwindcss(),
       VueRouter({
