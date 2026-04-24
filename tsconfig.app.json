@@ -15,9 +15,8 @@
       "noFallthroughCasesInSwitch": true,
       "noUncheckedSideEffectImports": true,
       "noImplicitAny": true,
-      "baseUrl": ".",
       "paths": {
-          "@/*": ["src/*"]
+          "@/*": ["./src/*"]
       }
   },
   "include": [
