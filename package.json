@@ -20,7 +20,8 @@
     "test:e2e:interaction": "playwright test -c playwright.interaction.config.ts",
     "test:e2e:mock": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:debug": "playwright test --debug"
+    "test:e2e:debug": "playwright test --debug",
+    "test:lighthouse": "playwright test -c playwright.lighthouse.config.ts"
   },
   "dependencies": {
     "@primevue/themes": "^4.5.4",
@@ -46,6 +47,7 @@
     "@vitejs/plugin-vue": "^6.0.1",
     "@vue/tsconfig": "^0.8.1",
     "dotenv": "^17.3.1",
+    "lighthouse": "^13.1.0",
     "rollup-plugin-visualizer": "^7.0.1",
     "tailwindcss": "^4.1.18",
     "tsx": "^4.21.0",
