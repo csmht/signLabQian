@@ -5,13 +5,13 @@
       <FileUpload
         mode="basic"
         accept="video/*"
-        :max-file-size="104857600"
+        :max-file-size="500 * 1024 * 1024"
         @select="onFileSelect"
         :auto="false"
         choose-label="选择视频文件"
         class="w-full"
       />
-      <p class="text-xs text-slate-500 mt-1">支持 MP4、AVI 等视频格式，最大 100MB</p>
+      <p class="text-xs text-slate-500 mt-1">支持 MP4、AVI 等视频格式，最大 500MB</p>
     </div>
 
     <div>
