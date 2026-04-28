@@ -49,7 +49,7 @@ async function loginWithCredentials(
   });
 
   try {
-    const response = await guestApi.post("/api/auth/login", {
+    const response = await guestApi.post("api/auth/login", {
       data: {
         username: credentials.username,
         password: credentials.password,

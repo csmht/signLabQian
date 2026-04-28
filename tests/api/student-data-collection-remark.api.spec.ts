@@ -34,7 +34,7 @@ test.describe("学生端数据收集 remark 重构 API 验证", () => {
 
   test.afterAll(async () => {
     for (const id of createdProcedureIds) {
-      await teacherApi.delete(`/api/teacher/procedures/${id}`).catch(() => {});
+      await teacherApi.delete(`api/teacher/procedures/${id}`).catch(() => {});
     }
     await teacherApi?.dispose();
     await studentApi?.dispose();
@@ -42,7 +42,7 @@ test.describe("学生端数据收集 remark 重构 API 验证", () => {
 
   test("学生端已完成接口返回 DataCollectionDetail 含 fillBlankRemark", async () => {
     // 1. 教师端：找一个实验
-    const expRes = await teacherApi.get("/api/teacher/experiments");
+    const expRes = await teacherApi.get("api/teacher/experiments");
     expect(expRes.ok()).toBeTruthy();
     const expBody = await expRes.json();
     expectSuccessEnvelope(expBody);
@@ -52,7 +52,7 @@ test.describe("学生端数据收集 remark 重构 API 验证", () => {
     const expId = experiments[0].id;
 
     // 2. 教师端：创建填空数据收集步骤
-    const createRes = await teacherApi.post("/api/teacher/procedures/data-collection", {
+    const createRes = await teacherApi.post("api/teacher/procedures/data-collection", {
       data: {
         experimentId: expId,
         remark: `E2E学生端测试-填空-${suffix}`,
@@ -81,7 +81,7 @@ test.describe("学生端数据收集 remark 重构 API 验证", () => {
     const courseId = experiments[0].courseId ?? "";
     test.skip(!courseId, "实验没有关联课程");
 
-    const uncompletedRes = await studentApi.get("/api/student/procedure-submissions/uncompleted", {
+    const uncompletedRes = await studentApi.get("api/student/procedure-submissions/uncompleted", {
       params: { courseId, experimentId: expId, procedureId },
     });
     expect(uncompletedRes.ok()).toBeTruthy();
@@ -119,7 +119,7 @@ test.describe("学生端数据收集 remark 重构 API 验证", () => {
   });
 
   test("学生端已完成接口返回 DataCollectionDetail 含 tableRemark", async () => {
-    const expRes = await teacherApi.get("/api/teacher/experiments");
+    const expRes = await teacherApi.get("api/teacher/experiments");
     const expBody = await expRes.json();
     const experiments = expBody.data ?? [];
     test.skip(experiments.length === 0, "没有实验数据");
@@ -127,7 +127,7 @@ test.describe("学生端数据收集 remark 重构 API 验证", () => {
     const expId = experiments[0].id;
 
     // 教师端：创建表格数据收集步骤
-    const createRes = await teacherApi.post("/api/teacher/procedures/data-collection", {
+    const createRes = await teacherApi.post("api/teacher/procedures/data-collection", {
       data: {
         experimentId: expId,
         remark: `E2E学生端测试-表格-${suffix}`,
@@ -160,7 +160,7 @@ test.describe("学生端数据收集 remark 重构 API 验证", () => {
     const courseId = experiments[0].courseId ?? "";
     test.skip(!courseId, "实验没有关联课程");
 
-    const uncompletedRes = await studentApi.get("/api/student/procedure-submissions/uncompleted", {
+    const uncompletedRes = await studentApi.get("api/student/procedure-submissions/uncompleted", {
       params: { courseId, experimentId: expId, procedureId },
     });
     expect(uncompletedRes.ok()).toBeTruthy();

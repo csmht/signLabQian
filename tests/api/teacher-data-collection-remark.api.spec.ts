@@ -30,14 +30,14 @@ test.describe("数据收集 remark 重构 API 验证", () => {
   test.afterAll(async () => {
     // 清理：删除创建的步骤
     for (const procedureId of createdProcedureIds) {
-      await api.delete(`/api/teacher/procedures/${procedureId}`).catch(() => {});
+      await api.delete(`api/teacher/procedures/${procedureId}`).catch(() => {});
     }
     await api?.dispose();
   });
 
   test("实验步骤列表接口：数据收集步骤返回 fillBlankRemark / tableRemark（而非旧 remark）", async () => {
     // 1. 获取已有实验列表，找一个有数据收集步骤的实验
-    const experimentsResponse = await api.get("/api/teacher/experiments");
+    const experimentsResponse = await api.get("api/teacher/experiments");
     expect(experimentsResponse.ok()).toBeTruthy();
     const experimentsBody = await experimentsResponse.json();
     expectSuccessEnvelope(experimentsBody);
@@ -50,7 +50,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
 
     // 2. 查询该实验的步骤列表
     const proceduresResponse = await api.get(
-      `/api/teacher/procedures/experiment/${experimentId}`
+      `api/teacher/procedures/experiment/${experimentId}`
     );
     expect(proceduresResponse.ok()).toBeTruthy();
 
@@ -97,7 +97,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
 
   test("创建填空类型数据收集步骤 → 查询详情返回 fillBlankRemark 结构", async () => {
     // 先获取一个实验
-    const experimentsResponse = await api.get("/api/teacher/experiments");
+    const experimentsResponse = await api.get("api/teacher/experiments");
     expect(experimentsResponse.ok()).toBeTruthy();
     const experimentsBody = await experimentsResponse.json();
     expectSuccessEnvelope(experimentsBody);
@@ -107,7 +107,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
     const expId = experiments[0].id;
 
     // 创建填空类型（type=1）数据收集步骤
-    const createResponse = await api.post("/api/teacher/procedures/data-collection", {
+    const createResponse = await api.post("api/teacher/procedures/data-collection", {
       data: {
         experimentId: expId,
         remark: `E2E测试-填空数据收集-${suffix}`,
@@ -134,7 +134,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
 
     // 查询数据收集步骤详情
     const detailResponse = await api.get(
-      `/api/teacher/procedures/data-collection/${procedureId}`
+      `api/teacher/procedures/data-collection/${procedureId}`
     );
     expect(detailResponse.ok()).toBeTruthy();
 
@@ -170,7 +170,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
   });
 
   test("创建表格类型数据收集步骤 → 查询详情返回 tableRemark 结构", async () => {
-    const experimentsResponse = await api.get("/api/teacher/experiments");
+    const experimentsResponse = await api.get("api/teacher/experiments");
     expect(experimentsResponse.ok()).toBeTruthy();
     const experimentsBody = await experimentsResponse.json();
     expectSuccessEnvelope(experimentsBody);
@@ -180,7 +180,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
     const expId = experiments[0].id;
 
     // 创建表格类型（type=2）数据收集步骤
-    const createResponse = await api.post("/api/teacher/procedures/data-collection", {
+    const createResponse = await api.post("api/teacher/procedures/data-collection", {
       data: {
         experimentId: expId,
         remark: `E2E测试-表格数据收集-${suffix}`,
@@ -212,7 +212,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
 
     // 查询数据收集步骤详情
     const detailResponse = await api.get(
-      `/api/teacher/procedures/data-collection/${procedureId}`
+      `api/teacher/procedures/data-collection/${procedureId}`
     );
     expect(detailResponse.ok()).toBeTruthy();
 
@@ -265,7 +265,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
       "需要先成功创建填空和表格步骤"
     );
 
-    const experimentsResponse = await api.get("/api/teacher/experiments");
+    const experimentsResponse = await api.get("api/teacher/experiments");
     const experimentsBody = await experimentsResponse.json();
     const experiments = experimentsBody.data ?? [];
     test.skip(experiments.length === 0, "当前教师没有实验数据");
@@ -273,7 +273,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
     const expId = experiments[0].id;
 
     const proceduresResponse = await api.get(
-      `/api/teacher/procedures/experiment/${expId}`
+      `api/teacher/procedures/experiment/${expId}`
     );
     expect(proceduresResponse.ok()).toBeTruthy();
 
@@ -315,7 +315,7 @@ test.describe("数据收集 remark 重构 API 验证", () => {
 
     // 使用通用步骤详情接口查询
     const detailResponse = await api.get(
-      `/api/teacher/procedures/${procedureId}`
+      `api/teacher/procedures/${procedureId}`
     );
     expect(detailResponse.ok()).toBeTruthy();
 

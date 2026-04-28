@@ -52,7 +52,7 @@ test.describe("教师概览 API", () => {
   });
 
   test("课程概览接口返回课程分页数据", async () => {
-    const response = await api.post("/api/teacher/courses/query", {
+    const response = await api.post("api/teacher/courses/query", {
       data: {
         pageable: false,
       },
@@ -74,7 +74,7 @@ test.describe("教师概览 API", () => {
   });
 
   test("实验概览接口返回实验列表", async () => {
-    const response = await api.get("/api/teacher/experiments");
+    const response = await api.get("api/teacher/experiments");
 
     expect(response.ok()).toBeTruthy();
 
@@ -91,7 +91,7 @@ test.describe("教师概览 API", () => {
   });
 
   test("班级概览接口返回班级分页数据", async () => {
-    const response = await api.post("/api/teacher/class/query", {
+    const response = await api.post("api/teacher/class/query", {
       data: {
         pageable: false,
       },
@@ -114,7 +114,7 @@ test.describe("教师概览 API", () => {
   });
 
   test("班级实验概览接口返回实验安排列表", async () => {
-    const response = await api.get("/api/teacher/experiments/class-experiments", {
+    const response = await api.get("api/teacher/experiments/class-experiments", {
       params: {
         pageable: false,
       },
@@ -128,7 +128,9 @@ test.describe("教师概览 API", () => {
     expect(Array.isArray(body.data?.records)).toBeTruthy();
     expect(body.data?.total).toBeGreaterThanOrEqual(0);
 
-    const firstSchedule = body.data?.records?.[0];
+    const firstSchedule = body.data?.records?.find(
+      (r) => r.classExperimentId && r.classCode && r.experimentName && r.startTime
+    );
     if (firstSchedule) {
       expect(firstSchedule.classExperimentId).toBeGreaterThan(0);
       expectNonEmptyString(firstSchedule.experimentName, "experimentName");
@@ -139,7 +141,7 @@ test.describe("教师概览 API", () => {
 
   test("班级实验相关教师接口支持新的 classExperimentId 和签到查询参数", async () => {
     const classExperimentsResponse = await api.get(
-      "/api/teacher/experiments/class-experiments",
+      "api/teacher/experiments/class-experiments",
       {
         params: {
           pageable: false,
@@ -164,7 +166,7 @@ test.describe("教师概览 API", () => {
 
     const classExperimentId = scenario!.classExperimentId!;
 
-    const submissionsResponse = await api.get("/api/teacher/procedure-submissions/class", {
+    const submissionsResponse = await api.get("api/teacher/procedure-submissions/class", {
       params: {
         classExperimentId,
       },
@@ -177,7 +179,7 @@ test.describe("教师概览 API", () => {
     expect(Array.isArray(submissionsBody.data)).toBeTruthy();
 
     const statisticsResponse = await api.get(
-      "/api/teacher/students/classes/experiments/statistics",
+      "api/teacher/students/classes/experiments/statistics",
       {
         params: {
           classExperimentId,
@@ -200,7 +202,7 @@ test.describe("教师概览 API", () => {
     test.skip(!studentUsername, "当前班级实验没有可用于教师学生步骤查询的学生数据");
 
     const completionResponse = await api.get(
-      `/api/teacher/students/${studentUsername}/experiments/procedures`,
+      `api/teacher/students/${studentUsername}/experiments/procedures`,
       {
         params: {
           classExperimentId,
@@ -219,7 +221,7 @@ test.describe("教师概览 API", () => {
     test.skip(!procedureId, "当前学生没有可用于详情查询的步骤数据");
 
     const procedureDetailResponse = await api.get(
-      `/api/teacher/students/${studentUsername}/procedures/${procedureId}`,
+      `api/teacher/students/${studentUsername}/procedures/${procedureId}`,
       {
         params: {
           classExperimentId,

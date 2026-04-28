@@ -90,7 +90,7 @@ function findStudentAttendanceInfo(
 }
 
 async function fetchStudentStats(api: APIRequestContext) {
-  const response = await api.get("/api/student/attendance/stats");
+  const response = await api.get("api/student/attendance/stats");
   expect(response.ok()).toBeTruthy();
 
   const body = (await response.json()) as ApiResponseStudentAttendanceStats;
@@ -103,7 +103,7 @@ async function fetchTeacherAttendanceByClassExperiment(
   classExperimentId: number
 ) {
   const response = await api.get(
-    `/api/teacher/attendance/by-class-experiment/${classExperimentId}`
+    `api/teacher/attendance/by-class-experiment/${classExperimentId}`
   );
   expect(response.ok()).toBeTruthy();
 
@@ -118,7 +118,7 @@ async function updateAttendanceStatus(
   username: string,
   attendanceStatus: AttendanceStatus
 ) {
-  const response = await api.post("/api/teacher/attendance/update", {
+  const response = await api.post("api/teacher/attendance/update", {
     data: {
       classExperimentId,
       studentUsername: username,
@@ -165,7 +165,7 @@ test.describe("教师/学生 API 交互", () => {
     expect(studentAuth.username).toBe(studentUsername);
 
     const classExperimentsResponse = await studentApi.get(
-      "/api/student/experiments/class-experiments"
+      "api/student/experiments/class-experiments"
     );
     expect(classExperimentsResponse.ok()).toBeTruthy();
 
