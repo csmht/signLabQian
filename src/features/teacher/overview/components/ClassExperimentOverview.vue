@@ -188,6 +188,7 @@ import AccordionPanel from 'primevue/accordionpanel'
 import AccordionHeader from 'primevue/accordionheader'
 import AccordionContent from 'primevue/accordioncontent'
 import DatePicker from 'primevue/datepicker'
+import dayjs from 'dayjs'
 import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 
@@ -224,12 +225,12 @@ const selectedEndDate = ref<Date | undefined>()
 const { query: dateQuery, experiments: dateExperiments } = useClassExperimentOverview({
   startDate: computed(() =>
     selectedStartDate.value
-      ? selectedStartDate.value.toISOString().split('T')[0]
+      ? dayjs(selectedStartDate.value).format('YYYY-MM-DD')
       : undefined
   ),
   endDate: computed(() =>
     selectedEndDate.value
-      ? selectedEndDate.value.toISOString().split('T')[0]
+      ? dayjs(selectedEndDate.value).format('YYYY-MM-DD')
       : undefined
   ),
 })

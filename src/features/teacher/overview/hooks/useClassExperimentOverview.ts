@@ -9,6 +9,7 @@ import type { ClassExperimentListResponse } from '@/core/api/generated'
 import { useQuery } from '@tanstack/vue-query'
 import client from '@/core/api/config'
 import { UserManager } from '@/core/entity/UserManager'
+import dayjs from 'dayjs'
 
 /**
  * 查询班级实验列表（支持日期筛选）
@@ -61,7 +62,7 @@ export function useClassExperimentOverview(
  */
 export function getTodayDateString(): string {
   const today = new Date()
-  return today.toISOString().split('T')[0] ?? ''
+  return dayjs(today).format('YYYY-MM-DD')
 }
 
 /**

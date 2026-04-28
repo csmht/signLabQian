@@ -45,6 +45,7 @@ import { useToast } from 'primevue/usetoast'
 import { useCreateExperiment, useUpdateExperiment } from '@/features/teacher/experiment/hooks/useMutateExperiment'
 import { useQueryCourseAll } from '@/features/teacher/course/hooks/useQueryCourse'
 import type { ExperimentResponse } from '@/core/api/generated'
+import dayjs from 'dayjs'
 
 interface Props {
   experiment?: ExperimentResponse
@@ -134,7 +135,7 @@ const handleSubmit = async () => {
         id: props.experiment!.id,
         experimentName: formData.value.experimentName,
         percentage: formData.value.percentage,
-        endTime: formData.value.endTime ? formData.value.endTime.toISOString() : undefined,
+        endTime: formData.value.endTime ? dayjs(formData.value.endTime).format('YYYY-MM-DDTHH:mm:ss') : undefined,
       },
     })
     toast.add({
@@ -149,7 +150,7 @@ const handleSubmit = async () => {
         courseId: formData.value.courseId,
         experimentName: formData.value.experimentName,
         percentage: formData.value.percentage,
-        endTime: formData.value.endTime ? formData.value.endTime.toISOString() : undefined,
+        endTime: formData.value.endTime ? dayjs(formData.value.endTime).format('YYYY-MM-DDTHH:mm:ss') : undefined,
       },
     })
     toast.add({

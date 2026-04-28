@@ -147,8 +147,8 @@ const submitformData = computed((): BatchBindClassesToExperimentRequest => ({
   courseTime: formData.startTime && formData.endTime
     ? `${dayjs(formData.startTime).format('YYYY/MM/DD HH:mm')} - ${dayjs(formData.endTime).format('HH:mm')}`
     : undefined,
-  startTime: formData.startTime?.toISOString(),
-  endTime: formData.endTime?.toISOString(),
+  startTime: formData.startTime ? dayjs(formData.startTime).format('YYYY-MM-DDTHH:mm:ss') : undefined,
+  endTime: formData.endTime ? dayjs(formData.endTime).format('YYYY-MM-DDTHH:mm:ss') : undefined,
   experimentLocation: formData.experimentLocation || undefined,
 }))
 
