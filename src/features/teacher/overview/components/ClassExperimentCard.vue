@@ -23,7 +23,7 @@
         <div class="flex items-center gap-4 text-sm text-slate-600">
           <div class="flex items-center gap-2">
             <i class="pi pi-calendar text-slate-400" />
-            <span>{{ formatDate(experiment.startTime) }}</span>
+            <span>{{ experiment.startTime ? dayjs(experiment.startTime).format('YYYY/MM/DD') : '' }}</span>
           </div>
           <div v-if="experiment.courseTime" class="flex items-center gap-2">
             <i class="pi pi-clock text-slate-400" />
@@ -49,6 +49,7 @@
 
 <script setup lang="ts">
 import Card from 'primevue/card'
+import dayjs from 'dayjs'
 import { useRouter } from 'vue-router'
 import type { ClassExperimentListResponse } from '@/core/api/generated'
 import { navigateToClassExperimentDetail } from '@/features/teacher/shared'
@@ -69,15 +70,6 @@ function handleClick() {
     experimentName: props.experiment.experimentName,
     activeTab: 'attendance',
   })
-}
-
-/**
- * 格式化日期显示
- */
-function formatDate(dateTime: string | undefined): string {
-  if (!dateTime) return ''
-  const result = dateTime.split('T')[0]
-  return result || ''
 }
 
 

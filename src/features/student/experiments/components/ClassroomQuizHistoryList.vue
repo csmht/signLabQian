@@ -34,7 +34,7 @@
           </div>
           <div v-if="quiz.submissionTime" class="flex items-center gap-2">
             <i class="pi pi-calendar"></i>
-            <span>提交：{{ formatDateTime(quiz.submissionTime) }}</span>
+            <span>提交：{{ quiz.submissionTime ? dayjs(quiz.submissionTime).format('YYYY/MM/DD HH:mm') : '-' }}</span>
           </div>
           <div v-if="quiz.score !== undefined" class="flex items-center gap-2">
             <i class="pi pi-star"></i>
@@ -143,8 +143,4 @@ const getStatusSeverity = (status?: number) => {
   }
 }
 
-const formatDateTime = (dateStr?: string) => {
-  if (!dateStr) return '-'
-  return dayjs(dateStr).format('YYYY/MM/DD HH:mm')
-}
 </script>

@@ -15,7 +15,7 @@
             </span>
             <span v-if="submissionTime" class="flex items-center gap-1">
               <i class="pi pi-calendar"></i>
-              <span>提交时间：{{ formatDateTime(submissionTime) }}</span>
+              <span>提交时间：{{ submissionTime ? dayjs(submissionTime).format('YYYY/MM/DD HH:mm') : '-' }}</span>
             </span>
           </div>
         </div>
@@ -73,11 +73,4 @@ const hasSubmitted = computed(() => props.quizData?.isSubmitted ?? false)
 const scoreDisplay = computed(() => props.quizData?.score ?? 0)
 const topics = computed<ClassroomQuizTopic[]>(() => props.quizData?.topics ?? [])
 
-function formatDateTime(dateStr?: string) {
-  if (!dateStr) {
-    return '-'
-  }
-
-  return dayjs(dateStr).format('YYYY/MM/DD HH:mm')
-}
 </script>
