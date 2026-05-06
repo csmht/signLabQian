@@ -1,5 +1,11 @@
 <template>
-  <Dialog v-model:visible="visible" header="添加班级实验配置" :modal="true" :style="{ width: '100vw' }">
+  <Dialog
+    v-model:visible="visible"
+    header="添加班级实验配置"
+    modal
+    :draggable="false"
+    :style="{ width: '50rem', maxWidth: '96vw' }"
+  >
     <form @submit.prevent="handleSubmit">
       <div class="flex flex-col gap-4">
         <!-- 课程选择 -->
@@ -55,12 +61,12 @@
           <InputText v-model="formData.experimentLocation" placeholder="请输入实验地点" fluid />
         </div>
       </div>
-
-      <div class="mt-6 flex justify-end gap-2">
-        <Button label="取消" outlined @click="handleCancel" />
-        <Button label="保存" type="submit" :loading="mutation.isPending.value" />
-      </div>
     </form>
+
+    <template #footer>
+      <Button label="取消" severity="secondary" @click="handleCancel" />
+      <Button label="保存" @click="handleSubmit" :loading="mutation.isPending.value" />
+    </template>
   </Dialog>
 </template>
 

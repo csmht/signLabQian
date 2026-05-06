@@ -2,9 +2,10 @@
   <Dialog
     v-model:visible="visible"
     :header="isEdit ? '编辑课程' : '新建课程'"
-    :modal="true"
+    modal
+    :draggable="false"
     @update:visible="handleClose"
-    :style="{ maxWidth: '100vw' }"
+    :style="{ maxWidth: '96vw' }"
   >
     <form @submit.prevent="handleSubmit">
       <div class="mb-4 flex flex-col gap-4">
@@ -20,12 +21,12 @@
           />
         </div>
       </div>
-
-      <div class="flex justify-end gap-2">
-        <Button label="取消" outlined @click="handleClose" />
-        <Button :label="isEdit ? '保存' : '创建'" type="submit" :loading="isSubmitting" />
-      </div>
     </form>
+
+    <template #footer>
+      <Button label="取消" severity="secondary" @click="handleClose" />
+      <Button :label="isEdit ? '保存' : '创建'" @click="handleSubmit" :loading="isSubmitting" />
+    </template>
   </Dialog>
 </template>
 

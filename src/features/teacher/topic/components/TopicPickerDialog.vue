@@ -286,15 +286,12 @@ import type { TopicDetailResponse } from '@/core/api/generated'
 import { TAG_TYPE, getTopicTypeName, getTopicTypeSeverity } from '@/features/teacher/topic/constants'
 import { useQueryTags, useQueryTopicPage } from '@/features/teacher/topic/hooks'
 import { getTagSeverity } from '@/features/teacher/topic/utils'
+import { useDebouncedRef } from '@/core/utils/useDebouncedRef'
+import { getChoiceItems } from '@/features/shared/utils/choices'
 
 interface TagOption {
   label: string
   value: number
-}
-
-interface ChoiceItem {
-  label: string
-  content: string
 }
 
 interface Props {
@@ -374,15 +371,19 @@ const subjectTagSearch = ref('')
 const difficultyTagSearch = ref('')
 const customTagSearch = ref('')
 
+const debouncedSubjectTagSearch = useDebouncedRef(subjectTagSearch, 300)
+const debouncedDifficultyTagSearch = useDebouncedRef(difficultyTagSearch, 300)
+const debouncedCustomTagSearch = useDebouncedRef(customTagSearch, 300)
+
 function filterTagsByKeyword(options: TagOption[], keyword: string): TagOption[] {
   const kw = keyword.trim().toLowerCase()
   if (!kw) return options
   return options.filter((opt) => opt.label.toLowerCase().includes(kw))
 }
 
-const filteredSubjectTags = computed(() => filterTagsByKeyword(subjectTags.value, subjectTagSearch.value))
-const filteredDifficultyTags = computed(() => filterTagsByKeyword(difficultyTags.value, difficultyTagSearch.value))
-const filteredCustomTags = computed(() => filterTagsByKeyword(customTags.value, customTagSearch.value))
+const filteredSubjectTags = computed(() => filterTagsByKeyword(subjectTags.value, debouncedSubjectTagSearch.value))
+const filteredDifficultyTags = computed(() => filterTagsByKeyword(difficultyTags.value, debouncedDifficultyTagSearch.value))
+const filteredCustomTags = computed(() => filterTagsByKeyword(customTags.value, debouncedCustomTagSearch.value))
 
 const selectedTopicIds = computed(() => {
   return draftSelectedTopics.value
@@ -556,19 +557,6 @@ function toggleCurrentPageSelection() {
     ...draftSelectedTopics.value,
     ...currentPageTopics,
   ])
-}
-
-function getChoiceItems(choices?: string): ChoiceItem[] {
-  if (!choices) return []
-
-  try {
-    const parsed = JSON.parse(choices) as Record<string, string>
-    return Object.entries(parsed)
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([label, content]) => ({ label, content }))
-  } catch {
-    return []
-  }
 }
 
 function getFilterChipClass(active: boolean) {

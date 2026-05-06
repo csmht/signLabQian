@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model:visible="visible" header="小测统计" :modal="true" :style="{ width: '90vw'}">
+  <Dialog v-model:visible="visible" header="小测统计" modal :draggable="false" :style="{ width: '90vw'}">
     <div v-if="statisticsQuery.isLoading.value" class="flex justify-center p-8">
       <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
     </div>
@@ -12,9 +12,9 @@
       <ClassroomQuizStudentAnswersTable :answers="statisticsData.studentAnswers" @view-detail="handleViewDetail" />
     </div>
 
-    <div class="mt-6 flex justify-end">
-      <Button label="关闭" outlined @click="visible = false" />
-    </div>
+    <template #footer>
+      <Button label="关闭" severity="secondary" @click="visible = false" />
+    </template>
   </Dialog>
 
   <ClassroomQuizStudentDetailDialog v-model:visible="detailVisible" :quiz-id="props.quizId"

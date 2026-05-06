@@ -71,6 +71,7 @@
 import { ref, computed, watch } from 'vue'
 import { getTagSeverity } from '@/features/teacher/topic/utils/tagHelpers'
 import { TAG_TYPE, TAG_TYPE_MAP } from '@/features/teacher/topic/constants'
+import { useDebouncedRef } from '@/core/utils/useDebouncedRef'
 import type { Tag as TagType } from '@/core/api/generated'
 
 const props = defineProps<{
@@ -87,6 +88,7 @@ const emit = defineEmits<{
 const dialogVisible = ref(false)
 const localSelected = ref<Set<number>>(new Set())
 const searchKeyword = ref('')
+const debouncedSearchKeyword = useDebouncedRef(searchKeyword, 300)
 
 const TAG_TYPES_TO_SHOW = [TAG_TYPE.SUBJECT, TAG_TYPE.DIFFICULTY, TAG_TYPE.CUSTOM] as const
 
@@ -101,7 +103,7 @@ const tagGroups = computed(() =>
 )
 
 const filteredTagGroups = computed(() => {
-  const kw = searchKeyword.value.trim().toLowerCase()
+  const kw = debouncedSearchKeyword.value.trim().toLowerCase()
   if (!kw) return tagGroups.value
   return tagGroups.value.map((group) => ({
     ...group,

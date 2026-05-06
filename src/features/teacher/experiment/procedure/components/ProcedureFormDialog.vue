@@ -29,8 +29,9 @@
       v-else
       v-model:visible="typeSelectVisible"
       header="添加实验步骤"
-      :modal="true"
-      :style="{ maxWidth: '100vw' }"
+      modal
+      :draggable="false"
+      :style="{ maxWidth: '96vw' }"
     >
       <div class="flex flex-col gap-3">
         <label class="block text-sm font-medium text-slate-700">
@@ -55,9 +56,9 @@
         </div>
       </div>
 
-      <div class="flex justify-end gap-2">
-        <Button label="取消" outlined @click="handleCancel" />
-      </div>
+      <template #footer>
+        <Button label="取消" severity="secondary" @click="handleCancel" />
+      </template>
     </Dialog>
   </div>
 </template>

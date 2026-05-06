@@ -1,5 +1,11 @@
 <template>
-  <Dialog v-model:visible="visible" header="创建课堂小测" :modal="true" :style="{ width: '100vw' }">
+  <Dialog
+    v-model:visible="visible"
+    header="创建课堂小测"
+    modal
+    :draggable="false"
+    :style="{ width: '50rem', maxWidth: '96vw' }"
+  >
     <form @submit.prevent="handleSubmit">
       <div class="space-y-4">
         <!-- 小测标题 -->
@@ -169,6 +175,21 @@
               <p class="mt-2 text-sm leading-6 text-slate-900">
                 {{ topic.content || `已选题目 ID ${topic.id}` }}
               </p>
+              <div
+                v-if="getChoiceItems(topic.choices).length > 0"
+                class="mt-2 grid gap-1.5 rounded-lg bg-slate-50 p-2.5"
+              >
+                <div
+                  v-for="choice in getChoiceItems(topic.choices)"
+                  :key="`${topic.id}-${choice.label}`"
+                  class="flex items-start gap-2 text-sm text-slate-700"
+                >
+                  <span class="mt-0.5 inline-flex min-w-6 justify-center rounded bg-white px-1.5 py-0.5 text-xs font-semibold text-slate-600">
+                    {{ choice.label }}
+                  </span>
+                  <span class="leading-6">{{ choice.content }}</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -185,12 +206,12 @@
           />
         </div>
       </div>
-
-      <div class="mt-6 flex justify-end gap-2">
-        <Button label="取消" outlined @click="handleCancel" />
-        <Button label="创建" type="submit" :loading="mutation.isPending.value" />
-      </div>
     </form>
+
+    <template #footer>
+      <Button label="取消" severity="secondary" @click="handleCancel" />
+      <Button label="创建" @click="handleSubmit" :loading="mutation.isPending.value" />
+    </template>
   </Dialog>
 </template>
 
@@ -202,6 +223,7 @@ import { TopicPickerDialog, TagSelectArea } from '@/features/teacher/topic'
 import { useQueryTags } from '@/features/teacher/topic/hooks'
 import { TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
 import { CLASSROOM_QUIZ_UNLIMITED_MINUTES } from '@/features/shared/utils/classroomQuiz'
+import { getChoiceItems } from '@/features/shared/utils/choices'
 import type { TopicDetailResponse } from '@/core/api/generated'
 
 interface Props {

@@ -1,5 +1,11 @@
 <template>
-  <Dialog v-model:visible="visible" :header="dialogTitle" :modal="true" :style="{ maxWidth: '100vw' }">
+  <Dialog
+    v-model:visible="visible"
+    :header="dialogTitle"
+    modal
+    :draggable="false"
+    :style="{ maxWidth: '96vw' }"
+  >
     <form @submit.prevent="handleSubmit">
       <div class="mb-4 flex flex-col gap-3">
         <!-- 步骤描述 -->
@@ -37,12 +43,12 @@
           v-model:teacher-selected-topic-ids-str="formData.teacherSelectedTopicIdsStr"
           v-model:topic-types="formData.topicTypes" />
       </div>
-
-      <div class="flex justify-end gap-2">
-        <Button label="取消" outlined @click="handleCancel" />
-        <Button :label="isEditing ? '更新' : '添加'" type="submit" :loading="mutation.isPending.value" />
-      </div>
     </form>
+
+    <template #footer>
+      <Button label="取消" severity="secondary" @click="handleCancel" />
+      <Button :label="isEditing ? '更新' : '添加'" @click="handleSubmit" :loading="mutation.isPending.value" />
+    </template>
   </Dialog>
 </template>
 

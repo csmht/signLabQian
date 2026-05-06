@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model:visible="visible" header="学生答题详情" :modal="true" :style="{ width: '100vw', maxWidth: '80vw' }">
+  <Dialog v-model:visible="visible" header="学生答题详情" modal :draggable="false" :style="{ width: '100vw', maxWidth: '80vw' }">
     <div v-if="detailQuery.isLoading.value" class="flex justify-center p-8">
       <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
     </div>
@@ -62,9 +62,9 @@
       </div>
     </div>
 
-    <div class="mt-6 flex justify-end">
-      <Button label="关闭" outlined @click="visible = false" />
-    </div>
+    <template #footer>
+      <Button label="关闭" severity="secondary" @click="visible = false" />
+    </template>
   </Dialog>
 </template>
 

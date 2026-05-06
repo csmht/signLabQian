@@ -95,6 +95,21 @@
             <p class="mt-2 text-sm leading-6 text-slate-900">
               {{ topic.content || `已选题目 ID ${topic.id}` }}
             </p>
+            <div
+              v-if="getChoiceItems(topic.choices).length > 0"
+              class="mt-2 grid gap-1.5 rounded-lg bg-slate-50 p-2.5"
+            >
+              <div
+                v-for="choice in getChoiceItems(topic.choices)"
+                :key="`${topic.id}-${choice.label}`"
+                class="flex items-start gap-2 text-sm text-slate-700"
+              >
+                <span class="mt-0.5 inline-flex min-w-6 justify-center rounded bg-white px-1.5 py-0.5 text-xs font-semibold text-slate-600">
+                  {{ choice.label }}
+                </span>
+                <span class="leading-6">{{ choice.content }}</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -117,6 +132,7 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import { MIN_TOPIC_NUMBER } from '@/features/teacher/experiment/procedure/constants'
+import { getChoiceItems } from '@/features/shared/utils/choices'
 import type { TopicDetailResponse } from '@/core/api/generated'
 import { TopicPickerDialog, TagSelectArea, useQueryTags } from '@/features/teacher/topic'
 import { TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'

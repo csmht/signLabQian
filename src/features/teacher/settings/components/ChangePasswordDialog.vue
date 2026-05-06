@@ -2,7 +2,8 @@
   <Dialog
     v-model:visible="visible"
     header="修改密码"
-    :modal="true"
+    modal
+    :draggable="false"
     :style="{ width: '400px' }"
   >
     <form @submit.prevent="handleSubmit">
@@ -34,11 +35,12 @@
           />
         </div>
       </div>
-      <div class="mt-6 flex justify-end gap-2">
-        <Button label="取消" outlined @click="close" />
-        <Button label="确认" type="submit" :loading="isSubmitting" />
-      </div>
     </form>
+
+    <template #footer>
+      <Button label="取消" severity="secondary" @click="close" />
+      <Button label="确认" @click="handleSubmit" :loading="isSubmitting" />
+    </template>
   </Dialog>
 </template>
 

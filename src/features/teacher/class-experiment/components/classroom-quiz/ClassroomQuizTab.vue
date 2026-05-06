@@ -99,16 +99,16 @@
     <ClassroomQuizStatisticsDialog v-model:visible="statisticsDialogVisible" :quiz-id="currentQuizId" />
 
     <!-- 二维码对话框 -->
-    <Dialog v-model:visible="qrDialogVisible" header="课堂小测二维码" :modal="true">
+    <Dialog v-model:visible="qrDialogVisible" header="课堂小测二维码" modal :draggable="false">
       <div class="text-center">
         <div v-if="qrCodeUrl" class="mb-4">
           <QrcodeVue :value="qrCodeUrl" :size="200" level="H" />
         </div>
         <p class="text-sm text-slate-600">请学生使用微信扫码参与小测</p>
       </div>
-      <div class="mt-4 flex justify-end">
-        <Button label="关闭" outlined @click="qrDialogVisible = false" />
-      </div>
+      <template #footer>
+        <Button label="关闭" severity="secondary" @click="qrDialogVisible = false" />
+      </template>
     </Dialog>
   </div>
 </template>

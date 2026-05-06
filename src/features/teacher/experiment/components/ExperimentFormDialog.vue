@@ -1,7 +1,10 @@
 <template>
-  <Dialog v-model:visible="visible" :header="isEdit ? '编辑实验' : '新建实验'"
-    :modal="true"
-    :style="{ maxWidth: '100vw' }"
+  <Dialog
+    v-model:visible="visible"
+    :header="isEdit ? '编辑实验' : '新建实验'"
+    modal
+    :draggable="false"
+    :style="{ maxWidth: '96vw' }"
   >
     <form @submit.prevent="handleSubmit">
       <div class="mb-4 flex flex-col gap-3">
@@ -31,11 +34,12 @@
           <DatePicker v-model="formData.endTime" showTime class="w-full" placeholder="请选择截止时间" fluid />
         </div>
       </div>
-      <div class="flex justify-end gap-2">
-        <Button label="取消" outlined @click="visible = false" />
-        <Button label="保存" type="submit" :loading="isSubmitting" :disabled="!isEdit && !selectedCourseId" />
-      </div>
     </form>
+
+    <template #footer>
+      <Button label="取消" severity="secondary" @click="visible = false" />
+      <Button label="保存" @click="handleSubmit" :loading="isSubmitting" :disabled="!isEdit && !selectedCourseId" />
+    </template>
   </Dialog>
 </template>
 
