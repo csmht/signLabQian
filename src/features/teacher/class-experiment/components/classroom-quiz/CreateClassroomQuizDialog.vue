@@ -115,57 +115,13 @@
             />
           </div>
 
-          <!-- 三类标签选择：学科、难度、自定义支持多选 -->
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label class="mb-2 block text-sm font-medium text-slate-700">
-                学科标签
-              </label>
-              <MultiSelect
-                v-model="selectedSubjectTagIds"
-                :options="subjectTagOptions"
-                option-label="label"
-                option-value="value"
-                placeholder="请选择学科"
-                :loading="isLoadingTags"
-                class="w-full"
-                display="chip"
-                filter
-              />
-            </div>
-            <div>
-              <label class="mb-2 block text-sm font-medium text-slate-700">
-                难度标签
-              </label>
-              <MultiSelect
-                v-model="selectedDifficultyTagIds"
-                :options="difficultyTagOptions"
-                option-label="label"
-                option-value="value"
-                placeholder="请选择难度"
-                :loading="isLoadingTags"
-                class="w-full"
-                display="chip"
-                filter
-              />
-            </div>
-            <div>
-              <label class="mb-2 block text-sm font-medium text-slate-700">
-                自定义标签
-              </label>
-              <MultiSelect
-                v-model="selectedCustomTagIds"
-                :options="customTagOptions"
-                option-label="label"
-                option-value="value"
-                placeholder="请选择自定义标签"
-                :loading="isLoadingTags"
-                class="w-full"
-                display="chip"
-                filter
-              />
-            </div>
-          </div>
+          <!-- 标签选择 -->
+          <TagSelectArea
+            v-model="formData.topicTags"
+            label="选择标签（学科 / 难度 / 自定义）"
+            :tags="tags"
+            :is-loading="isLoadingTags"
+          />
         </div>
 
         <!-- 手动选题模式 -->
@@ -242,9 +198,9 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useCreateClassroomQuiz } from '@/features/teacher/class-experiment/hooks/useClassroomQuiz'
-import { TopicPickerDialog } from '@/features/teacher/topic'
+import { TopicPickerDialog, TagSelectArea } from '@/features/teacher/topic'
 import { useQueryTags } from '@/features/teacher/topic/hooks'
-import { TAG_TYPE, TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
+import { TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
 import { CLASSROOM_QUIZ_UNLIMITED_MINUTES } from '@/features/shared/utils/classroomQuiz'
 import type { TopicDetailResponse } from '@/core/api/generated'
 
@@ -271,33 +227,7 @@ const topicTypeOptions = [
   { label: '判断题', value: 3 },
 ]
 
-// 三类标签支持多选（可选）
-const selectedSubjectTagIds = ref<number[]>([])
-const selectedDifficultyTagIds = ref<number[]>([])
-const selectedCustomTagIds = ref<number[]>([])
 const topicPickerVisible = ref(false)
-
-// 按类型过滤标签选项
-const subjectTagOptions = computed(() => {
-  if (!tags.value) return []
-  return tags.value
-    .filter(tag => tag.type === TAG_TYPE.SUBJECT)
-    .map(tag => ({ label: tag.tagName || '', value: tag.id! }))
-})
-
-const difficultyTagOptions = computed(() => {
-  if (!tags.value) return []
-  return tags.value
-    .filter(tag => tag.type === TAG_TYPE.DIFFICULTY)
-    .map(tag => ({ label: tag.tagName || '', value: tag.id! }))
-})
-
-const customTagOptions = computed(() => {
-  if (!tags.value) return []
-  return tags.value
-    .filter(tag => tag.type === TAG_TYPE.CUSTOM)
-    .map(tag => ({ label: tag.tagName || '', value: tag.id! }))
-})
 
 // 已选题目列表（用于 DataTable 显示）
 const selectedTopics = ref<TopicDetailResponse[]>([])
@@ -344,18 +274,6 @@ const formData = reactive<FormData>({
   hasTimeLimit: false,
 })
 
-function isSameNumberArray(a: number[], b: number[]) {
-  return a.length === b.length && a.every((value, index) => value === b[index])
-}
-
-// 监听三类标签变化，同步到 topicTags
-watch([selectedSubjectTagIds, selectedDifficultyTagIds, selectedCustomTagIds], ([subject, difficulty, custom]) => {
-  const ids = [...subject, ...difficulty, ...custom]
-  if (!isSameNumberArray(formData.topicTags, ids)) {
-    formData.topicTags = ids
-  }
-}, { deep: true })
-
 watch(() => formData.hasTimeLimit, (hasTimeLimit) => {
   if (hasTimeLimit) {
     formData.quizTimeLimit = lastLimitedQuizTimeLimit.value
@@ -394,9 +312,6 @@ function resetForm() {
   formData.quizTimeLimit = CLASSROOM_QUIZ_UNLIMITED_MINUTES
   formData.topicTypes = [1, 2, 3]
   formData.isRandom = true
-  selectedSubjectTagIds.value = []
-  selectedDifficultyTagIds.value = []
-  selectedCustomTagIds.value = []
   selectedTopics.value = []
   topicPickerVisible.value = false
 }

@@ -19,57 +19,13 @@
         />
       </div>
 
-      <!-- 三类标签选择：学科、难度、自定义支持多选 -->
-      <div class="grid grid-cols-3 gap-3">
-        <div>
-          <label class="mb-2 block text-sm font-medium text-slate-700">
-            学科标签 
-          </label>
-          <MultiSelect
-            v-model="selectedSubjectTagIds"
-            :options="subjectTagOptions"
-            option-label="label"
-            option-value="value"
-            placeholder="请选择学科"
-            :loading="isLoadingTags"
-            class="w-full"
-            display="chip"
-            filter
-          />
-        </div>
-        <div>
-          <label class="mb-2 block text-sm font-medium text-slate-700">
-            难度标签 
-          </label>
-          <MultiSelect
-            v-model="selectedDifficultyTagIds"
-            :options="difficultyTagOptions"
-            option-label="label"
-            option-value="value"
-            placeholder="请选择难度"
-            :loading="isLoadingTags"
-            class="w-full"
-            display="chip"
-            filter
-          />
-        </div>
-        <div>
-          <label class="mb-2 block text-sm font-medium text-slate-700">
-            自定义标签 
-          </label>
-          <MultiSelect
-            v-model="selectedCustomTagIds"
-            :options="customTagOptions"
-            option-label="label"
-            option-value="value"
-            placeholder="请选择自定义标签"
-            :loading="isLoadingTags"
-            class="w-full"
-            display="chip"
-            filter
-          />
-        </div>
-      </div>
+      <!-- 标签选择 -->
+      <TagSelectArea
+        v-model="topicTags"
+        label="选择标签（学科 / 难度 / 自定义）"
+        :tags="tags"
+        :is-loading="isLoadingTags"
+      />
 
       <!-- 题型选择 -->
       <div>
@@ -162,8 +118,8 @@
 import { ref, watch, computed } from 'vue'
 import { MIN_TOPIC_NUMBER } from '@/features/teacher/experiment/procedure/constants'
 import type { TopicDetailResponse } from '@/core/api/generated'
-import { TopicPickerDialog, useQueryTags } from '@/features/teacher/topic'
-import { TAG_TYPE, TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
+import { TopicPickerDialog, TagSelectArea, useQueryTags } from '@/features/teacher/topic'
+import { TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
 
 const isRandom = defineModel<boolean>('isRandom', { default: false })
 const topicNumber = defineModel<number | null>('topicNumber', { default: null })
@@ -215,86 +171,9 @@ watch(selectedTopics, (topics) => {
     .join(',')
 }, { deep: true })
 
-// 三类标签支持多选
-const selectedSubjectTagIds = ref<number[]>([])
-const selectedDifficultyTagIds = ref<number[]>([])
-const selectedCustomTagIds = ref<number[]>([])
-
 function isSameNumberArray(a: number[], b: number[]) {
   return a.length === b.length && a.every((value, index) => value === b[index])
 }
-
-function collectTagIdsByType(ids: number[]) {
-  if (!tags.value) {
-    return {
-      subject: [] as number[],
-      difficulty: [] as number[],
-      custom: [] as number[],
-    }
-  }
-
-  const grouped = {
-    subject: [] as number[],
-    difficulty: [] as number[],
-    custom: [] as number[],
-  }
-
-  ids.forEach((id) => {
-    const tag = tags.value?.find(t => t.id === id)
-    if (!tag) return
-
-    if (tag.type === TAG_TYPE.SUBJECT) grouped.subject.push(id)
-    else if (tag.type === TAG_TYPE.DIFFICULTY) grouped.difficulty.push(id)
-    else if (tag.type === TAG_TYPE.CUSTOM) grouped.custom.push(id)
-  })
-
-  return grouped
-}
-
-// 初始化：从 topicTags 数组解析各类型标签
-watch([topicTags, tags], ([ids]) => {
-  const grouped = collectTagIdsByType(ids)
-
-  if (!isSameNumberArray(selectedSubjectTagIds.value, grouped.subject)) {
-    selectedSubjectTagIds.value = grouped.subject
-  }
-  if (!isSameNumberArray(selectedDifficultyTagIds.value, grouped.difficulty)) {
-    selectedDifficultyTagIds.value = grouped.difficulty
-  }
-  if (!isSameNumberArray(selectedCustomTagIds.value, grouped.custom)) {
-    selectedCustomTagIds.value = grouped.custom
-  }
-}, { immediate: true, deep: true })
-
-// 同步三类标签到父组件
-watch([selectedSubjectTagIds, selectedDifficultyTagIds, selectedCustomTagIds], ([subject, difficulty, custom]) => {
-  const ids = [...subject, ...difficulty, ...custom]
-  if (!isSameNumberArray(topicTags.value, ids)) {
-    topicTags.value = ids
-  }
-}, { deep: true })
-
-// 按类型过滤标签选项
-const subjectTagOptions = computed(() => {
-  if (!tags.value) return []
-  return tags.value
-    .filter(tag => tag.type === TAG_TYPE.SUBJECT)
-    .map(tag => ({ label: tag.tagName || '', value: tag.id! }))
-})
-
-const difficultyTagOptions = computed(() => {
-  if (!tags.value) return []
-  return tags.value
-    .filter(tag => tag.type === TAG_TYPE.DIFFICULTY)
-    .map(tag => ({ label: tag.tagName || '', value: tag.id! }))
-})
-
-const customTagOptions = computed(() => {
-  if (!tags.value) return []
-  return tags.value
-    .filter(tag => tag.type === TAG_TYPE.CUSTOM)
-    .map(tag => ({ label: tag.tagName || '', value: tag.id! }))
-})
 
 function getTopicTypeLabel(type: number): string {
   return TOPIC_TYPE_OPTIONS.find(option => option.value === type)?.label || '未知题型'

@@ -51,10 +51,11 @@
 
           <div class="space-y-2">
             <label class="text-sm font-medium text-slate-700">学科标签</label>
+            <InputText v-model="subjectTagSearch" placeholder="搜索学科标签" class="w-full" size="small" />
             <div class="rounded-lg border border-slate-200 bg-white p-2">
               <div class="flex flex-wrap gap-2">
                 <button
-                  v-for="tag in subjectTags"
+                  v-for="tag in filteredSubjectTags"
                   :key="tag.value"
                   type="button"
                   :class="getFilterChipClass(selectedSubjectTagIds.includes(tag.value))"
@@ -62,17 +63,18 @@
                 >
                   {{ tag.label }}
                 </button>
-                <span v-if="subjectTags.length === 0" class="text-xs text-slate-400">暂无学科标签</span>
+                <span v-if="filteredSubjectTags.length === 0" class="text-xs text-slate-400">暂无匹配标签</span>
               </div>
             </div>
           </div>
 
           <div class="space-y-2">
             <label class="text-sm font-medium text-slate-700">难度标签</label>
+            <InputText v-model="difficultyTagSearch" placeholder="搜索难度标签" class="w-full" size="small" />
             <div class="rounded-lg border border-slate-200 bg-white p-2">
               <div class="flex flex-wrap gap-2">
                 <button
-                  v-for="tag in difficultyTags"
+                  v-for="tag in filteredDifficultyTags"
                   :key="tag.value"
                   type="button"
                   :class="getFilterChipClass(selectedDifficultyTagIds.includes(tag.value))"
@@ -80,17 +82,18 @@
                 >
                   {{ tag.label }}
                 </button>
-                <span v-if="difficultyTags.length === 0" class="text-xs text-slate-400">暂无难度标签</span>
+                <span v-if="filteredDifficultyTags.length === 0" class="text-xs text-slate-400">暂无匹配标签</span>
               </div>
             </div>
           </div>
 
           <div class="space-y-2">
             <label class="text-sm font-medium text-slate-700">自定义标签</label>
+            <InputText v-model="customTagSearch" placeholder="搜索自定义标签" class="w-full" size="small" />
             <div class="rounded-lg border border-slate-200 bg-white p-2">
               <div class="flex flex-wrap gap-2">
                 <button
-                  v-for="tag in customTags"
+                  v-for="tag in filteredCustomTags"
                   :key="tag.value"
                   type="button"
                   :class="getFilterChipClass(selectedCustomTagIds.includes(tag.value))"
@@ -98,7 +101,7 @@
                 >
                   {{ tag.label }}
                 </button>
-                <span v-if="customTags.length === 0" class="text-xs text-slate-400">暂无自定义标签</span>
+                <span v-if="filteredCustomTags.length === 0" class="text-xs text-slate-400">暂无匹配标签</span>
               </div>
             </div>
           </div>
@@ -367,6 +370,20 @@ const customTags = computed<TagOption[]>(() => {
     .map((tag) => ({ label: tag.tagName || '', value: tag.id! }))
 })
 
+const subjectTagSearch = ref('')
+const difficultyTagSearch = ref('')
+const customTagSearch = ref('')
+
+function filterTagsByKeyword(options: TagOption[], keyword: string): TagOption[] {
+  const kw = keyword.trim().toLowerCase()
+  if (!kw) return options
+  return options.filter((opt) => opt.label.toLowerCase().includes(kw))
+}
+
+const filteredSubjectTags = computed(() => filterTagsByKeyword(subjectTags.value, subjectTagSearch.value))
+const filteredDifficultyTags = computed(() => filterTagsByKeyword(difficultyTags.value, difficultyTagSearch.value))
+const filteredCustomTags = computed(() => filterTagsByKeyword(customTags.value, customTagSearch.value))
+
 const selectedTopicIds = computed(() => {
   return draftSelectedTopics.value
     .map((topic) => topic.id)
@@ -459,6 +476,9 @@ function normalizeSelectedTopics(topics: TopicDetailResponse[]): TopicDetailResp
 
 function resetFilters() {
   keywordInput.value = ''
+  subjectTagSearch.value = ''
+  difficultyTagSearch.value = ''
+  customTagSearch.value = ''
   selectedType.value = undefined
   selectedSubjectTagIds.value = []
   selectedDifficultyTagIds.value = []
