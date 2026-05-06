@@ -31,18 +31,11 @@
             <label class="text-sm font-medium text-slate-700">题型</label>
             <div class="flex flex-wrap gap-2">
               <button
-                type="button"
-                :class="getFilterChipClass(selectedType === undefined)"
-                @click="selectTopicType(undefined)"
-              >
-                全部
-              </button>
-              <button
                 v-for="option in topicTypeOptions"
                 :key="option.value"
                 type="button"
-                :class="getFilterChipClass(selectedType === option.value)"
-                @click="selectTopicType(option.value)"
+                :class="getFilterChipClass(selectedTypeIds.includes(option.value))"
+                @click="toggleTypeFilter(option.value)"
               >
                 {{ option.label }}
               </button>
@@ -186,7 +179,7 @@
             </div>
 
             <div
-              v-else-if="topicList.length === 0"
+              v-else-if="displayedTopicList.length === 0"
               class="flex min-h-[24rem] flex-col items-center justify-center gap-2 px-6 text-center"
             >
               <p class="text-sm font-medium text-slate-700">没有找到符合条件的题目</p>
@@ -195,7 +188,7 @@
 
             <div v-else>
               <div
-                v-for="topic in topicList"
+                v-for="topic in displayedTopicList"
                 :key="topic.id"
                 class="border-b border-slate-100 last:border-b-0"
               >
@@ -325,7 +318,7 @@ const dialogVisible = computed({
 })
 
 const keywordInput = ref('')
-const selectedType = ref<number>()
+const selectedTypeIds = ref<number[]>([])
 const selectedSubjectTagIds = ref<number[]>([])
 const selectedDifficultyTagIds = ref<number[]>([])
 const selectedCustomTagIds = ref<number[]>([])
@@ -341,6 +334,10 @@ const topicQuery = useQueryTopicPage({
 })
 
 const topicList = computed(() => topicQuery.topics.value || [])
+const displayedTopicList = computed(() => {
+  if (selectedTypeIds.value.length <= 1) return topicList.value
+  return topicList.value.filter((topic) => selectedTypeIds.value.includes(topic.type!))
+})
 const totalCount = computed(() => topicQuery.total.value || 0)
 const currentPage = computed(() => topicQuery.current.value || 1)
 const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / topicPageSize)))
@@ -394,7 +391,7 @@ const selectedTopicIds = computed(() => {
 const selectedTopicIdSet = computed(() => new Set(selectedTopicIds.value))
 
 const currentPageIds = computed(() => {
-  return topicList.value
+  return displayedTopicList.value
     .map((topic) => topic.id)
     .filter((id): id is number => typeof id === 'number')
 })
@@ -448,9 +445,13 @@ watch(topicList, (topics) => {
   }
 }, { deep: true })
 
-watch(selectedType, (type) => {
+watch(selectedTypeIds, (types) => {
   topicQuery.current.value = 1
-  topicQuery.type.value = type
+  if (types.length === 0 || types.length > 1) {
+    topicQuery.type.value = undefined
+  } else {
+    topicQuery.type.value = types[0]
+  }
 })
 
 watch([selectedSubjectTagIds, selectedDifficultyTagIds, selectedCustomTagIds], ([subject, difficulty, custom]) => {
@@ -480,7 +481,7 @@ function resetFilters() {
   subjectTagSearch.value = ''
   difficultyTagSearch.value = ''
   customTagSearch.value = ''
-  selectedType.value = undefined
+  selectedTypeIds.value = []
   selectedSubjectTagIds.value = []
   selectedDifficultyTagIds.value = []
   selectedCustomTagIds.value = []
@@ -503,8 +504,11 @@ function clearKeywordSearch() {
   topicQuery.keyword.value = ''
 }
 
-function selectTopicType(type?: number) {
-  selectedType.value = type
+function toggleTypeFilter(typeId: number) {
+  const next = selectedTypeIds.value.includes(typeId)
+    ? selectedTypeIds.value.filter((id) => id !== typeId)
+    : [...selectedTypeIds.value, typeId]
+  selectedTypeIds.value = next
 }
 
 function toggleTagFilter(target: typeof selectedSubjectTagIds | typeof selectedDifficultyTagIds | typeof selectedCustomTagIds, tagId: number) {
@@ -552,7 +556,7 @@ function toggleCurrentPageSelection() {
     return
   }
 
-  const currentPageTopics = topicList.value.filter((topic) => typeof topic.id === 'number')
+  const currentPageTopics = displayedTopicList.value.filter((topic) => typeof topic.id === 'number')
   draftSelectedTopics.value = normalizeSelectedTopics([
     ...draftSelectedTopics.value,
     ...currentPageTopics,
