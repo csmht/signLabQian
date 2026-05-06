@@ -89,28 +89,71 @@
     </div>
 
     <!-- 指定题目模式 -->
-    <div v-if="!isRandom">
+    <div v-if="!isRandom" class="space-y-3">
       <label class="mb-2 block text-sm font-medium text-slate-700">
         选定题目 <span class="text-red-500">*</span>
       </label>
-      <MultiSelect
-        v-model="selectedTopics"
-        :options="topicsWithLabel"
-        option-label="displayLabel"
-        option-value="id"
-        :loading="isLoading"
-        filter
-        placeholder="请选择题目"
-        class="w-full"
-        display="chip"
-      >
-        <template #option="slotProps">
-          <div class="flex flex-col">
-            <span class="font-medium">{{ slotProps.option.displayLabel }}</span>
-            <span class="text-xs text-slate-500 truncate max-w-[200px]">{{ slotProps.option.content }}</span>
+      <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-900">改为在弹窗中选题</p>
+            <p class="mt-1 text-sm leading-6 text-slate-500">
+              直接浏览题干、选项和标签后再确认，避免下拉框里只能看题目片段。
+            </p>
           </div>
-        </template>
-      </MultiSelect>
+          <Button
+            label="选择题目"
+            icon="pi pi-list-check"
+            severity="secondary"
+            outlined
+            @click="topicPickerVisible = true"
+          />
+        </div>
+      </div>
+
+      <div v-if="selectedTopics.length > 0" class="rounded-lg border border-slate-200 bg-white p-4">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-medium text-slate-900">已选 {{ selectedTopics.length }} 道题</p>
+            <p class="text-xs text-slate-500">提交时将按当前已选题目 ID 保存。</p>
+          </div>
+          <Button
+            label="清空"
+            severity="danger"
+            text
+            size="small"
+            @click="selectedTopics = []"
+          />
+        </div>
+
+        <div class="grid gap-3">
+          <div
+            v-for="topic in selectedTopics"
+            :key="topic.id"
+            class="rounded-lg border border-slate-200 px-3 py-3"
+          >
+            <div class="flex flex-wrap items-center gap-2">
+              <Tag v-if="topic.type" :value="getTopicTypeLabel(topic.type)" severity="info" />
+              <span class="text-xs font-medium text-slate-500">ID {{ topic.id }}</span>
+            </div>
+            <p class="mt-2 text-sm leading-6 text-slate-900">
+              {{ topic.content || `已选题目 ID ${topic.id}` }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div v-else class="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-6 text-sm text-slate-500">
+        暂未选择题目
+      </div>
+
+      <TopicPickerDialog
+        v-model:visible="topicPickerVisible"
+        :selected-topics="selectedTopics"
+        dialog-title="选择题库答题题目"
+        confirm-label="确认题目"
+        @confirm="handleTopicConfirm"
+      />
     </div>
   </div>
 </template>
@@ -118,17 +161,15 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import { MIN_TOPIC_NUMBER } from '@/features/teacher/experiment/procedure/constants'
-import { useQueryAllTopics, useQueryTags } from '@/features/teacher/topic'
-import { TAG_TYPE } from '@/features/teacher/topic/constants'
+import type { TopicDetailResponse } from '@/core/api/generated'
+import { TopicPickerDialog, useQueryTags } from '@/features/teacher/topic'
+import { TAG_TYPE, TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
 
 const isRandom = defineModel<boolean>('isRandom', { default: false })
 const topicNumber = defineModel<number | null>('topicNumber', { default: null })
 const topicTags = defineModel<number[]>('topicTags', { default: () => [] })
 const teacherSelectedTopicIdsStr = defineModel<string>('teacherSelectedTopicIdsStr', { default: '' })
 const topicTypes = defineModel<number[]>('topicTypes', { default: () => [1, 2, 3] })
-
-// 获取所有题目列表（两次查询模式）
-const { topics, isLoading } = useQueryAllTopics()
 
 // 获取所有标签
 const { data: tags, isLoading: isLoadingTags } = useQueryTags()
@@ -140,27 +181,38 @@ const topicTypeOptions = [
   { label: '判断题', value: 3 },
 ]
 
-// 为题目添加显示标签
-const topicsWithLabel = computed(() => {
-  return topics.value.map(topic => ({
-    ...topic,
-    displayLabel: `ID:${topic.id} - ${topic.content?.slice(0, 30)}${topic.content && topic.content.length > 30 ? '...' : ''}`,
-  }))
-})
-
-// 选中的题目 ID 数组
-const selectedTopics = ref<number[]>([])
+const selectedTopics = ref<TopicDetailResponse[]>([])
+const topicPickerVisible = ref(false)
 
 // 初始化：从字符串解析 ID 数组
 watch(teacherSelectedTopicIdsStr, (str) => {
-  if (str && selectedTopics.value.length === 0) {
-    selectedTopics.value = str.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id))
+  const ids = str
+    ? str.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id))
+    : []
+
+  const currentIds = selectedTopics.value
+    .map(topic => topic.id)
+    .filter((id): id is number => typeof id === 'number')
+
+  if (isSameNumberArray(currentIds, ids)) {
+    return
   }
+
+  const selectedMap = new Map(
+    selectedTopics.value
+      .filter((topic): topic is TopicDetailResponse & { id: number } => typeof topic.id === 'number')
+      .map(topic => [topic.id, topic]),
+  )
+
+  selectedTopics.value = ids.map((id) => selectedMap.get(id) || { id })
 }, { immediate: true })
 
 // 监听选中变化，同步到字符串
-watch(selectedTopics, (ids) => {
-  teacherSelectedTopicIdsStr.value = ids.join(',')
+watch(selectedTopics, (topics) => {
+  teacherSelectedTopicIdsStr.value = topics
+    .map(topic => topic.id)
+    .filter((id): id is number => typeof id === 'number')
+    .join(',')
 }, { deep: true })
 
 // 三类标签支持多选
@@ -243,4 +295,12 @@ const customTagOptions = computed(() => {
     .filter(tag => tag.type === TAG_TYPE.CUSTOM)
     .map(tag => ({ label: tag.tagName || '', value: tag.id! }))
 })
+
+function getTopicTypeLabel(type: number): string {
+  return TOPIC_TYPE_OPTIONS.find(option => option.value === type)?.label || '未知题型'
+}
+
+function handleTopicConfirm(topics: TopicDetailResponse[]) {
+  selectedTopics.value = topics
+}
 </script>

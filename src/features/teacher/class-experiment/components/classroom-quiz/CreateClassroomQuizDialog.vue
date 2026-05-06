@@ -171,97 +171,62 @@
         <!-- 手动选题模式 -->
         <div v-else class="space-y-4 rounded-lg border border-slate-200 p-4 bg-slate-50">
           <h4 class="font-medium text-slate-900">手动选题</h4>
-          <p class="text-sm text-slate-600">请从题库中选择要添加到小测的题目</p>
+          <p class="text-sm text-slate-600">在弹窗中按标签筛选题目，并直接查看题干与选项内容。</p>
 
-          <!-- 题目筛选 -->
-          <div class="flex gap-2">
-            <InputText
-              v-model="topicSearchKeyword"
-              placeholder="搜索题目内容..."
-              class="flex-1"
-              @keyup.enter="handleSearch"
-            />
-            <Button
-              label="搜索"
-              severity="secondary"
-              outlined
-              size="small"
-              @click="handleSearch"
-            />
-          </div>
-
-          <!-- 题目列表 DataTable -->
-          <DataTable
-            :value="topicList"
-            :loading="topicQuery.query.isLoading.value"
-            :paginator="true"
-            :rows="topicPageSize"
-            :total-records="topicQuery.total.value || 0"
-            :rows-per-page-options="[10, 20, 50]"
-            :lazy="true"
-            :first="((topicQuery.current.value || 1) - 1) * topicPageSize"
-            @page="handlePageChange"
-            class="bg-white"
-            v-model:selection="selectedTopics"
-            data-key="id"
-          >
-            <template #header>
-              <div class="flex items-center justify-between">
-                <span class="text-sm text-slate-600">已选 {{ selectedTopics.length }} 道题</span>
+          <div class="rounded-lg border border-white/80 bg-white p-4">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+              <div>
+                <p class="text-sm font-medium text-slate-900">已选 {{ selectedTopics.length }} 道题</p>
+                <p class="mt-1 text-sm leading-6 text-slate-500">
+                  题目选择不再使用下拉框，改为在独立弹窗中集中浏览和筛选。
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <Button
+                  label="选择题目"
+                  icon="pi pi-list-check"
+                  severity="secondary"
+                  outlined
+                  @click="topicPickerVisible = true"
+                />
                 <Button
                   v-if="selectedTopics.length > 0"
-                  label="清空已选"
+                  label="清空"
                   severity="danger"
                   text
-                  size="small"
                   @click="selectedTopics = []"
                 />
               </div>
-            </template>
-            <Column style="width: 3rem">
-              <template #header>
-                <input
-                  type="checkbox"
-                  :checked="isAllSelected"
-                  :indeterminate.prop="isIndeterminate"
-                  @change="toggleSelectAll"
-                />
-              </template>
-              <template #body="{ data }">
-                <input
-                  type="checkbox"
-                  :checked="selectedTopics.some(t => t.id === data.id)"
-                  @change.stop="toggleTopicSelection(data)"
-                />
-              </template>
-            </Column>
-            <Column field="type" header="题型" style="width: 80px">
-              <template #body="{ data }">
-                <Tag :value="getTopicTypeLabel(data.type!)" size="small" severity="info" />
-              </template>
-            </Column>
-            <Column field="content" header="题目内容">
-              <template #body="{ data }">
-                <span class="text-sm text-slate-900 line-clamp-2">{{ data.content }}</span>
-              </template>
-            </Column>
-            <Column field="tags" header="标签">
-              <template #body="{ data }">
-                <div class="flex flex-wrap gap-1">
-                  <Tag
-                    v-for="tag in data.tags"
-                    :key="tag.tagId"
-                    :value="tag.tagName"
-                    size="small"
-                    severity="secondary"
-                  />
-                </div>
-              </template>
-            </Column>
-          </DataTable>
+            </div>
+          </div>
 
-          <!-- 已选题目 ID 列表（隐藏，用于提交） -->
-          <input type="hidden" :value="selectedTopicIds.join(',')" />
+          <div v-if="selectedTopics.length > 0" class="grid gap-3">
+            <div
+              v-for="topic in selectedTopics"
+              :key="topic.id"
+              class="rounded-lg border border-slate-200 bg-white px-4 py-3"
+            >
+              <div class="flex flex-wrap items-center gap-2">
+                <Tag v-if="topic.type" :value="getTopicTypeLabel(topic.type)" size="small" severity="info" />
+                <span class="text-xs font-medium text-slate-500">ID {{ topic.id }}</span>
+              </div>
+              <p class="mt-2 text-sm leading-6 text-slate-900">
+                {{ topic.content || `已选题目 ID ${topic.id}` }}
+              </p>
+            </div>
+          </div>
+
+          <div v-else class="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-6 text-sm text-slate-500">
+            暂未选择题目
+          </div>
+
+          <TopicPickerDialog
+            v-model:visible="topicPickerVisible"
+            :selected-topics="selectedTopics"
+            dialog-title="选择课堂小测题目"
+            confirm-label="确认题目"
+            @confirm="handleTopicConfirm"
+          />
         </div>
       </div>
 
@@ -277,7 +242,8 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useCreateClassroomQuiz } from '@/features/teacher/class-experiment/hooks/useClassroomQuiz'
-import { useQueryTopicPage, useQueryTags } from '@/features/teacher/topic/hooks'
+import { TopicPickerDialog } from '@/features/teacher/topic'
+import { useQueryTags } from '@/features/teacher/topic/hooks'
 import { TAG_TYPE, TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
 import { CLASSROOM_QUIZ_UNLIMITED_MINUTES } from '@/features/shared/utils/classroomQuiz'
 import type { TopicDetailResponse } from '@/core/api/generated'
@@ -309,6 +275,7 @@ const topicTypeOptions = [
 const selectedSubjectTagIds = ref<number[]>([])
 const selectedDifficultyTagIds = ref<number[]>([])
 const selectedCustomTagIds = ref<number[]>([])
+const topicPickerVisible = ref(false)
 
 // 按类型过滤标签选项
 const subjectTagOptions = computed(() => {
@@ -332,74 +299,20 @@ const customTagOptions = computed(() => {
     .map(tag => ({ label: tag.tagName || '', value: tag.id! }))
 })
 
-// 手动选题相关
-const topicSearchKeyword = ref('')
-const topicPageSize = 10
-
-// 查询题目列表
-const topicQuery = useQueryTopicPage({
-  current: 1,
-  size: topicPageSize,
-  keyword: '',
-})
-
-const topicList = computed(() => topicQuery.topics.value || [])
-
 // 已选题目列表（用于 DataTable 显示）
 const selectedTopics = ref<TopicDetailResponse[]>([])
 
 // 已选题目 ID 列表（用于提交）
 const selectedTopicIds = computed(() => selectedTopics.value.map((t: TopicDetailResponse) => t.id!).filter((id: number | null) => id != null))
 
-// 是否全选
-const isAllSelected = computed(() => {
-  return topicList.value.length > 0 && topicList.value.every((t: TopicDetailResponse) => selectedTopics.value.some((s: TopicDetailResponse) => s.id === t.id))
-})
-
-// 是否部分选中
-const isIndeterminate = computed(() => {
-  return topicList.value.some((t: TopicDetailResponse) => selectedTopics.value.some((s: TopicDetailResponse) => s.id === t.id)) && !isAllSelected.value
-})
-
-// 全选/取消全选
-const toggleSelectAll = () => {
-  if (isAllSelected.value) {
-    // 取消全选当前页
-    const currentPageIds = topicList.value.map((t: TopicDetailResponse) => t.id)
-    selectedTopics.value = selectedTopics.value.filter((t: TopicDetailResponse) => !currentPageIds.includes(t.id!))
-  } else {
-    // 选中当前页所有
-    const currentPageIds = new Set(topicList.value.map((t: TopicDetailResponse) => t.id))
-    const newTopics = topicList.value.filter((t: TopicDetailResponse) => !currentPageIds.has(t.id!))
-    selectedTopics.value = [...selectedTopics.value, ...newTopics]
-  }
-}
-
-// 切换题目选择状态
-const toggleTopicSelection = (topic: TopicDetailResponse) => {
-  const index = selectedTopics.value.findIndex((t: TopicDetailResponse) => t.id === topic.id)
-  if (index > -1) {
-    selectedTopics.value.splice(index, 1)
-  } else {
-    selectedTopics.value.push(topic)
-  }
-}
-
-// 分页变化
-const handlePageChange = (event: { page: number }) => {
-  topicQuery.current.value = event.page + 1
-}
-
-// 搜索
-const handleSearch = () => {
-  topicQuery.current.value = 1
-  topicQuery.keyword.value = topicSearchKeyword.value
-}
-
 // 根据类型获取题型标签
 function getTopicTypeLabel(type: number): string {
   const option = TOPIC_TYPE_OPTIONS.find(opt => opt.value === type)
   return option?.label || '未知'
+}
+
+function handleTopicConfirm(topics: TopicDetailResponse[]) {
+  selectedTopics.value = topics
 }
 
 // 对话框状态
@@ -485,9 +398,7 @@ function resetForm() {
   selectedDifficultyTagIds.value = []
   selectedCustomTagIds.value = []
   selectedTopics.value = []
-  topicSearchKeyword.value = ''
-  topicQuery.current.value = 1
-  topicQuery.keyword.value = ''
+  topicPickerVisible.value = false
 }
 
 const handleSubmit = async () => {

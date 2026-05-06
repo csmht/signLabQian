@@ -129,7 +129,13 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-
+// VXE Table
+// import { VxeTable, VxeColumn } from 'vxe-table'
+// import { VxeNumberInput,VxeInput, } from 'vxe-pc-ui'
+const VxeTable = import('vxe-table').then(m => m.VxeTable)
+const VxeColumn = import('vxe-table').then(m => m.VxeColumn)
+const VxeInput = import('vxe-pc-ui').then(m => m.VxeInput)
+const VxeNumberInput = import('vxe-pc-ui').then(m => m.VxeNumberInput)
 // 定义模型
 const rowHeadersStr = defineModel<string>('rowHeadersStr', { default: '' })
 const columnHeadersStr = defineModel<string>('columnHeadersStr', { default: '' })

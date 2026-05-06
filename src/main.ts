@@ -11,11 +11,6 @@ import ConfirmationService from 'primevue/confirmationservice'
 import type { ToastServiceMethods } from 'primevue/toastservice'
 import 'primeicons/primeicons.css'
 
-// VXE Table
-import VxeUI from 'vxe-pc-ui'
-import 'vxe-pc-ui/lib/style.css'
-import VxeUITable from 'vxe-table'
-import 'vxe-table/lib/style.css'
 
 // TanStack Query
 import { VueQueryPlugin } from '@tanstack/vue-query'
@@ -24,14 +19,10 @@ import { queryClient } from './core/api/queryClient'
 // 全局 Toast 服务
 import { initToast } from './core/utils/toast'
 
-// API 客户端配置 - 必须在应用启动时导入以设置拦截器
-import './core/api/config'
 
 const app = createApp(App)
 
 app.use(router)
-app.use(VxeUI)
-app.use(VxeUITable)
 app.use(VueQueryPlugin, {
   queryClient,
 })

@@ -207,7 +207,7 @@ const handleSubmit = async () => {
     // 教师指定题目
     const ids = parseArray(formData.value.teacherSelectedTopicIdsStr)
     if (!ids || ids.length === 0) {
-      toast.add({ severity: 'warn', summary: '提示', detail: '请输入题目ID', life: 3000 })
+      toast.add({ severity: 'warn', summary: '提示', detail: '请至少选择一道题目', life: 3000 })
       return
     }
     body.isRandom = false
