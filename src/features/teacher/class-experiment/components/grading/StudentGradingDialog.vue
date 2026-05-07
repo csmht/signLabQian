@@ -35,7 +35,18 @@
 
       <!-- 右侧：步骤提交列表 -->
       <div class="w-2/3 overflow-y-auto pl-4">
-        <h3 class="mb-4 text-lg font-semibold text-slate-900">步骤提交</h3>
+        <div class="mb-4 flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-slate-900">步骤提交</h3>
+          <Button
+            label="重新自动批改"
+            icon="pi pi-refresh"
+            severity="info"
+            outlined
+            size="small"
+            :loading="reAutoGrade.isPending.value"
+            @click="handleReAutoGrade"
+          />
+        </div>
         <div
           v-if="statisticsQuery.isError.value"
           class="mb-4 rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-700"
@@ -103,7 +114,7 @@
 import { ref, computed, watch } from 'vue'
 import type { ExperimentInfo } from '@/core/api/generated'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
-import { useQueryStudentSubmissions, useStudentList, useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
+import { useQueryStudentSubmissions, useStudentList, useQueryStatistics, useReAutoGrade } from '@/features/teacher/class-experiment/hooks'
 import type { StudentSummary } from '@/features/teacher/class-experiment/hooks'
 import dayjs from 'dayjs'
 import { getSubmissionGradeStatus, getSubmissionStatusText, getSubmissionStatusSeverity } from '@/features/teacher/class-experiment/utils'
@@ -147,6 +158,7 @@ const courseId = computed(() => classExperiment.value?.courseId)
 const experimentId = computed(() => classExperiment.value?.experimentId ? Number(classExperiment.value.experimentId) : undefined)
 const students = useQueryStudentSubmissions(classExperimentId)
 const statisticsQuery = useQueryStatistics(classExperimentId)
+const reAutoGrade = useReAutoGrade()
 const gradeDialogRef = ref<InstanceType<typeof GradeDialog>>()
 const detailDialogRef = ref<InstanceType<typeof ProcedureDetailDialog>>()
 
@@ -255,6 +267,11 @@ const viewSubmissionDetail = (submission: StudentProcedureSubmissionResponse) =>
 function handleGradeSuccess() {
   students.refetch()
   statisticsQuery.refetch()
+}
+
+function handleReAutoGrade() {
+  if (!classExperimentId.value) return
+  reAutoGrade.mutate(classExperimentId.value, { onSuccess: handleGradeSuccess })
 }
 
 // ==================== 监听对话框关闭，重置选中状态 ====================

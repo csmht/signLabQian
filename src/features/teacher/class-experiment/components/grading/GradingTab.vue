@@ -11,6 +11,17 @@
     <p>暂无学生数据</p>
   </div>
   <div v-else class="space-y-4">
+    <div class="flex justify-end">
+      <Button
+        label="重新自动批改"
+        icon="pi pi-refresh"
+        severity="info"
+        outlined
+        size="small"
+        :loading="reAutoGrade.isPending.value"
+        @click="reAutoGrade.mutate(props.classExperimentId, { onSuccess: handleGradeSuccess })"
+      />
+    </div>
     <div v-if="statisticsQuery.isError.value"
       class="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-700">
       步骤类型与完成统计加载失败，当前仍可查看提交列表并直接评分，但步骤详情和汇总分数可能不可用。
@@ -100,7 +111,7 @@
 import { ref, computed } from 'vue'
 import dayjs from 'dayjs'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
-import { useQueryStudentSubmissions } from '@/features/teacher/class-experiment/hooks'
+import { useQueryStudentSubmissions, useReAutoGrade } from '@/features/teacher/class-experiment/hooks'
 import {
   getSubmissionGradeStatus,
   getSubmissionStatusText,
@@ -178,6 +189,7 @@ function getProcedureRemark(procedureId?: number) {
   return remark || getProcedureTypeText(procedureId)
 }
 // 查询学生提交 - 使用 classExperimentId 查询
+const reAutoGrade = useReAutoGrade()
 const studentSubmissions = useQueryStudentSubmissions(props.classExperimentId)
 // 学生列表 - 从提交数据派生，避免被统计接口状态绑死
 const studentsList = computed(() => {

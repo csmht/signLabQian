@@ -1895,6 +1895,55 @@
         ]
       }
     },
+    "/api/teacher/class/course-session/{classExperimentId}": {
+      "put": {
+        "summary": "更新课次信息",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "教师班级管理控制器"
+        ],
+        "parameters": [
+          {
+            "name": "classExperimentId",
+            "in": "path",
+            "description": "课次ID",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClassExperimentRequest",
+                "description": "更新请求"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseClassExperimentDetailResponse",
+                  "description": "更新后的课次详情"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/teacher/courses/query": {
       "post": {
         "summary": "分页查询课程列表",
@@ -4148,6 +4197,45 @@
         ]
       }
     },
+    "/api/teacher/procedure-submissions/class-experiments/{classExperimentId}/re-auto-grade": {
+      "post": {
+        "summary": "按指定课次重新机器自动批改",
+        "deprecated": false,
+        "description": "",
+        "tags": [
+          "教师实验步骤批改控制器"
+        ],
+        "parameters": [
+          {
+            "name": "classExperimentId",
+            "in": "path",
+            "description": "班级实验ID",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseReAutoGradeSummary",
+                  "description": "重批结果统计"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/teacher/attendance/update": {
       "post": {
         "summary": "修改签到状态",
@@ -4842,9 +4930,9 @@
     },
     "/api/teacher/classroom-quiz": {
       "post": {
-        "summary": "创建课堂小测",
-        "deprecated": false,
-        "description": "",
+        "summary": "创建课堂小测（旧版）",
+        "deprecated": true,
+        "description": "仅支持标签命中任一题目，不支持标签全匹配。",
         "tags": [
           "教师课堂小测控制器"
         ],
@@ -5041,7 +5129,83 @@
     },
     "/api/teacher/classroom-quiz/history": {
       "get": {
-        "summary": "查询教师发布的历史小测列表",
+        "summary": "查询教师发布的历史小测列表（旧版）",
+        "deprecated": true,
+        "description": "旧版响应不包含标签全匹配方式。",
+        "tags": [
+          "教师课堂小测控制器"
+        ],
+        "parameters": [
+          {
+            "name": "classExperimentId",
+            "in": "query",
+            "description": "",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListClassroomQuizHistoryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/teacher/classroom-quiz/v2": {
+      "post": {
+        "summary": "创建课堂小测（新版）",
+        "deprecated": false,
+        "description": "支持标签命中任一题目与必须命中全部标签两种模式。",
+        "tags": [
+          "教师课堂小测控制器"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClassroomQuizRequestV2",
+                "description": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseLong"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/teacher/classroom-quiz/history/v2": {
+      "get": {
+        "summary": "查询教师发布的历史小测列表（新版）",
         "deprecated": false,
         "description": "",
         "tags": [
@@ -5064,7 +5228,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponseListClassroomQuizHistoryResponse"
+                  "$ref": "#/components/schemas/ApiResponseListClassroomQuizHistoryResponseV2"
                 }
               }
             }
@@ -7138,7 +7302,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateTopicProcedureRequest23",
+                "$ref": "#/components/schemas/UpdateTopicProcedureRequest25",
                 "description": "修改题库练习请求"
               }
             }
@@ -9640,6 +9804,61 @@
           "correctAnswer"
         ]
       },
+      "CreateClassroomQuizRequestV2": {
+        "type": "object",
+        "properties": {
+          "classExperimentId": {
+            "type": "integer",
+            "description": "班级实验ID",
+            "format": "int64"
+          },
+          "quizTitle": {
+            "type": "string",
+            "description": "小测标题"
+          },
+          "quizDescription": {
+            "type": "string",
+            "description": "小测描述"
+          },
+          "quizTimeLimit": {
+            "type": "integer",
+            "description": "答题时间限制（分钟）"
+          },
+          "isRandom": {
+            "type": "boolean",
+            "description": "是否随机抽取"
+          },
+          "topicNumber": {
+            "type": "integer",
+            "description": "题目数量（仅在随机抽取时有效）"
+          },
+          "topicTags": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "标签ID列表（仅在随机抽取时有效）"
+          },
+          "tagMatchAll": {
+            "type": "boolean",
+            "description": "标签匹配方式\nfalse: 命中任一标签\ntrue: 必须命中全部标签"
+          },
+          "topicTypes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "题目类型列表（仅在随机抽取时有效）"
+          },
+          "teacherSelectedTopicIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "老师选定的题目ID列表（仅在非随机模式时有效）"
+          }
+        }
+      },
       "UpdateTopicRequest": {
         "type": "object",
         "properties": {
@@ -9811,6 +10030,10 @@
           "topicTypes": {
             "type": "string",
             "description": "题目类型限制（仅在随机抽取时有效）"
+          },
+          "tagMatchAll": {
+            "type": "boolean",
+            "description": "标签匹配方式：false-命中任一标签，true-必须命中全部标签"
           },
           "selectedTopicCount": {
             "type": "integer",
@@ -10107,6 +10330,36 @@
           }
         }
       },
+      "TopicInfo4": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "integer",
+            "description": "",
+            "format": "int64"
+          },
+          "number": {
+            "type": "integer",
+            "description": ""
+          },
+          "type": {
+            "type": "integer",
+            "description": ""
+          },
+          "content": {
+            "type": "string",
+            "description": ""
+          },
+          "choices": {
+            "type": "string",
+            "description": ""
+          },
+          "correctAnswer": {
+            "type": "string",
+            "description": ""
+          }
+        }
+      },
       "VideoUploadResponse": {
         "type": "object",
         "properties": {
@@ -10151,6 +10404,43 @@
           }
         }
       },
+      "ProcedureTopicInfo5": {
+        "type": "object",
+        "properties": {
+          "isRandom": {
+            "type": "boolean",
+            "description": ""
+          },
+          "number": {
+            "type": "integer",
+            "description": ""
+          },
+          "tags": {
+            "type": "string",
+            "description": ""
+          },
+          "topicTypes": {
+            "type": "string",
+            "description": ""
+          },
+          "tagMatchAll": {
+            "type": "boolean",
+            "description": ""
+          },
+          "selectedTopicCount": {
+            "type": "integer",
+            "description": ""
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopicInfo4",
+              "description": "com.example.demo.pojo.response.ClassroomQuizHistoryResponseV2.ProcedureTopicInfo.TopicInfo"
+            },
+            "description": ""
+          }
+        }
+      },
       "ApiResponseVideoUploadResponse": {
         "type": "object",
         "properties": {
@@ -10165,6 +10455,57 @@
           "data": {
             "$ref": "#/components/schemas/VideoUploadResponse",
             "description": "响应数据"
+          }
+        }
+      },
+      "ClassroomQuizHistoryResponseV2": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "小测ID",
+            "format": "int64"
+          },
+          "classExperimentId": {
+            "type": "integer",
+            "description": "班级实验ID",
+            "format": "int64"
+          },
+          "quizTitle": {
+            "type": "string",
+            "description": "小测标题"
+          },
+          "quizDescription": {
+            "type": "string",
+            "description": "小测描述"
+          },
+          "quizTimeLimit": {
+            "type": "integer",
+            "description": "答题时间限制（分钟）"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态:0-未开始,1-进行中,2-已结束"
+          },
+          "startTime": {
+            "type": "string",
+            "description": "开始时间"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "结束时间"
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "创建者(教师用户名)"
+          },
+          "createdTime": {
+            "type": "string",
+            "description": "创建时间"
+          },
+          "procedureTopic": {
+            "$ref": "#/components/schemas/ProcedureTopicInfo5",
+            "description": "题库配置信息"
           }
         }
       },
@@ -10198,6 +10539,27 @@
               "description": "视频上传响应"
             },
             "description": "数据列表"
+          }
+        }
+      },
+      "ApiResponseListClassroomQuizHistoryResponseV2": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassroomQuizHistoryResponseV2",
+              "description": "教师历史小测响应（新版）"
+            },
+            "description": "响应数据"
           }
         }
       },
@@ -10639,7 +11001,7 @@
           "photos": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AttachmentInfo4",
+              "$ref": "#/components/schemas/AttachmentInfo6",
               "description": "附件信息"
             },
             "description": "提交的照片列表（类型2有效）"
@@ -10647,7 +11009,7 @@
           "documents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AttachmentInfo4",
+              "$ref": "#/components/schemas/AttachmentInfo6",
               "description": "附件信息"
             },
             "description": "提交的文档列表（类型2有效）"
@@ -10655,7 +11017,7 @@
           "topicAnswers": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicAnswer5",
+              "$ref": "#/components/schemas/TopicAnswer7",
               "description": "题目答案"
             },
             "description": "题目答案列表（类型3有效）"
@@ -10987,7 +11349,7 @@
           }
         }
       },
-      "VideoDetail6": {
+      "VideoDetail8": {
         "type": "object",
         "properties": {
           "id": {
@@ -11019,7 +11381,7 @@
           }
         }
       },
-      "DataCollectionDetail7": {
+      "DataCollectionDetail9": {
         "type": "object",
         "properties": {
           "id": {
@@ -11089,7 +11451,7 @@
           }
         }
       },
-      "TopicItem8": {
+      "TopicItem10": {
         "type": "object",
         "properties": {
           "id": {
@@ -11135,7 +11497,7 @@
           }
         }
       },
-      "TopicDetail9": {
+      "TopicDetail11": {
         "type": "object",
         "properties": {
           "topicId": {
@@ -11202,19 +11564,19 @@
             "description": "步骤分数占比"
           },
           "videoDetail": {
-            "$ref": "#/components/schemas/VideoDetail10",
+            "$ref": "#/components/schemas/VideoDetail12",
             "description": "视频详情（类型1）"
           },
           "dataCollectionDetail": {
-            "$ref": "#/components/schemas/DataCollectionDetail11",
+            "$ref": "#/components/schemas/DataCollectionDetail13",
             "description": "数据收集详情（类型2）"
           },
           "topicDetail": {
-            "$ref": "#/components/schemas/TopicDetail12",
+            "$ref": "#/components/schemas/TopicDetail14",
             "description": "题库详情（类型3）"
           },
           "timedQuizDetail": {
-            "$ref": "#/components/schemas/TimedQuizDetail13",
+            "$ref": "#/components/schemas/TimedQuizDetail15",
             "description": "限时答题详情（类型5）"
           }
         }
@@ -11378,7 +11740,24 @@
           }
         }
       },
-      "VideoDetail10": {
+      "ApiResponseClassExperimentDetailResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ClassExperimentDetailResponse",
+            "description": "响应数据"
+          }
+        }
+      },
+      "VideoDetail12": {
         "type": "object",
         "properties": {
           "id": {
@@ -11398,6 +11777,23 @@
           "playKey": {
             "type": "string",
             "description": "视频播放密钥"
+          }
+        }
+      },
+      "UpdateClassExperimentRequest": {
+        "type": "object",
+        "properties": {
+          "courseTime": {
+            "type": "string",
+            "description": "上课时间"
+          },
+          "startTime": {
+            "type": "string",
+            "description": "开始时间"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "结束时间"
           }
         }
       },
@@ -11422,7 +11818,7 @@
             "description": "步骤分数占比"
           },
           "videoDetail": {
-            "$ref": "#/components/schemas/VideoDetail6",
+            "$ref": "#/components/schemas/VideoDetail8",
             "description": "视频信息"
           },
           "submissionTime": {
@@ -11460,7 +11856,7 @@
           }
         }
       },
-      "TopicAnswer5": {
+      "TopicAnswer7": {
         "type": "object",
         "properties": {
           "topicId": {
@@ -11498,7 +11894,7 @@
           }
         }
       },
-      "AttachmentInfo4": {
+      "AttachmentInfo6": {
         "type": "object",
         "properties": {
           "id": {
@@ -11537,7 +11933,7 @@
           }
         }
       },
-      "DataCollectionDetail11": {
+      "DataCollectionDetail13": {
         "type": "object",
         "properties": {
           "id": {
@@ -11588,7 +11984,7 @@
             "description": "步骤分数占比"
           },
           "dataCollectionDetail": {
-            "$ref": "#/components/schemas/DataCollectionDetail7",
+            "$ref": "#/components/schemas/DataCollectionDetail9",
             "description": "数据收集详情"
           },
           "submissionTime": {
@@ -11622,141 +12018,6 @@
           },
           "data": {
             "$ref": "#/components/schemas/StudentDataCollectionProcedureDetailResponse",
-            "description": "响应数据"
-          }
-        }
-      },
-      "TopicItem14": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "题目ID",
-            "format": "int64"
-          },
-          "number": {
-            "type": "integer",
-            "description": "题号"
-          },
-          "type": {
-            "type": "integer",
-            "description": "题目类型（1-单选题，2-多选题，3-判断题，4-填空题，5-简答题，6-其他）"
-          },
-          "content": {
-            "type": "string",
-            "description": "题目内容"
-          },
-          "choices": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TopicChoice",
-              "description": "题目选项\n用于替代 Map<String, String> 结构（选项）\nKey: 选项字母（A, B, C, D），Value: 选项内容"
-            },
-            "description": "选项内容列表"
-          },
-          "studentAnswer": {
-            "type": "string",
-            "description": "学生答案"
-          },
-          "correctAnswer": {
-            "type": "string",
-            "description": "正确答案"
-          },
-          "isCorrect": {
-            "type": "boolean",
-            "description": "是否正确"
-          },
-          "score": {
-            "type": "number",
-            "description": "得分"
-          }
-        }
-      },
-      "TopicDetail15": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "题库详情ID",
-            "format": "int64"
-          },
-          "isRandom": {
-            "type": "boolean",
-            "description": "是否随机抽取题目"
-          },
-          "number": {
-            "type": "integer",
-            "description": "题目数量"
-          },
-          "tags": {
-            "type": "string",
-            "description": "标签限制"
-          },
-          "topics": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TopicItem14",
-              "description": "题目项（带答案）"
-            },
-            "description": "题目列表（带答案）"
-          }
-        }
-      },
-      "StudentTopicProcedureDetailResponse": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "步骤ID",
-            "format": "int64"
-          },
-          "number": {
-            "type": "integer",
-            "description": "步骤序号"
-          },
-          "remark": {
-            "type": "string",
-            "description": "步骤描述"
-          },
-          "proportion": {
-            "type": "integer",
-            "description": "步骤分数占比"
-          },
-          "topicDetail": {
-            "$ref": "#/components/schemas/TopicDetail15",
-            "description": "题库详情"
-          },
-          "submissionTime": {
-            "type": "string",
-            "description": "提交时间"
-          },
-          "score": {
-            "type": "number",
-            "description": "得分"
-          },
-          "teacherComment": {
-            "type": "string",
-            "description": "教师评语"
-          },
-          "isGraded": {
-            "type": "integer",
-            "description": "评分状态（0-未评分，1-教师人工评分，2-系统自动评分）"
-          }
-        }
-      },
-      "ApiResponseStudentTopicProcedureDetailResponse": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "description": "响应状态码"
-          },
-          "message": {
-            "type": "string",
-            "description": "响应消息"
-          },
-          "data": {
-            "$ref": "#/components/schemas/StudentTopicProcedureDetailResponse",
             "description": "响应数据"
           }
         }
@@ -11807,7 +12068,142 @@
           }
         }
       },
-      "TimedQuizDetail17": {
+      "TopicDetail17": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "题库详情ID",
+            "format": "int64"
+          },
+          "isRandom": {
+            "type": "boolean",
+            "description": "是否随机抽取题目"
+          },
+          "number": {
+            "type": "integer",
+            "description": "题目数量"
+          },
+          "tags": {
+            "type": "string",
+            "description": "标签限制"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopicItem16",
+              "description": "题目项（带答案）"
+            },
+            "description": "题目列表（带答案）"
+          }
+        }
+      },
+      "StudentTopicProcedureDetailResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "步骤ID",
+            "format": "int64"
+          },
+          "number": {
+            "type": "integer",
+            "description": "步骤序号"
+          },
+          "remark": {
+            "type": "string",
+            "description": "步骤描述"
+          },
+          "proportion": {
+            "type": "integer",
+            "description": "步骤分数占比"
+          },
+          "topicDetail": {
+            "$ref": "#/components/schemas/TopicDetail17",
+            "description": "题库详情"
+          },
+          "submissionTime": {
+            "type": "string",
+            "description": "提交时间"
+          },
+          "score": {
+            "type": "number",
+            "description": "得分"
+          },
+          "teacherComment": {
+            "type": "string",
+            "description": "教师评语"
+          },
+          "isGraded": {
+            "type": "integer",
+            "description": "评分状态（0-未评分，1-教师人工评分，2-系统自动评分）"
+          }
+        }
+      },
+      "ApiResponseStudentTopicProcedureDetailResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StudentTopicProcedureDetailResponse",
+            "description": "响应数据"
+          }
+        }
+      },
+      "TopicItem18": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "题目ID",
+            "format": "int64"
+          },
+          "number": {
+            "type": "integer",
+            "description": "题号"
+          },
+          "type": {
+            "type": "integer",
+            "description": "题目类型（1-单选题，2-多选题，3-判断题，4-填空题，5-简答题，6-其他）"
+          },
+          "content": {
+            "type": "string",
+            "description": "题目内容"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopicChoice",
+              "description": "题目选项\n用于替代 Map<String, String> 结构（选项）\nKey: 选项字母（A, B, C, D），Value: 选项内容"
+            },
+            "description": "选项内容列表"
+          },
+          "studentAnswer": {
+            "type": "string",
+            "description": "学生答案"
+          },
+          "correctAnswer": {
+            "type": "string",
+            "description": "正确答案"
+          },
+          "isCorrect": {
+            "type": "boolean",
+            "description": "是否正确"
+          },
+          "score": {
+            "type": "number",
+            "description": "得分"
+          }
+        }
+      },
+      "TimedQuizDetail19": {
         "type": "object",
         "properties": {
           "id": {
@@ -11834,7 +12230,7 @@
           "tags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo18",
+              "$ref": "#/components/schemas/TagInfo20",
               "description": "标签信息"
             },
             "description": "标签限制列表（随机模式有效）"
@@ -11846,7 +12242,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicItem16",
+              "$ref": "#/components/schemas/TopicItem18",
               "description": "题目项（带答案）"
             },
             "description": "题目列表（带答案，仅非随机模式有效）"
@@ -11874,7 +12270,7 @@
             "description": "步骤分数占比"
           },
           "timedQuizDetail": {
-            "$ref": "#/components/schemas/TimedQuizDetail17",
+            "$ref": "#/components/schemas/TimedQuizDetail19",
             "description": "限时答题详情"
           },
           "submissionTime": {
@@ -12302,7 +12698,7 @@
           }
         }
       },
-      "TagInfo18": {
+      "TagInfo20": {
         "type": "object",
         "properties": {
           "id": {
@@ -12366,7 +12762,7 @@
           }
         }
       },
-      "TopicItem19": {
+      "TopicItem21": {
         "type": "object",
         "properties": {
           "id": {
@@ -12413,7 +12809,7 @@
           }
         }
       },
-      "TimedQuizDetail13": {
+      "TimedQuizDetail15": {
         "type": "object",
         "properties": {
           "id": {
@@ -12445,7 +12841,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicItem19",
+              "$ref": "#/components/schemas/TopicItem21",
               "description": "题目项（不含答案）"
             },
             "description": "题目列表（不含答案）"
@@ -12810,6 +13206,10 @@
             },
             "description": "标签ID列表（仅在随机抽取时有效）"
           },
+          "tagMatchAll": {
+            "type": "boolean",
+            "description": "标签匹配方式\nfalse: 命中任一标签\ntrue: 必须命中全部标签"
+          },
           "topicTypes": {
             "type": "array",
             "items": {
@@ -13095,7 +13495,7 @@
           }
         }
       },
-      "TopicDetail20": {
+      "TopicDetail22": {
         "type": "object",
         "properties": {
           "id": {
@@ -13189,7 +13589,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail9",
+              "$ref": "#/components/schemas/TopicDetail11",
               "description": "题目详情"
             },
             "description": "题目详情列表"
@@ -14003,7 +14403,7 @@
           }
         }
       },
-      "TopicDetail21": {
+      "TopicDetail23": {
         "type": "object",
         "properties": {
           "id": {
@@ -14139,7 +14539,7 @@
           "topicTags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo22",
+              "$ref": "#/components/schemas/TagInfo24",
               "description": "标签信息"
             },
             "description": "标签限制列表（类型3、随机模式时有效）"
@@ -14158,7 +14558,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail20",
+              "$ref": "#/components/schemas/TopicDetail22",
               "description": "题目详情"
             },
             "description": "题目详情列表（类型3、非随机模式时有效）"
@@ -14183,7 +14583,7 @@
           "timedQuizTags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo22",
+              "$ref": "#/components/schemas/TagInfo24",
               "description": "标签信息"
             },
             "description": "标签限制列表（类型5、随机模式时有效）"
@@ -14728,6 +15128,31 @@
           }
         }
       },
+      "ReAutoGradeSummary": {
+        "type": "object",
+        "properties": {
+          "scannedCount": {
+            "type": "integer",
+            "description": ""
+          },
+          "reAutoGradedCount": {
+            "type": "integer",
+            "description": ""
+          },
+          "skippedTeacherGradedCount": {
+            "type": "integer",
+            "description": ""
+          },
+          "skippedUnsupportedCount": {
+            "type": "integer",
+            "description": ""
+          },
+          "failedCount": {
+            "type": "integer",
+            "description": ""
+          }
+        }
+      },
       "ApiResponseClassStudentProcedureDetailResponseTimedQuizDetail": {
         "type": "object",
         "properties": {
@@ -14741,6 +15166,23 @@
           },
           "data": {
             "$ref": "#/components/schemas/ClassStudentProcedureDetailResponseTimedQuizDetail",
+            "description": "响应数据"
+          }
+        }
+      },
+      "ApiResponseReAutoGradeSummary": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码"
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReAutoGradeSummary",
             "description": "响应数据"
           }
         }
@@ -14889,7 +15331,7 @@
           }
         }
       },
-      "UpdateTopicProcedureRequest23": {
+      "UpdateTopicProcedureRequest25": {
         "type": "object",
         "properties": {
           "procedureId": {
@@ -15094,7 +15536,7 @@
           }
         }
       },
-      "TagInfo22": {
+      "TagInfo24": {
         "type": "object",
         "properties": {
           "id": {
@@ -15173,7 +15615,7 @@
           "topicTags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo22",
+              "$ref": "#/components/schemas/TagInfo24",
               "description": "标签信息"
             },
             "description": "标签限制列表（类型3、随机模式时有效）"
@@ -15192,7 +15634,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail20",
+              "$ref": "#/components/schemas/TopicDetail22",
               "description": "题目详情"
             },
             "description": "题目详情列表（类型3、非随机模式时有效）"
@@ -15217,7 +15659,7 @@
           "timedQuizTags": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TagInfo22",
+              "$ref": "#/components/schemas/TagInfo24",
               "description": "标签信息"
             },
             "description": "标签限制列表（类型5、随机模式时有效）"
@@ -15270,7 +15712,7 @@
           }
         }
       },
-      "TopicDetail12": {
+      "TopicDetail14": {
         "type": "object",
         "properties": {
           "id": {
@@ -15293,7 +15735,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicItem19",
+              "$ref": "#/components/schemas/TopicItem21",
               "description": "题目项（不含答案）"
             },
             "description": "题目列表（不含答案）"
@@ -15465,7 +15907,7 @@
           "topics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail21",
+              "$ref": "#/components/schemas/TopicDetail23",
               "description": "题目详情"
             },
             "description": "题目列表（类型3时有效）"
@@ -15473,7 +15915,7 @@
           "timedQuizTopics": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TopicDetail21",
+              "$ref": "#/components/schemas/TopicDetail23",
               "description": "题目详情"
             },
             "description": "限时答题题目列表（类型5时有效）"
