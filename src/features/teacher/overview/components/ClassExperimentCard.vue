@@ -52,7 +52,7 @@ import Card from 'primevue/card'
 import dayjs from 'dayjs'
 import { useRouter } from 'vue-router'
 import type { ClassExperimentListResponse } from '@/core/api/generated'
-import { navigateToClassExperimentDetail } from '@/features/teacher/shared'
+import { navigateToClassExperimentDetail } from '@/utils/navigation'
 
 interface Props {
   experiment: ClassExperimentListResponse

@@ -97,7 +97,7 @@ import { formatChoices } from "@/utils/topic"
 import dayjs from 'dayjs'
 import { getTagSeverity } from "@/utils/topic"
 import { useQueryTopicPage, useDeleteTopic } from "@/hooks/teacher/topic"
-import { navigateToTopicCreate, navigateToTopicDetail } from '@/features/teacher/shared'
+import { navigateToTopicCreate, navigateToTopicDetail } from '@/utils/navigation'
 
 // ✅ 从 API 类型派生筛选条件类型
 type TopicFilters = Pick<TopicQueryRequest, 'type' | 'keyword' | 'tagIds' | 'difficultyTagIds' | 'subjectTagIds'>

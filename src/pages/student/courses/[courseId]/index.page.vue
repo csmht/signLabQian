@@ -8,7 +8,8 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
-import { CourseExperimentList, useQueryCourseExperiments } from '@/features/student/courses'
+import { useQueryCourseExperiments } from '@/hooks/student/courses'
+import { CourseExperimentList } from '@/features/student/courses'
 
 const route = useRoute()
 const params = route.params as { courseId: string }

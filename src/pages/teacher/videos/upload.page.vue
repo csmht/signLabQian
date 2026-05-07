@@ -80,7 +80,7 @@ import { formatFileSizeMB, truncateFileName } from '@/utils/file'
 import dayjs from 'dayjs'
 import type { VideoUploadResponse } from '@/core/api/generated'
 import type { DataTablePageEvent } from 'primevue/datatable'
-import { navigateToVideoDetail } from '@/features/teacher/shared'
+import { navigateToVideoDetail } from '@/utils/navigation'
 
 const router = useRouter()
 const confirm = useConfirm()

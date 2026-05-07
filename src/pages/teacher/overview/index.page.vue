@@ -131,8 +131,9 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
-import { useOverviewStatistics, ClassCourseExperimentsImportDialog, ClassExperimentOverview } from '@/features/teacher/overview'
-import { navigateToCourseDetail, navigateToExperimentEdit, navigateToClassEdit, navigateToCourseList, navigateToExperimentList, navigateToClassList } from '@/features/teacher/shared'
+import { useOverviewStatistics } from '@/hooks/teacher/overview'
+import { ClassCourseExperimentsImportDialog, ClassExperimentOverview } from '@/features/teacher/overview'
+import { navigateToCourseDetail, navigateToExperimentEdit, navigateToClassEdit, navigateToCourseList, navigateToExperimentList, navigateToClassList } from '@/utils/navigation'
 import type { CourseResponse, ExperimentResponse, Class } from '@/core/api/generated'
 
 const router = useRouter()

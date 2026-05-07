@@ -16,7 +16,7 @@
 import Card from 'primevue/card'
 import { useRouter } from 'vue-router'
 import { UserListTable } from '@/features/teacher/user'
-import { navigateToUserImport } from '@/features/teacher/shared'
+import { navigateToUserImport } from '@/utils/navigation'
 
 const router = useRouter()
 

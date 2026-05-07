@@ -48,7 +48,7 @@ import {
   navigateToClassImport,
   navigateToClassBind,
   navigateToClassEdit,
-} from '@/features/teacher/shared'
+} from '@/utils/navigation'
 import type { Class } from '@/core/api/generated'
 import type { DataTablePageEvent } from 'primevue/datatable'
 

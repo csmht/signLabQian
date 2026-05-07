@@ -76,7 +76,7 @@ import type { ExperimentDetailItem } from '@/core/api/generated'
 import { useQueryClassExperimentsGroupedByCourse, toCourseGroups } from '@/hooks/teacher/class'
 import { useUnbindExperiment } from '@/hooks/teacher/class'
 import { BindClassExperimentDialog } from '@/features/teacher/class-experiment/components'
-import { navigateToClassExperimentDetail } from '@/features/teacher/shared'
+import { navigateToClassExperimentDetail } from '@/utils/navigation'
 
 const props = defineProps<{
   classCode: string

@@ -20,8 +20,8 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useCreateClass } from '@/features/teacher/class'
-import { navigateToClassList } from '@/features/teacher/shared'
+import { useCreateClass } from '@/hooks/teacher/class'
+import { navigateToClassList } from '@/utils/navigation'
 import { toast } from '@/utils/toast'
 
 const emit = defineEmits<{

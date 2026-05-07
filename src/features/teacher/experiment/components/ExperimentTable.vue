@@ -54,7 +54,7 @@ import type { DataTablePageEvent } from 'primevue/datatable'
 import { useRouter } from 'vue-router'
 import {
   navigateToExperimentEdit,
-} from '@/features/teacher/shared'
+} from '@/utils/navigation'
 import { useQueryCourseAll } from '../../course'
 
 const router = useRouter()

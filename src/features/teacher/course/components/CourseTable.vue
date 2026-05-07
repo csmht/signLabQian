@@ -45,7 +45,7 @@ import { useConfirm } from 'primevue/useconfirm'
 import type { DataTablePageEvent } from 'primevue/datatable'
 import type { CourseResponse } from '@/core/api/generated'
 import { useQueryCoursePage, useDeleteCourse } from '../index'
-import { navigateToCourseDetail, navigateToCourseCreate } from '@/features/teacher/shared'
+import { navigateToCourseDetail, navigateToCourseCreate } from '@/utils/navigation'
 import dayjs from 'dayjs'
 
 const router = useRouter()

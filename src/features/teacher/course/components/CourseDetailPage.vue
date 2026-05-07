@@ -118,7 +118,7 @@ import { useQueryCourseExperimentList, useQueryCourseClassExperiments, useUpdate
 import { useGlobalTabManager } from '@/hooks/teacher/shared'
 import dayjs from 'dayjs'
 import type { ClassExperimentDetailResponse } from '@/core/api/generated'
-import { navigateToClassExperimentDetail } from '@/features/teacher/shared'
+import { navigateToClassExperimentDetail } from '@/utils/navigation'
 
 const router = useRouter()
 const route = useRoute()

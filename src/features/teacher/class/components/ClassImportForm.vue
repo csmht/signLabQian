@@ -68,7 +68,7 @@ import { toast } from "@/utils/toast"
 import type { FileUploadSelectEvent } from "primevue/fileupload"
 import { useImportStudentsByExcel } from "@/hooks/teacher/class"
 import { useDownloadExcelTemplate } from "@/hooks/teacher/class"
-import { navigateToClassList } from '@/features/teacher/shared'
+import { navigateToClassList } from '@/utils/navigation'
 
 interface Emits {
   (e: "success"): void

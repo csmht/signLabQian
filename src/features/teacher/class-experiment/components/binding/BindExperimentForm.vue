@@ -67,10 +67,9 @@
 import { reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from '@/utils/toast'
-import { useQueryClassAll } from '@/features/teacher/class'
-import { useQueryCourseAll } from '@/features/teacher/course'
-import { useQueryExperimentAll } from '@/features/teacher/experiment'
-import { useBindExperiment } from '@/features/teacher/class'
+import { useQueryClassAll, useBindExperiment } from '@/hooks/teacher/class'
+import { useQueryCourseAll } from '@/hooks/teacher/course'
+import { useQueryExperimentAll } from '@/hooks/teacher/experiment'
 import dayjs from 'dayjs'
 import type { BatchBindClassesToExperimentRequest } from '@/core/api/generated'
 

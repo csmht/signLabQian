@@ -45,7 +45,8 @@
 import { ref, reactive, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
-import { useQueryExperimentById, useUpdateExperiment, ProcedureList } from '@/features/teacher/experiment'
+import { useQueryExperimentById, useUpdateExperiment } from '@/hooks/teacher/experiment'
+import { ProcedureList } from '@/features/teacher/experiment'
 import { useGlobalTabManager } from '@/hooks/teacher/shared'
 
 const router = useRouter()

@@ -49,7 +49,7 @@ import { useQueryClassPage } from '@/hooks/teacher/class'
 import { useDeleteClass } from '@/hooks/teacher/class'
 import type { Class } from '@/core/api/generated'
 import type { DataTablePageEvent } from 'primevue/datatable'
-import { navigateToClassEdit } from '@/features/teacher/shared'
+import { navigateToClassEdit } from '@/utils/navigation'
 
 const router = useRouter()
 const confirm = useConfirm()

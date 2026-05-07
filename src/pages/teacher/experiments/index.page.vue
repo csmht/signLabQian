@@ -17,7 +17,7 @@ import { useRouter } from 'vue-router'
 import {
   ExperimentTable,
 } from '@/features/teacher/experiment'
-import { navigateToExperimentCreate } from '@/features/teacher/shared'
+import { navigateToExperimentCreate } from '@/utils/navigation'
 
 const router = useRouter()
 

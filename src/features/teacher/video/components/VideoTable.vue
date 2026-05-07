@@ -71,7 +71,7 @@ import { formatDuration } from '@/utils/video'
 import { formatFileSizeMB, truncateFileName } from '@/utils/file'
 import dayjs from 'dayjs'
 import { useQueryVideoPage, useDeleteVideo } from '@/hooks/teacher/video'
-import { navigateToVideoUpload, navigateToVideoDetail } from '@/features/teacher/shared'
+import { navigateToVideoUpload, navigateToVideoDetail } from '@/utils/navigation'
 
 import type { VideoUploadResponse, VideoQueryRequest } from "@/core/api/generated"
 
