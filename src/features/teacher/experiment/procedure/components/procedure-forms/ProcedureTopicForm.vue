@@ -130,7 +130,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { MIN_TOPIC_NUMBER } from '@/features/teacher/experiment/procedure/constants'
 import { getChoiceItems } from '@/features/shared/utils/choices'
 import type { TopicDetailResponse } from '@/core/api/generated'
