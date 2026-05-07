@@ -58,7 +58,7 @@ import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import { useQueryClassExperiments } from '@/hooks/teacher/class'
 import { useQueryProceduresByExperiment } from '@/hooks/teacher/experiment-procedure'
 import { getProcedureTypeText } from '@/utils/experiment'
-import ExtendTimeDialog from '@/features/teacher/class-experiment/components/extensions/ExtendTimeDialog.vue'
+import ExtendTimeDialog from '@/features/teacher/class-experiment/components/ExtendTimeDialog.vue'
 import { useQueryStudentList } from '@/hooks/teacher/class'
 
 interface Props {

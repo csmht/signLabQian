@@ -89,8 +89,8 @@ import {
 } from '@/hooks/student/experiments'
 import { getDefaultAnswer, checkAllRequiredAnswered, buildAnswersPayload } from '@/utils/topic'
 import { toast } from '@/utils/toast'
-import TopicQuestion from './components/TopicQuestion.vue'
-import TopicSubmittedStatus from './components/TopicSubmittedStatus.vue'
+import TopicQuestion from './TopicQuestion.vue'
+import TopicSubmittedStatus from './TopicSubmittedStatus.vue'
 
 interface Props {
   stepId: number

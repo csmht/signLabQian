@@ -46,10 +46,10 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
-import VideoStep from '@/features/student/experiments/steps/VideoStep.vue'
-import DataCollectionStep from '@/features/student/experiments/steps/DataCollectionStep.vue'
-import TopicStep from '@/features/student/experiments/steps/TopicStep.vue'
-import TimedQuizStep from '@/features/student/experiments/steps/TimedQuizStep.vue'
+import VideoStep from '@/features/student/experiments/components/VideoStep.vue'
+import DataCollectionStep from '@/features/student/experiments/components/DataCollectionStep.vue'
+import TopicStep from '@/features/student/experiments/components/TopicStep.vue'
+import TimedQuizStep from '@/features/student/experiments/components/TimedQuizStep.vue'
 
 const route = useRoute()
 

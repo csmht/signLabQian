@@ -133,7 +133,7 @@ import {
   LOAD_SUBMISSIONS_ERROR_MESSAGE,
   RETRY_BUTTON_LABEL,
 } from '@/constants/teacher/class-experiment'
-import ProcedureDetailDialog from '@/features/teacher/class-experiment/components/procedures/ProcedureDetailDialog.vue'
+import ProcedureDetailDialog from '@/features/teacher/class-experiment/components/ProcedureDetailDialog.vue'
 import GradeDialog from './GradeDialog.vue'
 
 // ==================== 对话框状态 ====================

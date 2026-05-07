@@ -68,9 +68,9 @@ import { nextTick, ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { PROCEDURE_TYPE_OPTIONS, PROCEDURE_TYPE } from '@/constants/procedure'
 import { useQueryProcedureById } from '@/hooks/teacher/experiment-procedure'
-import ProcedureVideoFormDialog from './procedure-forms/ProcedureVideoFormDialog.vue'
-import ProcedureDataCollectionFormDialog from './procedure-forms/ProcedureDataCollectionFormDialog.vue'
-import ProcedureTopicFormDialog from './procedure-forms/ProcedureTopicFormDialog.vue'
+import ProcedureVideoFormDialog from './ProcedureVideoFormDialog.vue'
+import ProcedureDataCollectionFormDialog from './ProcedureDataCollectionFormDialog.vue'
+import ProcedureTopicFormDialog from './ProcedureTopicFormDialog.vue'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 
 interface Props {

@@ -70,9 +70,9 @@ import {
 import type { GradeForm } from '@/features/teacher/class-experiment/types'
 import { GRADE_DIALOG_TITLE } from '@/constants/teacher/class-experiment'
 import { toast } from '@/utils/toast'
-import VideoProcedureDetail from '@/features/teacher/class-experiment/components/procedures/VideoProcedureDetail.vue'
-import DataCollectionProcedureDetail from '@/features/teacher/class-experiment/components/procedures/DataCollectionProcedureDetail.vue'
-import TopicProcedureDetail from '@/features/teacher/class-experiment/components/procedures/TopicProcedureDetail.vue'
+import VideoProcedureDetail from '@/features/teacher/class-experiment/components/VideoProcedureDetail.vue'
+import DataCollectionProcedureDetail from '@/features/teacher/class-experiment/components/DataCollectionProcedureDetail.vue'
+import TopicProcedureDetail from '@/features/teacher/class-experiment/components/TopicProcedureDetail.vue'
 
 // ==================== 对话框状态 ====================
 const visible = ref(false)

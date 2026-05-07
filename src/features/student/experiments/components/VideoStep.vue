@@ -44,7 +44,7 @@ import {
   useQueryUncompletedProcedureDetail,
 } from '@/hooks/student/experiments'
 import { toast } from '@/utils/toast'
-import VideoPlaybackCard from './components/VideoPlaybackCard.vue'
+import VideoPlaybackCard from './VideoPlaybackCard.vue'
 import { buildVideoPlayUrl } from '@/utils/video'
 
 interface Props {

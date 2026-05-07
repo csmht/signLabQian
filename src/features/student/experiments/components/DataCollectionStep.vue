@@ -46,8 +46,8 @@ import {
   useQueryStudentExperimentDetail,
   useQueryUncompletedProcedureDetail,
 } from '@/hooks/student/experiments'
-import DataCollectionForm from './components/DataCollectionForm.vue'
-import SubmittedStatus from './components/SubmittedStatus.vue'
+import DataCollectionForm from './DataCollectionForm.vue'
+import SubmittedStatus from './SubmittedStatus.vue'
 
 interface Props {
   stepId: number
