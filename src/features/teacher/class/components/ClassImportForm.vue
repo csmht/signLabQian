@@ -64,10 +64,10 @@
 <script setup lang="ts">
 import { ref, computed } from "vue"
 import { useRouter } from 'vue-router'
-import { toast } from "@/core/utils/toast"
+import { toast } from "@/utils/toast"
 import type { FileUploadSelectEvent } from "primevue/fileupload"
-import { useImportStudentsByExcel } from "../hooks/useMutateClassImport"
-import { useDownloadExcelTemplate } from "../hooks/useQueryExcelTemplate"
+import { useImportStudentsByExcel } from "@/hooks/teacher/class"
+import { useDownloadExcelTemplate } from "@/hooks/teacher/class"
 import { navigateToClassList } from '@/features/teacher/shared'
 
 interface Emits {

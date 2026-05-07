@@ -54,8 +54,8 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import dayjs from 'dayjs'
 import type { StudentClassRelationsResponse } from '@/core/api/generated'
-import { useQueryStudentList } from '@/features/teacher/class/hooks/useQueryStudentList'
-import { useUnbindStudents } from '@/features/teacher/class/hooks/useMutateClassStudents'
+import { useQueryStudentList } from '@/hooks/teacher/class'
+import { useUnbindStudents } from '@/hooks/teacher/class'
 
 const props = defineProps<{
   classCode: string

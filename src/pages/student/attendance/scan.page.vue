@@ -48,7 +48,7 @@ import Card from 'primevue/card'
 import Button from 'primevue/button'
 import { getApiQrStudentScanByKey } from '@/core/api/generated'
 import client from '@/core/api/config'
-import { toast } from '@/core/utils/toast'
+import { toast } from '@/utils/toast'
 
 const router = useRouter()
 const route = useRoute()

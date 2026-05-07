@@ -58,8 +58,8 @@
 
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
-import { TIME_LIMITS, TIME_UNIT_OPTIONS, DEFAULT_TIME_UNIT, type TimeUnitUnit } from '../../constants'
-import { formatOffsetDescription, formatDurationDescription } from '@/features/teacher/experiment/utils'
+import { TIME_LIMITS, TIME_UNIT_OPTIONS, DEFAULT_TIME_UNIT, type TimeUnitUnit } from '@/constants/procedure'
+import { formatOffsetDescription, formatDurationDescription } from '@/utils/experiment'
 const TIME_CONFIGS = {
   '不限制': {
     offsetMinutes: -365 * 24 * 60,//1年前

@@ -23,7 +23,7 @@ import { useRouter, useRoute } from 'vue-router'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import VideoDetailContent from '@/features/teacher/video/components/VideoDetailContent.vue'
-import { useQueryVideoDetail } from '@/features/teacher/video/hooks'
+import { useQueryVideoDetail } from '@/hooks/teacher/video'
 
 const router = useRouter()
 const route = useRoute('/teacher/videos/[videoId]/detail')

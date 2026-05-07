@@ -50,7 +50,7 @@ import { useRouter } from 'vue-router'
 import MobileLayout from '@/features/student/shared/components/MobileLayout.vue'
 import ExperimentOverview from '@/features/student/experiments/components/ExperimentOverview.vue'
 import ExperimentSteps from '@/features/student/experiments/components/ExperimentSteps.vue'
-import { useQueryCourseExperiments } from '@/features/student/courses/hooks'
+import { useQueryCourseExperiments } from '@/hooks/student/courses'
 
 const route = useRoute()
 const router = useRouter()

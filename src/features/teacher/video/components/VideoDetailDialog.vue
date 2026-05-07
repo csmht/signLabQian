@@ -40,7 +40,7 @@ import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 
 import type { VideoUploadResponse } from '@/core/api/generated'
-import { formatDuration } from '../utils/formatters'
+import { formatDuration } from '@/utils/video'
 import dayjs from 'dayjs'
 
 // ✅ 状态封装在组件内部

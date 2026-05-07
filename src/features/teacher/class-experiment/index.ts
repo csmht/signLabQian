@@ -10,7 +10,7 @@ export { default as GradeDialog } from './components/grading/GradeDialog.vue'
 export { default as BindClassExperimentDialog } from './components/binding/BindClassExperimentDialog.vue'
 
 // Hooks
-export { useQueryClassExperiments } from './hooks'
+export { useQueryClassExperiments } from '@/hooks/teacher/class-experiment'
 
 // Types
 export * from './types'

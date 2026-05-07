@@ -156,10 +156,10 @@ import Column from 'primevue/column'
 import ProgressSpinner from 'primevue/progressspinner'
 import dayjs from 'dayjs'
 import type { StudentCompletionInfo } from '@/core/api/generated'
-import { useQueryClassExperiments } from '@/features/teacher/class/hooks/useQueryClassExperiments'
-import { useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
-import { getProcedureTypeText, formatCompletionRate } from '@/features/teacher/class-experiment/utils/statistics'
-import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
+import { useQueryClassExperiments } from '@/hooks/teacher/class'
+import { useQueryStatistics } from '@/hooks/teacher/class-experiment'
+import { getProcedureTypeText, formatCompletionRate } from '@/utils/experiment'
+import { useQueryProceduresByExperiment } from '@/hooks/teacher/experiment-procedure'
 
 interface Props {
   classExperimentId: number

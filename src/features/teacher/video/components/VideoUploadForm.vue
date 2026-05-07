@@ -43,7 +43,7 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
 import FileUpload from 'primevue/fileupload'
-import { useUploadVideo } from '@/features/teacher/video/hooks/useMutateVideo'
+import { useUploadVideo } from '@/hooks/teacher/video'
 
 interface Emits {
   (e: 'success'): void

@@ -18,8 +18,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useQueryVideoPlayKey } from '@/features/teacher/video/hooks'
-import { buildVideoPlayUrl } from '@/features/shared/utils'
+import { useQueryVideoPlayKey } from '@/hooks/teacher/video'
+import { buildVideoPlayUrl } from '@/utils/video'
 
 interface Props {
   videoId?: number

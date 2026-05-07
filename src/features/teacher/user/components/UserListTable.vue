@@ -104,7 +104,7 @@ import type { DataTablePageEvent } from 'primevue/datatable'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Dialog from 'primevue/dialog'
-import { useQueryUserPage, useResetPassword } from '../hooks'
+import { useQueryUserPage, useResetPassword } from '@/hooks/teacher/user'
 import type { UserResponse } from '@/core/api/generated'
 
 // 搜索条件

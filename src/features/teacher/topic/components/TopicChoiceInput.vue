@@ -28,8 +28,8 @@
 <script setup lang="ts">
 import InputText from 'primevue/inputtext'
 import Button from 'primevue/button'
-import { getChoiceLabel } from '@/features/teacher/topic/utils/formatters'
-import { MAX_CHOICES_COUNT } from '@/features/teacher/topic/constants'
+import { getChoiceLabel } from '@/utils/topic'
+import { MAX_CHOICES_COUNT } from '@/constants/topic'
 
 interface Props {
   choiceList: string[]

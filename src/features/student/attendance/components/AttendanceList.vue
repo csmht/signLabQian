@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { useQueryAttendanceRecords } from '../hooks'
+import { useQueryAttendanceRecords } from '@/hooks/student/attendance'
 import dayjs from 'dayjs'
 
 const { records, query } = useQueryAttendanceRecords()

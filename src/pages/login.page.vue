@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useLogin } from '@/features/auth/hooks/useLogin'
+import { useLogin } from '@/hooks/auth'
 import LoginCard from '@/features/auth/components/LoginCard.vue'
 
 const { username, password, isPending, wechatCode, handleLogin } = useLogin()

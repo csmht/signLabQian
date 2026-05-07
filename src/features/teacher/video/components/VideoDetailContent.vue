@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { formatDuration } from '../utils/formatters'
+import { formatDuration } from '@/utils/video'
 import dayjs from 'dayjs'
 import type { VideoUploadResponse } from '@/core/api/generated'
 import VideoPlayer from './VideoPlayer.vue'

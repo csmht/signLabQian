@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { FILE_UPLOAD_LIMITS, ERROR_MESSAGES } from '@/features/student/experiments/constants'
+import { FILE_UPLOAD_LIMITS, ERROR_MESSAGES } from '@/constants/student/experiment'
 const formatFileSize = (bytes: number): string => {
   if (!bytes) return '-'
   if (bytes < 1024) return `${bytes} B`

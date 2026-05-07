@@ -66,10 +66,10 @@ import {
   useQueryStudentVideoProcedureCompleted,
   useQueryStudentDataCollectionProcedureCompleted,
   useQueryStudentTopicProcedureCompleted,
-} from '@/features/teacher/class-experiment/hooks'
+} from '@/hooks/teacher/class-experiment'
 import type { GradeForm } from '@/features/teacher/class-experiment/types'
-import { GRADE_DIALOG_TITLE } from '@/features/teacher/class-experiment/constants'
-import { toast } from '@/core/utils/toast'
+import { GRADE_DIALOG_TITLE } from '@/constants/teacher/class-experiment'
+import { toast } from '@/utils/toast'
 import VideoProcedureDetail from '@/features/teacher/class-experiment/components/procedures/VideoProcedureDetail.vue'
 import DataCollectionProcedureDetail from '@/features/teacher/class-experiment/components/procedures/DataCollectionProcedureDetail.vue'
 import TopicProcedureDetail from '@/features/teacher/class-experiment/components/procedures/TopicProcedureDetail.vue'

@@ -52,8 +52,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { useCreateVideoProcedure, useUpdateVideoProcedure, useInsertVideoProcedure } from '@/features/teacher/experiment/procedure/hooks'
-import { DEFAULT_VALUES } from '@/features/teacher/experiment/procedure/constants'
+import { useCreateVideoProcedure, useUpdateVideoProcedure, useInsertVideoProcedure } from '@/hooks/teacher/experiment-procedure'
+import { DEFAULT_VALUES } from '@/constants/procedure'
 import type { BaseProcedureFields } from '@/features/teacher/experiment/procedure/types'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import ProcedureVideoForm from './ProcedureVideoForm.vue'

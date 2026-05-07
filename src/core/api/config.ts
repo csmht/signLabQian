@@ -3,7 +3,7 @@ import router from "@/router";
 import { createClient } from "./generated/client";
 import { clearAuthSession } from "./authSession";
 import { TokenManager } from "@/core/entity/TokenManager";
-import { toast } from "@/core/utils/toast";
+import { toast } from "@/utils/toast";
 import type { RouteNamedMap } from "vue-router/auto-routes";
 
 // 从 RouteNamedMap 提取公开路由类型

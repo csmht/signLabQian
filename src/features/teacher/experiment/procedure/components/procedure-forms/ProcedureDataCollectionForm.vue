@@ -37,7 +37,7 @@
 import {
   DATA_COLLECTION_TYPE_OPTIONS,
   DATA_COLLECTION_TYPE,
-} from '@/features/teacher/experiment/procedure/constants'
+} from '@/constants/procedure'
 import KeyDataForm from './KeyDataForm.vue'
 import TableDataForm from './TableDataForm.vue'
 

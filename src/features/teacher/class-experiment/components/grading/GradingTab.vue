@@ -111,13 +111,13 @@
 import { ref, computed } from 'vue'
 import dayjs from 'dayjs'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
-import { useQueryStudentSubmissions, useReAutoGrade } from '@/features/teacher/class-experiment/hooks'
+import { useQueryStudentSubmissions, useReAutoGrade } from '@/hooks/teacher/class-experiment'
 import {
   getSubmissionGradeStatus,
-  getSubmissionStatusText,
-  getSubmissionStatusSeverity,
-} from '@/features/teacher/class-experiment/utils/submission'
-import { SUBMISSION_STATUS } from '@/features/teacher/class-experiment/constants/submission'
+  getTeacherSubmissionStatusText as getSubmissionStatusText,
+  getTeacherSubmissionStatusSeverity as getSubmissionStatusSeverity,
+} from '@/utils/submission'
+import { SUBMISSION_STATUS } from '@/constants/submission'
 import {
   DEFAULT_SUBMISSION_TITLE,
   SUBMIT_TIME_LABEL,
@@ -126,10 +126,10 @@ import {
   GRADE_BUTTON,
   LOAD_SUBMISSIONS_ERROR_MESSAGE,
   RETRY_BUTTON_LABEL,
-} from '@/features/teacher/class-experiment/constants/messages'
+} from '@/constants/teacher/class-experiment'
 import GradeDialog from './GradeDialog.vue'
 import ProcedureDetailDialog from '@/features/teacher/class-experiment/components/procedures/ProcedureDetailDialog.vue'
-import { useQueryStatistics } from '@/features/teacher/class-experiment/hooks'
+import { useQueryStatistics } from '@/hooks/teacher/class-experiment'
 
 interface Props {
   classCode: string

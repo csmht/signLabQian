@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { useQueryCourses } from '../hooks'
+import { useQueryCourses } from '@/hooks/student/courses'
 
 interface Emits {
   (e: 'select', courseId: string): void

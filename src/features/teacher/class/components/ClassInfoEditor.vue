@@ -21,8 +21,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import InputText from 'primevue/inputtext'
 import Button from 'primevue/button'
-import { useUpdateClass } from '@/features/teacher/class/hooks/useMutateClass'
-import { useGlobalTabManager } from '@/features/teacher/shared/composables/useTabManager'
+import { useUpdateClass } from '@/hooks/teacher/class'
+import { useGlobalTabManager } from '@/hooks/teacher/shared'
 
 const props = defineProps<{
   classCode: string

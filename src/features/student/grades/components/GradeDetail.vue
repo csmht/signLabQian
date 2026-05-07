@@ -88,12 +88,12 @@
 </template>
 
 <script setup lang="ts">
-import { useQueryGradeDetail } from '../hooks'
+import { useQueryGradeDetail } from '@/hooks/student/grades'
 import dayjs from 'dayjs'
 import {
   getGradeSeverity,
   getGradeLevel,
-} from '../utils'
+} from '@/utils/grade'
 import { computed } from 'vue';
 
 interface Props {

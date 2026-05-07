@@ -59,17 +59,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { TOPIC_TYPE, getTopicTypeName, getTopicTypeSeverity } from '@/constants/topic'
+import { TRUE_FALSE_OPTIONS } from '@/constants/student/experiment'
 import {
-  TOPIC_TYPE,
-  TRUE_FALSE_OPTIONS,
-  getTopicTypeName,
-  getTopicTypeSeverity,
-} from '@/features/student/experiments/constants/topic'
-import {
-  getAnswerDisplayText,
+  getTopicAnswerDisplayText as getAnswerDisplayText,
   normalizeTrueFalseAnswer,
   parseMultipleChoiceAnswer,
-} from '@/features/student/experiments/utils/topic'
+} from '@/utils/topic'
 import type { StudentClassroomQuizDetailResponse } from '@/core/api/generated'
 
 type ClassroomQuizTopic = NonNullable<StudentClassroomQuizDetailResponse['topics']>[number]

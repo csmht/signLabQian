@@ -123,9 +123,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StudentDataCollectionProcedureDetailResponse } from '@/core/api/generated'
-import { DATA_COLLECTION_TYPE } from '@/features/teacher/experiment/procedure/constants'
-import { DATA_COLLECTION_TYPE_LABELS } from '@/features/student/experiments/constants'
-import { parseTableConfig, fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/features/student/experiments/utils/dataCollection'
+import { DATA_COLLECTION_TYPE } from '@/constants/procedure'
+import { DATA_COLLECTION_TYPE_LABELS } from '@/constants/student/experiment'
+import { parseTableConfig, fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/utils/experiment'
 import { baseURL } from '@/core/api/config'
 
 interface Props {

@@ -47,9 +47,9 @@ import dayjs from 'dayjs'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import type { StudentProcedureExtension } from '@/core/api/generated'
-import { useQueryClassExperiments } from '@/features/teacher/class/hooks/useQueryClassExperiments'
-import { useQueryExtensions, useDeleteExtension } from '@/features/teacher/experiment/procedure/hooks'
-import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
+import { useQueryClassExperiments } from '@/hooks/teacher/class'
+import { useQueryExtensions, useDeleteExtension } from '@/hooks/teacher/experiment-procedure'
+import { useQueryProceduresByExperiment } from '@/hooks/teacher/experiment-procedure'
 
 interface Props {
   experimentId?: number

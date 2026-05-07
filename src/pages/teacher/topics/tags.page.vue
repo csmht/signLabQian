@@ -117,9 +117,9 @@
 <script setup lang="ts">
 import { ref, computed } from "vue"
 import { useConfirm } from "primevue/useconfirm"
-import { useQueryTags, useCreateTag, useUpdateTag, useDeleteTag } from "@/features/teacher/topic/hooks"
-import { getTagTypeName, getTagSeverity } from "@/features/teacher/topic/utils"
-import { toast } from "@/core/utils/toast"
+import { useQueryTags, useCreateTag, useUpdateTag, useDeleteTag } from "@/hooks/teacher/topic"
+import { getTagTypeName, getTagSeverity } from "@/utils/topic"
+import { toast } from "@/utils/toast"
 import type { Tag, UpdateTagRequest } from "@/core/api/generated"
 
 const confirm = useConfirm()

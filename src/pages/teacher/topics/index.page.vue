@@ -35,7 +35,7 @@ import {
   TopicFormDialog,
   TopicDetailDialog,
 } from "@/features/teacher/topic"
-import { useQueryTopicPage } from "@/features/teacher/topic/hooks"
+import { useQueryTopicPage } from "@/hooks/teacher/topic"
 
 // ✅ 使用题目查询 hook，直接从 hook 获取所有状态
 const { current, type, keyword, tagIds, difficultyTagIds, subjectTagIds, query } =

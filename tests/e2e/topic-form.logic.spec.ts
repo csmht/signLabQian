@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { TOPIC_TYPE } from "../../src/features/shared/constants/topic";
+import { TOPIC_TYPE } from "../../src/constants/topic";
 import {
   buildTopicSubmitPayload,
   getChoiceListSignature,
   getValidChoiceList,
-} from "../../src/features/teacher/topic/utils/topicForm";
+} from "../../src/utils/topic";
 
 const requiredTagGroups = {
   subject: [1],

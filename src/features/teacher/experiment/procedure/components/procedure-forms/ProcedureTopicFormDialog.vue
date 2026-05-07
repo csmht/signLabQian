@@ -55,9 +55,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { useCreateTopicProcedure, useUpdateTopicProcedure, useInsertTopicProcedure } from '@/features/teacher/experiment/procedure/hooks'
-import { PROCEDURE_TYPE, DEFAULT_VALUES } from '@/features/teacher/experiment/procedure/constants'
-import { parseArray, stringifyArray } from '@/features/teacher/experiment/procedure/utils'
+import { useCreateTopicProcedure, useUpdateTopicProcedure, useInsertTopicProcedure } from '@/hooks/teacher/experiment-procedure'
+import { PROCEDURE_TYPE, DEFAULT_VALUES } from '@/constants/procedure'
+import { parseArray, stringifyArray } from '@/utils/procedure'
 import type { BaseProcedureFields } from '@/features/teacher/experiment/procedure/types'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import ProcedureTopicForm from './ProcedureTopicForm.vue'

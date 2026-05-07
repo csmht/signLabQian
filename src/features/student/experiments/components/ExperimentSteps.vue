@@ -72,11 +72,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { stepTimeValidation, getStepStatusText, getStepStatusSeverity, getInaccessibleReason } from '@/features/student/experiments/utils'
-import { useQueryStudentExperimentDetail } from '../hooks'
+import { stepTimeValidation, getStepStatusText, getStepStatusSeverity, getInaccessibleReason } from '@/utils/procedure'
+import { useQueryStudentExperimentDetail } from '@/hooks/student/experiments'
 import type { StudentProcedureDetailResponse } from '@/core/api/generated'
-import { warn_THRESHOLD_MINUTES, STEP_STATUS } from '@/features/student/experiments/constants'
-import { getStepStatus } from '@/features/student/experiments/utils/stepStatus'
+import { WARN_THRESHOLD_MINUTES } from '@/constants/student/experiment'
+import { STEP_STATUS } from '@/constants/student/status'
+import { getStepStatus } from '@/utils/procedure'
 
 interface Props {
   courseId: string
@@ -180,7 +181,7 @@ function getStepTimeSeverity(step: StudentProcedureDetailResponse): 'success' | 
   if (!validation) return 'info'
   if (validation.isEnded) return 'danger'
   if (validation.isNotStarted) return 'info'
-  if (validation.remainingMinutes < warn_THRESHOLD_MINUTES) return 'warn'
+  if (validation.remainingMinutes < WARN_THRESHOLD_MINUTES) return 'warn'
   return 'success'
 }
 

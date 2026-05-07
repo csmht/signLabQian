@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { computed, toRef, watch } from 'vue'
-import { usePseudoFullscreen, useVideoPlaybackGuard } from '../../hooks'
+import { usePseudoFullscreen, useVideoPlaybackGuard } from '@/hooks/student/experiments'
 import VideoPlaybackSurface from './VideoPlaybackSurface.vue'
 
 interface Props {

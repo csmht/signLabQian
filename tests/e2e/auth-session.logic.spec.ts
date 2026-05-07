@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Router } from "vue-router";
 import { clearAuthSession } from "../../src/core/api/authSession";
 import { clearQueryCache, queryClient } from "../../src/core/api/queryClient";
-import { setupRouteGuards } from "../../src/core/utils/routeGuards";
+import { setupRouteGuards } from "../../src/utils/auth";
 
 class MemoryStorage implements Storage {
   private store = new Map<string, string>();

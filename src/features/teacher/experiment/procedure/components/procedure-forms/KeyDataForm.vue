@@ -94,7 +94,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { JSON_FIELD_PLACEHOLDER } from '@/features/teacher/experiment/procedure/constants'
+import { JSON_FIELD_PLACEHOLDER } from '@/constants/procedure'
 
 // 数据字段接口
 interface DataField {

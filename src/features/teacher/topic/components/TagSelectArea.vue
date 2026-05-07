@@ -69,9 +69,9 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { getTagSeverity } from '@/features/teacher/topic/utils/tagHelpers'
-import { TAG_TYPE, TAG_TYPE_MAP } from '@/features/teacher/topic/constants'
-import { useDebouncedRef } from '@/core/utils/useDebouncedRef'
+import { getTagSeverity } from '@/utils/topic'
+import { TAG_TYPE, TAG_TYPE_MAP } from '@/constants/topic'
+import { useDebouncedRef } from '@/utils/useDebouncedRef'
 import type { Tag as TagType } from '@/core/api/generated'
 
 const props = defineProps<{

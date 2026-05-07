@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
 import type { StudentAttendanceInfo } from '@/core/api/generated'
-import { getAttendanceStatus } from '@/features/shared/constants'
+import { getAttendanceStatus } from '@/constants'
 import dayjs from 'dayjs'
 
 defineProps<{

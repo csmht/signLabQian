@@ -276,11 +276,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { TopicDetailResponse } from '@/core/api/generated'
-import { TAG_TYPE, getTopicTypeName, getTopicTypeSeverity } from '@/features/teacher/topic/constants'
-import { useQueryTags, useQueryTopicPage } from '@/features/teacher/topic/hooks'
-import { getTagSeverity } from '@/features/teacher/topic/utils'
-import { useDebouncedRef } from '@/core/utils/useDebouncedRef'
-import { getChoiceItems } from '@/features/shared/utils/choices'
+import { TAG_TYPE, getTopicTypeName, getTopicTypeSeverity } from '@/constants/topic'
+import { useQueryTags, useQueryTopicPage } from '@/hooks/teacher/topic'
+import { getTagSeverity } from '@/utils/topic'
+import { useDebouncedRef } from '@/utils/useDebouncedRef'
+import { getChoiceItems } from '@/utils/topic'
 
 interface TagOption {
   label: string

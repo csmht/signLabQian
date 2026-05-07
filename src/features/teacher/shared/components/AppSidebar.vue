@@ -201,8 +201,8 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
-import { MENU_ITEMS } from '@/features/teacher/shared/constants'
-import { isMobile } from '@/features/teacher/shared/composables/useBreakpoints'
+import { MENU_ITEMS } from '@/constants/teacher/menu'
+import { isMobile } from '@/hooks/teacher/shared'
 import { UserManager } from '@/core/entity/UserManager'
 import UserInfo from './UserInfo.vue'
 

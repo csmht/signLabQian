@@ -66,8 +66,8 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { PROCEDURE_TYPE_OPTIONS, PROCEDURE_TYPE } from '@/features/teacher/experiment/procedure/constants'
-import { useQueryProcedureById } from '@/features/teacher/experiment/procedure/hooks'
+import { PROCEDURE_TYPE_OPTIONS, PROCEDURE_TYPE } from '@/constants/procedure'
+import { useQueryProcedureById } from '@/hooks/teacher/experiment-procedure'
 import ProcedureVideoFormDialog from './procedure-forms/ProcedureVideoFormDialog.vue'
 import ProcedureDataCollectionFormDialog from './procedure-forms/ProcedureDataCollectionFormDialog.vue'
 import ProcedureTopicFormDialog from './procedure-forms/ProcedureTopicFormDialog.vue'

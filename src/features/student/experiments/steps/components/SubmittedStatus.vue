@@ -169,10 +169,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
-import { DATA_COLLECTION_TYPE_LABELS } from '@/features/student/experiments/constants'
+import { DATA_COLLECTION_TYPE } from '@/constants/procedure'
+import { DATA_COLLECTION_TYPE_LABELS } from '@/constants/student/experiment'
 import dayjs from 'dayjs'
-import { fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/features/student/experiments/utils/dataCollection'
+import { fillBlankAnswersToRecord, tableCellAnswersToRecord } from '@/utils/experiment'
 import type { DataCollectionDetail } from '@/core/api/generated'
 import { baseURL } from '@/core/api/config'
 

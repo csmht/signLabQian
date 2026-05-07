@@ -47,8 +47,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
-import { useQueryExperimentPage } from '../hooks/useQueryExperiment'
-import { useDeleteExperiment } from '../hooks/useMutateExperimentDelete'
+import { useQueryExperimentPage } from '@/hooks/teacher/experiment'
+import { useDeleteExperiment } from '@/hooks/teacher/experiment'
 import type { ExperimentResponse } from '@/core/api/generated'
 import type { DataTablePageEvent } from 'primevue/datatable'
 import { useRouter } from 'vue-router'

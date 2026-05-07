@@ -45,8 +45,8 @@ import MultiSelect from "primevue/multiselect"
 import InputText from "primevue/inputtext"
 
 import type { TopicQueryRequest } from "@/core/api/generated"
-import { TOPIC_TYPE_OPTIONS, TAG_TYPE } from "@/features/teacher/topic/constants"
-import { useQueryTags } from "@/features/teacher/topic/hooks"
+import { TOPIC_TYPE_OPTIONS, TAG_TYPE } from "@/constants/topic"
+import { useQueryTags } from "@/hooks/teacher/topic"
 
 // ✅ 从 API 类型派生
 type TopicFilters = Pick<TopicQueryRequest, 'type' | 'keyword' | 'tagIds' | 'difficultyTagIds' | 'subjectTagIds'>

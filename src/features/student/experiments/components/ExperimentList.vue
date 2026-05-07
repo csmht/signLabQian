@@ -27,7 +27,7 @@
                   {{ dayjs(submission.submissionTime).format('YYYY/MM/DD HH:mm') }}
                 </span>
                 <span class="text-xs text-gray-500">
-                  状态：{{ getSubmissionStatusText(submission.isGraded) }}
+                  状态：{{ getStudentSubmissionStatusText(submission.isGraded) }}
                 </span>
               </div>
             </div>
@@ -45,10 +45,10 @@
 </template>
 
 <script setup lang="ts">
-import { useQueryProcedureSubmissions } from '../hooks'
+import { useQueryProcedureSubmissions } from '@/hooks/student/experiments'
 import dayjs from 'dayjs'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
-import { getSubmissionStatusText } from '../utils/submissions'
+import { getStudentSubmissionStatusText } from '@/utils/submission'
 
 interface Emits {
   (e: 'select', submissionId: number): void

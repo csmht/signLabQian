@@ -91,9 +91,9 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useQueryAttendanceRecords } from '@/features/student/attendance/hooks'
+import { useQueryAttendanceRecords } from '@/hooks/student/attendance'
 import dayjs from 'dayjs'
-import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/features/shared/constants'
+import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/constants'
 
 interface Props {
   courseId: string

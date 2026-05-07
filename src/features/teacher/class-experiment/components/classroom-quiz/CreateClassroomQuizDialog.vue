@@ -218,12 +218,12 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { useCreateClassroomQuiz } from '@/features/teacher/class-experiment/hooks/useClassroomQuiz'
+import { useCreateClassroomQuiz } from '@/hooks/teacher/class-experiment'
 import { TopicPickerDialog, TagSelectArea } from '@/features/teacher/topic'
-import { useQueryTags } from '@/features/teacher/topic/hooks'
-import { TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
-import { CLASSROOM_QUIZ_UNLIMITED_MINUTES } from '@/features/shared/utils/classroomQuiz'
-import { getChoiceItems } from '@/features/shared/utils/choices'
+import { useQueryTags } from '@/hooks/teacher/topic'
+import { TOPIC_TYPE_OPTIONS } from '@/constants/topic'
+import { CLASSROOM_QUIZ_UNLIMITED_MINUTES } from '@/utils/quiz'
+import { getChoiceItems } from '@/utils/topic'
 import type { TopicDetailResponse } from '@/core/api/generated'
 
 interface Props {

@@ -21,5 +21,5 @@ export {
   useUpdateCourse,
   useDeleteCourse,
   useExportCourseGrades,
-} from './hooks'
+} from '@/hooks/teacher/course'
 

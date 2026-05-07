@@ -39,9 +39,9 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useCreateExperiment, useUpdateExperiment } from '@/features/teacher/experiment/hooks/useMutateExperiment'
-import { useQueryCourseAll } from '@/features/teacher/course/hooks/useQueryCourse'
-import { toast } from '@/core/utils/toast'
+import { useCreateExperiment, useUpdateExperiment } from '@/hooks/teacher/experiment'
+import { useQueryCourseAll } from '@/hooks/teacher/course'
+import { toast } from '@/utils/toast'
 import type { ExperimentResponse } from '@/core/api/generated'
 import dayjs from 'dayjs'
 

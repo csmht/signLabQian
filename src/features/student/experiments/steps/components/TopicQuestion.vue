@@ -145,20 +145,15 @@
 
 <script setup lang="ts">
 import { computed, watch } from 'vue'
+import { TOPIC_TYPE, getTopicTypeName, getTopicTypeSeverity } from '@/constants/topic'
+import { TRUE_FALSE_OPTIONS, ANSWER_FORMAT_HINT } from '@/constants/student/experiment'
 import {
-  TOPIC_TYPE,
-  TRUE_FALSE_OPTIONS,
-  ANSWER_FORMAT_HINT,
-  getTopicTypeName,
-  getTopicTypeSeverity,
-} from '../../constants/topic'
-import {
-  getAnswerDisplayText,
+  getTopicAnswerDisplayText as getAnswerDisplayText,
   normalizeTrueFalseAnswer,
   parseTopicChoices,
   parseMultipleChoiceAnswer,
   sortMultipleChoiceAnswer,
-} from '../../utils/topic'
+} from '@/utils/topic'
 import type { TopicItem } from '@/core/api/generated'
 
 interface Props {

@@ -15,28 +15,7 @@ export { default as ProcedureTopicForm } from './procedure/components/procedure-
 export { default as ProcedureTimeConfig } from './procedure/components/procedure-forms/ProcedureTimeConfig.vue'
 
 // Hooks
-export {
-  useQueryExperimentAll,
-  useQueryExperimentPage,
-} from './hooks/useQueryExperiment'
-
-export {
-  useQueryExperimentByCourse,
-} from './hooks/useQueryExperimentByCourse'
-
-export {
-  useQueryExperimentById,
-} from './hooks/useQueryExperimentById'
-
-export {
-  useCreateExperiment,
-  useUpdateExperiment,
-} from './hooks/useMutateExperiment'
-
-export {
-  useDeleteExperiment,
-} from './hooks/useMutateExperimentDelete'
-
+export * from '@/hooks/teacher/experiment'
 export {
   useCreateVideoProcedure,
   useUpdateVideoProcedure,
@@ -44,26 +23,14 @@ export {
   useUpdateDataCollectionProcedure,
   useCreateTopicProcedure,
   useUpdateTopicProcedure,
-} from './procedure/hooks/useMutateProcedure'
-
-export {
   useInsertVideoProcedure,
   useInsertDataCollectionProcedure,
   useInsertTopicProcedure,
-} from './procedure/hooks/useMutateProcedureInsert'
-
-export {
   useDeleteProcedure,
-} from './procedure/hooks/useMutateProcedureDelete'
-
-export {
   useQueryProceduresByExperiment,
   useQueryProcedureById,
-} from './procedure/hooks/useQueryProcedure'
-
-export {
   useQueryVideosAll,
-} from './procedure/hooks/useQueryVideos'
+} from '@/hooks/teacher/experiment-procedure'
 
 
 // Types
@@ -102,14 +69,17 @@ export {
   TOPIC_IDS_PLACEHOLDER,
   TOPIC_IDS_HINT,
   MIN_TOPIC_NUMBER,
-} from './procedure/constants'
+} from '@/constants/procedure'
 
-// Utils
+// Utils — 向后兼容层，实现已迁移至 @/utils/procedure 和 @/utils/quiz
 export {
   formatVideoDuration,
   parseJson,
   parseArray,
   ProcedureTimeCalculator,
+} from '@/utils/procedure'
+
+export {
   TimedQuizKeyGenerator,
-} from './procedure/utils'
+} from '@/utils/quiz'
 

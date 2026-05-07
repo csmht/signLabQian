@@ -47,7 +47,7 @@ import QrcodeVue from 'qrcode.vue'
 import { useMutation } from '@tanstack/vue-query'
 import { getApiQrTeacher } from '@/core/api/generated'
 import client from '@/core/api/config'
-import { toast } from '@/core/utils/toast'
+import { toast } from '@/utils/toast'
 
 interface Props {
   classExperimentId: number

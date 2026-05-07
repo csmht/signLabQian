@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { UserManager } from '@/core/entity/UserManager'
 import { TokenManager } from '@/core/entity/TokenManager'
-import { getHomePathForRole } from '@/core/utils/routeGuards'
+import { getHomePathForRole } from '@/utils/auth'
 import type { UserRole } from '@/core/types/route'
 
 const router = useRouter()

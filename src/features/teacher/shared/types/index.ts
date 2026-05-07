@@ -79,4 +79,4 @@ export type {
   TeacherMenuItem,
   PrimeIcon,
   MenuRouteMap,
-} from '../../menu/types'
+} from '@/constants/teacher/menu'

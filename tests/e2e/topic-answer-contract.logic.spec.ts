@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { TOPIC_TYPE } from "../../src/features/shared/constants/topic";
+import { TOPIC_TYPE } from "../../src/constants/topic";
 import {
   ANSWER_FORMAT_ERROR_TEXT,
   formatMultipleChoiceAnswer,
@@ -8,12 +8,12 @@ import {
   isValidSingleChoiceAnswer,
   isValidTrueFalseAnswer,
   normalizeAnswerForSubmission,
-} from "../../src/features/shared/utils/topicAnswer";
-import { validateAnswer } from "../../src/features/student/experiments/utils/topic";
+} from "../../src/utils/topic";
+import { validateAnswer } from "../../src/utils/topic";
 import {
   buildTopicFormState,
   buildTopicSubmitPayload,
-} from "../../src/features/teacher/topic/utils/topicForm";
+} from "../../src/utils/topic";
 
 const requiredTagGroups = {
   subject: [1],

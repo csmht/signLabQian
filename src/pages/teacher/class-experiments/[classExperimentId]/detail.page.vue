@@ -80,7 +80,7 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Select from 'primevue/select'
-import { useQueryClassExperimentClasses } from '@/features/teacher/experiment/attendance/hooks/useQueryClassExperimentClasses'
+import { useQueryClassExperimentClasses } from '@/hooks/teacher/experiment-attendance'
 
 const router = useRouter()
 const AttendanceTab = defineAsyncComponent(() =>

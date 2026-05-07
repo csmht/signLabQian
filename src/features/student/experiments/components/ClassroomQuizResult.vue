@@ -52,7 +52,7 @@
 import { computed } from 'vue'
 import dayjs from 'dayjs'
 import ClassroomQuizResultTopicCard from '@/features/student/experiments/components/ClassroomQuizResultTopicCard.vue'
-import { formatClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
+import { formatClassroomQuizTimeLimit } from '@/utils/quiz'
 import type { StudentClassroomQuizDetailResponse } from '@/core/api/generated'
 
 type ClassroomQuizTopic = NonNullable<StudentClassroomQuizDetailResponse['topics']>[number]

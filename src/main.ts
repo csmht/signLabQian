@@ -17,7 +17,7 @@ import { VueQueryPlugin } from '@tanstack/vue-query'
 import { queryClient } from './core/api/queryClient'
 
 // 全局 Toast 服务
-import { initToast } from './core/utils/toast'
+import { initToast } from '@/utils/toast'
 
 
 const app = createApp(App)

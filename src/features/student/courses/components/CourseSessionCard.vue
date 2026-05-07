@@ -44,7 +44,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import type { CourseSessionResponse } from '@/core/api/generated'
-import { formatDateTimeRange } from '@/features/student/courses/utils'
+import { formatDateTimeRange } from '@/utils/experiment'
 
 interface Props {
   session: CourseSessionResponse

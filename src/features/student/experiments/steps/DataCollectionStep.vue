@@ -38,14 +38,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
+import { DATA_COLLECTION_TYPE } from '@/constants/procedure'
 import {
   useProcedureBasicDetail,
   useQueryCompletedProcedureDetail,
   useQueryProcedureDetail,
   useQueryStudentExperimentDetail,
   useQueryUncompletedProcedureDetail,
-} from '../hooks'
+} from '@/hooks/student/experiments'
 import DataCollectionForm from './components/DataCollectionForm.vue'
 import SubmittedStatus from './components/SubmittedStatus.vue'
 

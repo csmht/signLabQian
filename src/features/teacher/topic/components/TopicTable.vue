@@ -92,11 +92,11 @@ import { ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import { useConfirm } from "primevue/useconfirm"
 import type { TopicDetailResponse, TopicQueryRequest } from "@/core/api/generated"
-import { getTopicTypeName, getTopicTypeSeverity } from "@/features/teacher/topic/constants"
-import { formatChoices } from "@/features/teacher/topic/utils/formatters"
+import { getTopicTypeName, getTopicTypeSeverity } from "@/constants/topic"
+import { formatChoices } from "@/utils/topic"
 import dayjs from 'dayjs'
-import { getTagSeverity } from "@/features/teacher/topic/utils/tagHelpers"
-import { useQueryTopicPage, useDeleteTopic } from "@/features/teacher/topic/hooks"
+import { getTagSeverity } from "@/utils/topic"
+import { useQueryTopicPage, useDeleteTopic } from "@/hooks/teacher/topic"
 import { navigateToTopicCreate, navigateToTopicDetail } from '@/features/teacher/shared'
 
 // ✅ 从 API 类型派生筛选条件类型

@@ -55,11 +55,11 @@ import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 import dayjs from 'dayjs'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
-import { useQueryClassExperiments } from '@/features/teacher/class/hooks/useQueryClassExperiments'
-import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
-import { getProcedureTypeText } from '@/features/teacher/class-experiment/utils/statistics'
+import { useQueryClassExperiments } from '@/hooks/teacher/class'
+import { useQueryProceduresByExperiment } from '@/hooks/teacher/experiment-procedure'
+import { getProcedureTypeText } from '@/utils/experiment'
 import ExtendTimeDialog from '@/features/teacher/class-experiment/components/extensions/ExtendTimeDialog.vue'
-import { useQueryStudentList } from '@/features/teacher/class/hooks/useQueryStudentList'
+import { useQueryStudentList } from '@/hooks/teacher/class'
 
 interface Props {
   experimentId: number

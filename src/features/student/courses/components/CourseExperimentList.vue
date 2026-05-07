@@ -65,8 +65,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useQueryCourseExperiments } from '../hooks'
-import { getExperimentTimeRange, getExperimentLocation } from '../utils'
+import { useQueryCourseExperiments } from '@/hooks/student/courses'
+import { getExperimentTimeRange, getExperimentLocation } from '@/utils/experiment'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()

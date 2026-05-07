@@ -19,8 +19,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useQueryVideosAll } from '@/features/teacher/experiment/procedure/hooks'
-import { formatVideoDuration } from '@/features/teacher/experiment/procedure/utils'
+import { useQueryVideosAll } from '@/hooks/teacher/experiment-procedure'
+import { formatDuration as formatVideoDuration } from '@/utils/video'
 
 const videoId = defineModel<number | null>('videoId', { required: true })
 

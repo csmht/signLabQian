@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { useQueryCourses } from '../hooks'
+import { useQueryCourses } from '@/hooks/student/courses'
 
 const router = useRouter()
 const { courses, query } = useQueryCourses()

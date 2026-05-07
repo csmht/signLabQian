@@ -199,7 +199,7 @@ import {
   groupExperimentsByClass,
   groupExperimentsByExperiment,
   getTodayDateString,
-} from '@/features/teacher/overview/hooks/useClassExperimentOverview'
+} from '@/hooks/teacher/overview'
 
 // 当前激活的 Tab（绑定路由 query，刷新后可恢复）
 const route = useRoute()

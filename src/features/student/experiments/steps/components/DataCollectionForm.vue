@@ -105,10 +105,10 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
-import { DATA_COLLECTION_TYPE_LABELS } from '@/features/student/experiments/constants'
-import { dataCollectionToFormData, type DataCollectionFormData, type DataCollectionSubmitParams } from '@/features/student/experiments/utils/dataCollection'
-import { useSubmitDataCollection } from '@/features/student/experiments/hooks'
+import { DATA_COLLECTION_TYPE } from '@/constants/procedure'
+import { DATA_COLLECTION_TYPE_LABELS } from '@/constants/student/experiment'
+import { dataCollectionToFormData, type DataCollectionFormData, type DataCollectionSubmitParams } from '@/utils/experiment'
+import { useSubmitDataCollection } from '@/hooks/student/experiments'
 import KeyDataForm from './KeyDataForm.vue'
 import TableDataForm from './TableDataForm.vue'
 import PhotoUpload from './PhotoUpload.vue'

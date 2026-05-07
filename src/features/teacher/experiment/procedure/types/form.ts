@@ -7,8 +7,8 @@
  * 3. 所有类型都继承自 BaseProcedureFields，保证基础字段的一致性
  */
 
-import type { PROCEDURE_TYPE } from '../constants'
-import { DATA_COLLECTION_TYPE } from '@/features/shared/constants/procedure'
+import type { PROCEDURE_TYPE } from '@/constants/procedure'
+import { DATA_COLLECTION_TYPE } from '@/constants/procedure'
 
 /**
  * 基础步骤字段（所有步骤共有）

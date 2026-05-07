@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { useCreateCourse, useUpdateCourse } from '@/features/teacher/course/hooks'
+import { useCreateCourse, useUpdateCourse } from '@/hooks/teacher/course'
 import type { CreateCourseRequest } from '@/core/api/generated'
 
 // ==================== 类型定义 ====================

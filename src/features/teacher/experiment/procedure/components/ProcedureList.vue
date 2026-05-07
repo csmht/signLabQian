@@ -70,9 +70,9 @@
 import { ref, computed } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
-import { useQueryProceduresByExperiment } from '@/features/teacher/experiment/procedure/hooks/useQueryProcedure'
-import { useDeleteProcedure } from '@/features/teacher/experiment/procedure/hooks/useMutateProcedureDelete'
-import { formatDurationDescription, formatOffsetDescription, isUnlimited } from '@/features/teacher/experiment/utils'
+import { useQueryProceduresByExperiment } from '@/hooks/teacher/experiment-procedure'
+import { useDeleteProcedure } from '@/hooks/teacher/experiment-procedure'
+import { formatDurationDescription, formatOffsetDescription, isUnlimited } from '@/utils/experiment'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import ProcedureFormDialog from './ProcedureFormDialog.vue'
 

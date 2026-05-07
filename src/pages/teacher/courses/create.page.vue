@@ -37,7 +37,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
-import { useCreateCourse } from '@/features/teacher/course/hooks'
+import { useCreateCourse } from '@/hooks/teacher/course'
 import type { CreateCourseRequest } from '@/core/api/generated'
 import {
   CourseTable,

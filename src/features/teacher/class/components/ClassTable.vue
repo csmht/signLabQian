@@ -41,8 +41,8 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useConfirm } from 'primevue/useconfirm'
-import { useQueryClassPage } from '../hooks/useQueryClass'
-import { useDeleteClass } from '../hooks/useMutateClassDelete'
+import { useQueryClassPage } from '@/hooks/teacher/class'
+import { useDeleteClass } from '@/hooks/teacher/class'
 import {
   navigateToClassCreate,
   navigateToClassImport,

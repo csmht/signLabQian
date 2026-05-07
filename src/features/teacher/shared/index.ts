@@ -22,6 +22,6 @@ export {
   navigateToTopicCreate,
   navigateToTopicDetail,
   navigateToUserImport,
-} from './utils'
+} from '@/utils/navigation'
 
-export type { ClassExperimentTab, NavigateToClassExperimentDetailParams } from './utils'
+export type { ClassExperimentTab, NavigateToClassExperimentDetailParams } from '@/utils/navigation'

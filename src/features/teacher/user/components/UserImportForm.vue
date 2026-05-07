@@ -64,10 +64,10 @@
 <script setup lang="ts">
 import { ref, computed } from "vue"
 import { useRouter } from 'vue-router'
-import { toast } from "@/core/utils/toast"
+import { toast } from "@/utils/toast"
 import type { FileUploadSelectEvent } from "primevue/fileupload"
-import { useImportUsersByExcel } from "../hooks/useImportUsersByExcel"
-import { useDownloadUserTemplate } from "../hooks/useDownloadUserTemplate"
+import { useImportUsersByExcel } from "@/hooks/teacher/user"
+import { useDownloadUserTemplate } from "@/hooks/teacher/user"
 
 interface Emits {
   (e: "success"): void

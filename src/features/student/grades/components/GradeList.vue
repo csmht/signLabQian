@@ -55,12 +55,12 @@
 </template>
 
 <script setup lang="ts">
-import { useQueryGrades } from '../hooks'
+import { useQueryGrades } from '@/hooks/student/grades'
 import dayjs from 'dayjs'
 import {
   getGradeSeverity,
   getGradeLevel,
-} from '../utils'
+} from '@/utils/grade'
 import type { CourseGradeResponse } from '@/core/api/generated'
 
 interface Emits {

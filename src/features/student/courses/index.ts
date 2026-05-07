@@ -1,3 +1,3 @@
-export * from './hooks'
+export * from '@/hooks/student/courses'
 export * from './components'
-export * from './utils'
+export { getExperimentNameFromClasses, getExperimentTimeRange, getExperimentLocation, formatDateTimeRange } from '@/utils/experiment'

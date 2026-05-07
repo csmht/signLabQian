@@ -26,8 +26,8 @@ import { ref, computed } from 'vue'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 
-import { useQueryVideoPlayKey } from '@/features/teacher/video/hooks'
-import { buildVideoPlayUrl } from '@/features/shared/utils'
+import { useQueryVideoPlayKey } from '@/hooks/teacher/video'
+import { buildVideoPlayUrl } from '@/utils/video'
 
 // ✅ 状态封装在组件内部
 const visible = ref(false)

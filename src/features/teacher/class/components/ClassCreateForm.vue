@@ -22,7 +22,7 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCreateClass } from '@/features/teacher/class'
 import { navigateToClassList } from '@/features/teacher/shared'
-import { toast } from '@/core/utils/toast'
+import { toast } from '@/utils/toast'
 
 const emit = defineEmits<{
   success: []

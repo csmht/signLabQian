@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { useGlobalTabManager } from '@/features/teacher/shared/composables/useTabManager'
+import { useGlobalTabManager } from '@/hooks/teacher/shared'
 
 const { tabs, activeTab, switchTab, closeTab } = useGlobalTabManager()
 </script>

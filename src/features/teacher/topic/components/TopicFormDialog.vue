@@ -173,8 +173,8 @@
 <script setup lang="ts">
 import { ref, computed, watch } from "vue"
 import type { CreateTopicRequest, UpdateTopicRequest } from "@/core/api/generated"
-import { TOPIC_TYPE_OPTIONS, TOPIC_TYPE, TAG_TYPE } from "@/features/teacher/topic/constants"
-import { useQueryTags, useCreateTag, useCreateTopic, useUpdateTopic } from "@/features/teacher/topic/hooks"
+import { TOPIC_TYPE_OPTIONS, TOPIC_TYPE, TAG_TYPE } from "@/constants/topic"
+import { useQueryTags, useCreateTag, useCreateTopic, useUpdateTopic } from "@/hooks/teacher/topic"
 import {
   buildTopicFormState,
   buildTopicSubmitPayload,
@@ -182,8 +182,8 @@ import {
   getChoiceListSignature,
   mergeTagGroups,
   TOPIC_SUBMIT_ERROR_MESSAGES,
-} from "@/features/teacher/topic/utils/topicForm"
-import { toast } from "@/core/utils/toast"
+} from "@/utils/topic"
+import { toast } from "@/utils/toast"
 import TopicChoiceInput from "./TopicChoiceInput.vue"
 import TopicAnswerInput from "./TopicAnswerInput.vue"
 

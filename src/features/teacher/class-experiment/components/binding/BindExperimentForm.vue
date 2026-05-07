@@ -66,7 +66,7 @@
 <script setup lang="ts">
 import { reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { toast } from '@/core/utils/toast'
+import { toast } from '@/utils/toast'
 import { useQueryClassAll } from '@/features/teacher/class'
 import { useQueryCourseAll } from '@/features/teacher/course'
 import { useQueryExperimentAll } from '@/features/teacher/experiment'

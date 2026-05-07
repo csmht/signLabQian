@@ -122,10 +122,10 @@ import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import dayjs from 'dayjs'
 import QrcodeVue from 'qrcode.vue'
-import { useQueryClassroomQuizHistory, useStartClassroomQuiz, useEndClassroomQuiz, type ClassroomQuiz } from '@/features/teacher/class-experiment/hooks/useClassroomQuiz'
+import { useQueryClassroomQuizHistory, useStartClassroomQuiz, useEndClassroomQuiz, type ClassroomQuiz } from '@/hooks/teacher/class-experiment'
 import CreateClassroomQuizDialog from './CreateClassroomQuizDialog.vue'
 import ClassroomQuizStatisticsDialog from './ClassroomQuizStatisticsDialog.vue'
-import { formatClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
+import { formatClassroomQuizTimeLimit } from '@/utils/quiz'
 
 interface Props {
   classCode?: string

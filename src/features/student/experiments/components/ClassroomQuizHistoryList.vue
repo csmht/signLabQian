@@ -85,9 +85,9 @@ import Dialog from 'primevue/dialog'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 import dayjs from 'dayjs'
-import { useQueryQuizDetail, useQueryQuizHistory } from '../hooks/useClassroomQuiz'
+import { useQueryQuizDetail, useQueryQuizHistory } from '@/hooks/student/experiments'
 import ClassroomQuizResult from './ClassroomQuizResult.vue'
-import { formatClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
+import { formatClassroomQuizTimeLimit } from '@/utils/quiz'
 import type { StudentClassroomQuizDetailResponse } from '@/core/api/generated'
 
 interface Props {

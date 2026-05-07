@@ -97,9 +97,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useToast } from 'primevue/usetoast'
-import { useCreateDataCollectionProcedure, useUpdateDataCollectionProcedure, useInsertDataCollectionProcedure } from '@/features/teacher/experiment/procedure/hooks'
-import { PROCEDURE_TYPE, DEFAULT_VALUES } from '@/features/teacher/experiment/procedure/constants'
-import { parseJson } from '@/features/teacher/experiment/procedure/utils'
+import { useCreateDataCollectionProcedure, useUpdateDataCollectionProcedure, useInsertDataCollectionProcedure } from '@/hooks/teacher/experiment-procedure'
+import { PROCEDURE_TYPE, DEFAULT_VALUES } from '@/constants/procedure'
+import { parseJson } from '@/utils/procedure'
 import type { BaseProcedureFields } from '@/features/teacher/experiment/procedure/types'
 import type { TeacherProcedureDetailResponse } from '@/core/api/generated'
 import ProcedureDataCollectionForm from './ProcedureDataCollectionForm.vue'

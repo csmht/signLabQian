@@ -90,11 +90,11 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { formatClassroomQuizTimeLimit, hasClassroomQuizTimeLimit } from '@/features/shared/utils/classroomQuiz'
-import { normalizeAnswerForSubmission } from '@/features/shared/utils/topicAnswer'
+import { formatClassroomQuizTimeLimit, hasClassroomQuizTimeLimit } from '@/utils/quiz'
+import { normalizeAnswerForSubmission } from '@/utils/topic'
 import ClassroomQuizTopicCard from '@/features/student/experiments/components/ClassroomQuizTopicCard.vue'
 import type { StudentClassroomQuizDetailResponse, TopicAnswerItem } from '@/core/api/generated'
-import { toast } from '@/core/utils/toast'
+import { toast } from '@/utils/toast'
 
 type ClassroomQuizTopic = NonNullable<StudentClassroomQuizDetailResponse['topics']>[number]
 

@@ -67,8 +67,8 @@
 import { ref, computed } from "vue"
 import { useToast } from "primevue/usetoast"
 import type { FileUploadSelectEvent } from "primevue/fileupload"
-import { useImportClassCourseExperiments } from "../hooks/useImportClassCourseExperiments"
-import { useDownloadClassCourseExperimentsTemplate } from "../hooks/useDownloadClassCourseExperimentsTemplate"
+import { useImportClassCourseExperiments } from "@/hooks/teacher/overview"
+import { useDownloadClassCourseExperimentsTemplate } from "@/hooks/teacher/overview"
 
 interface Emits {
   (e: "success"): void

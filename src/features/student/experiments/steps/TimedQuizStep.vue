@@ -31,7 +31,7 @@ import {
   useQueryProcedureDetail,
   useQueryStudentExperimentDetail,
   useQueryUncompletedProcedureDetail,
-} from '../hooks'
+} from '@/hooks/student/experiments'
 
 interface Props {
   stepId: number

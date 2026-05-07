@@ -149,7 +149,7 @@ import MultiSelect from "primevue/multiselect"
 import Tag from "primevue/tag"
 import ProgressSpinner from "primevue/progressspinner"
 import type { UpdateTopicRequest } from "@/core/api/generated"
-import { TOPIC_TYPE_OPTIONS, TOPIC_TYPE, TAG_TYPE } from "@/features/teacher/topic/constants"
+import { TOPIC_TYPE_OPTIONS, TOPIC_TYPE, TAG_TYPE } from "@/constants/topic"
 import {
   buildTopicFormState,
   buildTopicSubmitPayload,
@@ -157,14 +157,14 @@ import {
   getChoiceListSignature,
   mergeTagGroups,
   TOPIC_SUBMIT_ERROR_MESSAGES,
-} from "@/features/teacher/topic/utils/topicForm"
+} from "@/utils/topic"
 import {
   useQueryTopicById,
   useQueryTags,
   useCreateTag,
   useUpdateTopic,
-} from "@/features/teacher/topic/hooks"
-import { toast } from "@/core/utils/toast"
+} from "@/hooks/teacher/topic"
+import { toast } from "@/utils/toast"
 import dayjs from "dayjs"
 import TopicChoiceInput from "@/features/teacher/topic/components/TopicChoiceInput.vue"
 import TopicAnswerInput from "@/features/teacher/topic/components/TopicAnswerInput.vue"

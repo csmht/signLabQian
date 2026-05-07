@@ -73,8 +73,8 @@
             <template #title>
               <div class="flex items-center justify-between">
                 <span>步骤 {{ submission.number || '-' }}</span>
-                <Tag :value="getSubmissionStatusText(getSubmissionGradeStatus(submission))"
-                  :severity="getSubmissionStatusSeverity(getSubmissionGradeStatus(submission))" />
+                <Tag :value="getTeacherSubmissionStatusText(getSubmissionGradeStatus(submission))"
+                  :severity="getTeacherSubmissionStatusSeverity(getSubmissionGradeStatus(submission))" />
               </div>
             </template>
             <template #subtitle>
@@ -114,10 +114,10 @@
 import { ref, computed, watch } from 'vue'
 import type { ExperimentInfo } from '@/core/api/generated'
 import type { StudentProcedureSubmissionResponse } from '@/core/api/generated'
-import { useQueryStudentSubmissions, useStudentList, useQueryStatistics, useReAutoGrade } from '@/features/teacher/class-experiment/hooks'
-import type { StudentSummary } from '@/features/teacher/class-experiment/hooks'
+import { useQueryStudentSubmissions, useStudentList, useQueryStatistics, useReAutoGrade } from '@/hooks/teacher/class-experiment'
+import type { StudentSummary } from '@/hooks/teacher/class-experiment'
 import dayjs from 'dayjs'
-import { getSubmissionGradeStatus, getSubmissionStatusText, getSubmissionStatusSeverity } from '@/features/teacher/class-experiment/utils'
+import { getSubmissionGradeStatus, getTeacherSubmissionStatusText, getTeacherSubmissionStatusSeverity } from '@/utils/submission'
 import {
   SUBMISSION_STATUS,
   LOADING_MESSAGE,
@@ -132,7 +132,7 @@ import {
   GRADE_BUTTON,
   LOAD_SUBMISSIONS_ERROR_MESSAGE,
   RETRY_BUTTON_LABEL,
-} from '@/features/teacher/class-experiment/constants'
+} from '@/constants/teacher/class-experiment'
 import ProcedureDetailDialog from '@/features/teacher/class-experiment/components/procedures/ProcedureDetailDialog.vue'
 import GradeDialog from './GradeDialog.vue'
 

@@ -64,7 +64,7 @@
 
 <script setup lang="ts">
 import type { StudentTopicProcedureDetailResponse } from '@/core/api/generated'
-import { formatQuizTopicAnswer, getQuizTopicTypeText } from '@/features/teacher/class-experiment/utils/classroomQuiz'
+import { formatQuizTopicAnswer, getQuizTopicTypeText } from '@/utils/quiz'
 
 interface Props {
   data: StudentTopicProcedureDetailResponse

@@ -36,7 +36,7 @@
           </Column>
           <Column header="文件大小">
             <template #body="slotProps">
-              {{ slotProps.data.fileSizeHumanReadable || formatFileSize(slotProps.data.fileSize) }}
+              {{ slotProps.data.fileSizeHumanReadable || formatFileSizeMB(slotProps.data.fileSize) }}
             </template>
           </Column>
           <Column header="视频时长">
@@ -74,8 +74,9 @@ import Column from 'primevue/column'
 import Button from 'primevue/button'
 import Popover from 'primevue/popover'
 import VideoUploadForm from '@/features/teacher/video/components/VideoUploadForm.vue'
-import { useQueryVideoPage, useDeleteVideo } from '@/features/teacher/video/hooks'
-import { formatDuration, formatFileSize, truncateFileName } from '@/features/teacher/video/utils/formatters'
+import { useQueryVideoPage, useDeleteVideo } from '@/hooks/teacher/video'
+import { formatDuration } from '@/utils/video'
+import { formatFileSizeMB, truncateFileName } from '@/utils/file'
 import dayjs from 'dayjs'
 import type { VideoUploadResponse } from '@/core/api/generated'
 import type { DataTablePageEvent } from 'primevue/datatable'

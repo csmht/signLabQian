@@ -6,6 +6,5 @@ export { default as TopicBatchDeleteDialog } from './components/TopicBatchDelete
 export { default as TopicPickerDialog } from './components/TopicPickerDialog.vue'
 export { default as TagManageDialog } from './tag/TagManageDialog.vue'
 export { default as TagSelectArea } from './components/TagSelectArea.vue'
-export * from './constants'
-export * from './utils/formatters'
-export * from './hooks'
+export * from '@/constants/topic'
+export * from '@/hooks/teacher/topic'

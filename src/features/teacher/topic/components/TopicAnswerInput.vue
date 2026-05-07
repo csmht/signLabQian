@@ -59,7 +59,7 @@ import { computed } from 'vue'
 import RadioButton from 'primevue/radiobutton'
 import Checkbox from 'primevue/checkbox'
 import InputText from 'primevue/inputtext'
-import { TOPIC_TYPE, CHOICE_LABEL_START_CHAR_CODE } from '@/features/teacher/topic/constants'
+import { TOPIC_TYPE, CHOICE_LABEL_START_CHAR_CODE } from '@/constants/topic'
 
 interface Props {
   type: number

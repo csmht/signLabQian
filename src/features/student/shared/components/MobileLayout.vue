@@ -50,7 +50,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
-import { getParentRoute, shouldShowBackButton } from '@/features/student/shared/navigation/routeHierarchy'
+import { getParentRoute, shouldShowBackButton } from '@/constants/student/navigation'
 
 interface Props {
   title?: string

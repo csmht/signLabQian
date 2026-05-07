@@ -131,11 +131,11 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { MIN_TOPIC_NUMBER } from '@/features/teacher/experiment/procedure/constants'
-import { getChoiceItems } from '@/features/shared/utils/choices'
+import { MIN_TOPIC_NUMBER } from '@/constants/procedure'
+import { getChoiceItems } from '@/utils/topic'
 import type { TopicDetailResponse } from '@/core/api/generated'
 import { TopicPickerDialog, TagSelectArea, useQueryTags } from '@/features/teacher/topic'
-import { TOPIC_TYPE_OPTIONS } from '@/features/teacher/topic/constants'
+import { TOPIC_TYPE_OPTIONS } from '@/constants/topic'
 
 const isRandom = defineModel<boolean>('isRandom', { default: false })
 const topicNumber = defineModel<number | null>('topicNumber', { default: null })

@@ -35,14 +35,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useQueryProcedureSubmissions } from '../hooks'
-import { useQueryCourseExperiments } from '@/features/student/courses/hooks'
-import { useQueryAttendanceRecords } from '@/features/student/attendance/hooks'
+import { useQueryProcedureSubmissions } from '@/hooks/student/experiments'
+import { useQueryCourseExperiments } from '@/hooks/student/courses'
+import { useQueryAttendanceRecords } from '@/hooks/student/attendance'
 import dayjs from 'dayjs'
 import {
   calculateProgress,
-} from '../utils'
-import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/features/shared/constants'
+} from '@/utils/submission'
+import { getAttendanceStatusText, getAttendanceStatusSeverity } from '@/constants'
 
 /**
  * Props 类型 - 从 API 类型派生

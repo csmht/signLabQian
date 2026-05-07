@@ -50,7 +50,7 @@ import Dialog from 'primevue/dialog'
 import Password from 'primevue/password'
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
-import { useChangePassword } from '../hooks/useChangePassword'
+import { useChangePassword } from '@/hooks/teacher/settings'
 
 const visible = ref(false)
 const isSubmitting = ref(false)

@@ -33,7 +33,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
 import type { StudentAnswerInfo } from '@/core/api/generated'
-import { formatQuizScore } from '@/features/teacher/class-experiment/utils/classroomQuiz'
+import { formatQuizScore } from '@/utils/quiz'
 
 withDefaults(defineProps<{
   answers?: StudentAnswerInfo[]

@@ -116,7 +116,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useQueryAttendanceStats } from '../hooks'
+import { useQueryAttendanceStats } from '@/hooks/student/attendance'
 
 const { stats, query } = useQueryAttendanceStats()
 const isLoading = query.isLoading

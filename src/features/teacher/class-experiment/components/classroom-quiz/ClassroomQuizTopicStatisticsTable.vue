@@ -46,7 +46,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Tag from 'primevue/tag'
 import type { TopicStatistics } from '@/core/api/generated'
-import { getTopicTypeSeverity } from '@/features/teacher/topic/constants'
+import { getTopicTypeSeverity } from '@/constants/topic'
 import ClassroomQuizTopicChoices from './ClassroomQuizTopicChoices.vue'
 import {
   formatQuizPercent,
@@ -55,7 +55,7 @@ import {
   getQuizTopicTypeText,
   isChoiceTopic,
   stripHtml,
-} from '@/features/teacher/class-experiment/utils/classroomQuiz'
+} from '@/utils/quiz'
 
 withDefaults(defineProps<{
   topics?: TopicStatistics[]

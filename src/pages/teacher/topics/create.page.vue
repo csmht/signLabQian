@@ -44,7 +44,7 @@ import { ref } from 'vue'
 import Card from 'primevue/card'
 import Button from 'primevue/button'
 import TopicForm from '@/features/teacher/topic/components/TopicForm.vue'
-import { useDownloadTemplate, useUploadTopics } from '@/features/teacher/topic/hooks'
+import { useDownloadTemplate, useUploadTopics } from '@/hooks/teacher/topic'
 import { TopicTable } from "@/features/teacher/topic"
 
 // 下载模板

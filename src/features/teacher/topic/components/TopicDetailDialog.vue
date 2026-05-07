@@ -67,9 +67,9 @@
 import { ref } from "vue"
 
 import type { TopicDetailResponse } from "@/core/api/generated"
-import { getTopicTypeName, getTopicTypeSeverity, CHOICE_LABEL_START_CHAR_CODE } from "@/features/teacher/topic/constants"
-import { formatCorrectAnswer } from "@/features/teacher/topic/utils/formatters"
-import { isValidSingleChoiceAnswer, parseMultipleChoiceAnswer } from "@/features/shared/utils/topicAnswer"
+import { getTopicTypeName, getTopicTypeSeverity, CHOICE_LABEL_START_CHAR_CODE } from "@/constants/topic"
+import { formatCorrectAnswer } from "@/utils/topic"
+import { isValidSingleChoiceAnswer, parseMultipleChoiceAnswer } from "@/utils/topic"
 import dayjs from 'dayjs'
 
 // ✅ 状态封装在组件内部
