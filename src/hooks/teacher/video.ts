@@ -8,7 +8,7 @@ import {
 import type { GetApiParamsTypeBase } from '@/utils/type'
 import type { QueryOptions } from '@/features/shared/types/UseQueryOptions'
 import type { VideoUploadResponse } from '@/core/api/generated'
-import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/vue-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import client from '@/core/api/config'
 import { toast } from '@/utils/toast'
 
@@ -31,14 +31,14 @@ export function useQueryVideoPage(initial: { current?: number; size?: number; fi
     current: current.value, size: size.value, pageable: true,
     ...(fileName.value && { originalFileName: fileName.value }),
   }))
-  const query = useQueryVideoBase(queryParams, { queryKey: computed(() => [...teacherKeys.videos.page(current.value, size.value, fileName.value)]) })
+  const query = useQueryVideoBase(queryParams, { queryKey: computed(() => teacherKeys.videos.page(current.value, size.value, fileName.value)) })
   const videos = computed(() => query.data.value?.records || [])
   const total = computed(() => query.data.value?.total || 0)
   return { current, size, fileName, videos, total, query }
 }
 
 export function useQueryVideoAll() {
-  const query = useQueryVideoBase({ pageable: false }, { queryKey: [...teacherKeys.videos.list()] })
+  const query = useQueryVideoBase({ pageable: false }, { queryKey: teacherKeys.videos.list() })
   return { query }
 }
 
@@ -57,7 +57,7 @@ export function useQueryVideoDetail(videoId: Ref<number | string>) {
   return { video: computed(() => query.data.value), query }
 }
 
-function invalidateVideoQueries(queryClient: QueryClient) {
+function invalidateVideoQueries(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: teacherKeys.videos.all })
 }
 
