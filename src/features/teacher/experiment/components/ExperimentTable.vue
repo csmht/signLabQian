@@ -49,13 +49,13 @@ import { computed } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
 import { useQueryExperimentPage } from '@/hooks/teacher/experiment'
 import { useDeleteExperiment } from '@/hooks/teacher/experiment'
-import type { ExperimentResponse } from '@/core/api/generated'
+import type { ExperimentResponse, CourseResponse } from '@/core/api/generated'
 import type { DataTablePageEvent } from 'primevue/datatable'
 import { useRouter } from 'vue-router'
 import {
   navigateToExperimentEdit,
 } from '@/utils/navigation'
-import { useQueryCourseAll } from '../../course'
+import { useQueryCourseAll } from '@/hooks/teacher/course'
 
 const router = useRouter()
 
@@ -65,7 +65,7 @@ const { query: courseQuery } = useQueryCourseAll()
 // 课程选项
 const courseOptions = computed(() => {
   const courses = courseQuery.data.value?.records || []
-  return courses.map((c) => ({
+  return courses.map((c: CourseResponse) => ({
     label: c.courseName || '',
     value: c.courseId || '',
   }))
