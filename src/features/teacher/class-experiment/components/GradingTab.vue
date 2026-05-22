@@ -1,16 +1,5 @@
 <template>
-  <div v-if="isInitialLoading" class="flex justify-center p-8 text-slate-500">
-    <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
-  </div>
-  <div v-else-if="studentSubmissions.isError.value && studentsList.length === 0"
-    class="space-y-3 text-center p-8 text-slate-500">
-    <p>{{ LOAD_SUBMISSIONS_ERROR_MESSAGE }}</p>
-    <Button :label="RETRY_BUTTON_LABEL" outlined size="small" @click="studentSubmissions.refetch()" />
-  </div>
-  <div v-else-if="studentsList.length === 0" class="text-center p-8 text-slate-500">
-    <p>暂无学生数据</p>
-  </div>
-  <div v-else class="space-y-4">
+  <div class="space-y-4">
     <div class="flex justify-end">
       <Button
         label="重新自动批改"
@@ -22,6 +11,18 @@
         @click="reAutoGrade.mutate(props.classExperimentId, { onSuccess: handleGradeSuccess })"
       />
     </div>
+    <div v-if="isInitialLoading" class="flex justify-center p-8 text-slate-500">
+      <ProgressSpinner style="width: 50px; height: 50px" strokeWidth="4" />
+    </div>
+    <div v-else-if="studentSubmissions.isError.value && studentsList.length === 0"
+      class="space-y-3 text-center p-8 text-slate-500">
+      <p>{{ LOAD_SUBMISSIONS_ERROR_MESSAGE }}</p>
+      <Button :label="RETRY_BUTTON_LABEL" outlined size="small" @click="studentSubmissions.refetch()" />
+    </div>
+    <div v-else-if="studentsList.length === 0" class="text-center p-8 text-slate-500">
+      <p>暂无学生数据</p>
+    </div>
+    <div v-else class="space-y-4">
     <div v-if="statisticsQuery.isError.value"
       class="rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-700">
       步骤类型与完成统计加载失败，当前仍可查看提交列表并直接评分，但步骤详情和汇总分数可能不可用。
@@ -98,6 +99,7 @@
         </AccordionContent>
       </AccordionPanel>
     </Accordion>
+  </div>
   </div>
 
   <!-- 批改对话框 -->
