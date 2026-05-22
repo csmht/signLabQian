@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import client from '@/core/api/config'
 import { toast } from '@/utils/toast'
 import { downloadFile } from '@/utils/file'
+import { teacherKeys } from '@/hooks/keys'
 
 export function useDownloadUserTemplate() {
   return useMutation({
@@ -35,7 +36,7 @@ export function useQueryUserPage(initial: {
   const department = ref(initial.department)
   const major = ref(initial.major)
   const query = useQuery({
-    queryKey: computed(() => ['users', current.value, size.value, username.value, name.value, role.value, department.value, major.value]),
+    queryKey: computed(() => teacherKeys.users.page(current.value, size.value, username.value, name.value, role.value, department.value, major.value)),
     queryFn: () => getApiAuthUser({ query: { current: current.value, size: size.value, username: username.value, name: name.value, role: role.value, department: department.value, major: major.value }, client }),
     select: (response) => response.data?.data,
   })
@@ -59,7 +60,7 @@ export function useImportUsersByExcel() {
     onSuccess: (response) => {
       const detail = response.data?.data as string | undefined
       toast.success(detail || '用户导入成功')
-      queryClient.invalidateQueries({ queryKey: ['users'] })
+      queryClient.invalidateQueries({ queryKey: teacherKeys.users.all })
     },
     onError: (error: Error) => { toast.error(`导入失败：${error.message}`) },
   })

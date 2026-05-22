@@ -30,6 +30,7 @@ import type {
   ClassWithExperimentsResponse,
 } from '@/core/api/generated'
 import client from '@/core/api/config'
+import { studentKeys } from '@/hooks/keys'
 import { toast } from '@/utils/toast'
 import { VIDEO_CONFIG } from '@/constants/student/experiment'
 import { ProcedureTimeCalculator } from '@/utils/procedure'
@@ -45,11 +46,7 @@ export interface UseQueryProcedureSubmissionsParams {
 
 export function useQueryProcedureSubmissions(params?: UseQueryProcedureSubmissionsParams) {
   const query = useQuery({
-    queryKey: computed(() => [
-      'student-procedure-submissions',
-      unref(params?.courseId),
-      unref(params?.experimentId),
-    ]),
+    queryKey: computed(() => studentKeys.procedureSubmissions.list(unref(params?.courseId), unref(params?.experimentId))),
     queryFn: () =>
       getApiStudentProcedureSubmissions({
         client,
@@ -95,7 +92,7 @@ export function useQueryUncompletedProcedures(params?: {
   }
 
   return useQuery({
-    queryKey: computed(() => ['student-uncompleted-procedures', params.courseId, params.experimentId, params.procedureId]),
+    queryKey: computed(() => studentKeys.procedureSubmissions.uncompleted(params.courseId, params.experimentId, params.procedureId)),
     queryFn: () =>
       getApiStudentProcedureSubmissionsUncompleted({
         query: {
@@ -140,8 +137,8 @@ export function useSubmitTopicAnswers() {
     },
     onSuccess: () => {
       toast.success('答案提交成功')
-      queryClient.invalidateQueries({ queryKey: ['student-experiment-detail'] })
-      queryClient.invalidateQueries({ queryKey: ['student-procedure-submissions'] })
+      queryClient.invalidateQueries({ queryKey: studentKeys.experiments.all })
+      queryClient.invalidateQueries({ queryKey: studentKeys.procedureSubmissions.all })
     },
   })
 }
@@ -162,8 +159,8 @@ export function useUpdateTopicAnswers() {
     },
     onSuccess: () => {
       toast.success('答案更新成功')
-      queryClient.invalidateQueries({ queryKey: ['student-experiment-detail'] })
-      queryClient.invalidateQueries({ queryKey: ['student-procedure-submissions'] })
+      queryClient.invalidateQueries({ queryKey: studentKeys.experiments.all })
+      queryClient.invalidateQueries({ queryKey: studentKeys.procedureSubmissions.all })
     },
   })
 }
@@ -175,7 +172,7 @@ export function useQueryCurrentQuiz(
   options?: { enable?: Ref<boolean> }
 ) {
   return useQuery({
-    queryKey: computed(() => ['current-classroom-quiz', unref(classExperimentId)]),
+    queryKey: computed(() => studentKeys.quiz.current(unref(classExperimentId))),
     queryFn: async () => {
       const response = await getApiStudentClassroomQuizCurrent({
         query: {
@@ -196,7 +193,7 @@ export function useQueryQuizDetail(
   options?: { enable?: Ref<boolean> }
 ) {
   return useQuery({
-    queryKey: computed(() => ['quiz-detail', unref(quizId)]),
+    queryKey: computed(() => studentKeys.quiz.detail(unref(quizId))),
     queryFn: () =>
       getApiStudentClassroomQuizByQuizId({
         path: {
@@ -210,6 +207,7 @@ export function useQueryQuizDetail(
 }
 
 export function useSubmitQuiz() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (request: SubmitClassroomQuizAnswerRequest & { classExperimentId: number }) =>
       postApiStudentClassroomQuizSubmit({
@@ -224,6 +222,8 @@ export function useSubmitQuiz() {
       }),
     onSuccess: () => {
       toast.success('答案提交成功')
+      queryClient.invalidateQueries({ queryKey: studentKeys.quiz.all })
+      queryClient.invalidateQueries({ queryKey: studentKeys.experiments.all })
     },
   })
 }
@@ -233,7 +233,7 @@ export function useQueryQuizHistory(
   options?: { enable?: Ref<boolean> }
 ) {
   return useQuery({
-    queryKey: computed(() => ['quiz-history', unref(classExperimentId)]),
+    queryKey: computed(() => studentKeys.quiz.history(unref(classExperimentId))),
     queryFn: () =>
       getApiStudentClassroomQuizHistory({
         query: {
@@ -255,7 +255,7 @@ export function useQueryStudentExperimentDetail(
   classCode: MaybeRef<string|undefined>
 ) {
   const query = useQuery({
-    queryKey: computed(() => ['student-experiment-detail', unref(experimentId), unref(classCode)]),
+    queryKey: computed(() => studentKeys.experiments.detail(unref(experimentId), unref(classCode))),
     queryFn: () =>
       getApiStudentExperimentsByExperimentId({
         path: { experimentId: unref(experimentId)! },
@@ -618,12 +618,7 @@ export function useQueryCompletedProcedureDetail(
   options: UseQueryCompletedProcedureDetailOptions
 ) {
   return useQuery({
-    queryKey: computed(() => [
-      'student-procedure-completed',
-      unref(options.courseId),
-      unref(options.experimentId),
-      unref(options.procedureId),
-    ]),
+    queryKey: computed(() => studentKeys.procedureSubmissions.completedDetail(unref(options.courseId), unref(options.experimentId), unref(options.procedureId))),
     queryFn: () =>
       getApiStudentProcedureSubmissionsCompleted({
         query: {
@@ -657,12 +652,7 @@ export function useQueryUncompletedProcedureDetail(
   options: UseQueryUncompletedProcedureDetailOptions
 ) {
   return useQuery({
-    queryKey: computed(() => [
-      'student-procedure-uncompleted',
-      unref(options.courseId),
-      unref(options.experimentId),
-      unref(options.procedureId),
-    ]),
+    queryKey: computed(() => studentKeys.procedureSubmissions.uncompletedDetail(unref(options.courseId), unref(options.experimentId), unref(options.procedureId))),
     queryFn: () =>
       getApiStudentProcedureSubmissionsUncompleted({
         query: {
@@ -688,6 +678,7 @@ export function useQueryUncompletedProcedureDetail(
 type ClassCode = NonNullable<ClassWithExperimentsResponse["classCode"]>
 
 export function useMarkVideoViewed() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (params: {
       procedureId: number;
@@ -700,11 +691,14 @@ export function useMarkVideoViewed() {
       }),
     onSuccess: () => {
       toast.success("视频观看记录已更新");
+      queryClient.invalidateQueries({ queryKey: studentKeys.experiments.all })
+      queryClient.invalidateQueries({ queryKey: studentKeys.procedureSubmissions.all })
     },
   });
 }
 
 export function useCompleteTopic() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (data: any) =>
       postApiStudentProcedureSubmissionsTopicComplete({
@@ -713,11 +707,14 @@ export function useCompleteTopic() {
       }),
     onSuccess: () => {
       toast.success("题目已完成");
+      queryClient.invalidateQueries({ queryKey: studentKeys.experiments.all })
+      queryClient.invalidateQueries({ queryKey: studentKeys.procedureSubmissions.all })
     },
   });
 }
 
 export function useCompleteDataCollection() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (params: {
       body: any;
@@ -738,6 +735,8 @@ export function useCompleteDataCollection() {
       }),
     onSuccess: () => {
       toast.success("数据采集已完成");
+      queryClient.invalidateQueries({ queryKey: studentKeys.experiments.all })
+      queryClient.invalidateQueries({ queryKey: studentKeys.procedureSubmissions.all })
     },
   });
 }
@@ -853,8 +852,8 @@ export function useSubmitDataCollection() {
     },
     onSuccess: () => {
       toast.success('数据采集已完成')
-      queryClient.invalidateQueries({ queryKey: ['student-experiment-detail'] })
-      queryClient.invalidateQueries({ queryKey: ['student-procedure-submissions'] })
+      queryClient.invalidateQueries({ queryKey: studentKeys.experiments.all })
+      queryClient.invalidateQueries({ queryKey: studentKeys.procedureSubmissions.all })
     },
   })
 }
@@ -888,15 +887,15 @@ export function useUpdateDataCollection() {
     },
     onSuccess: () => {
       toast.success('数据采集已更新')
-      queryClient.invalidateQueries({ queryKey: ['student-experiment-detail'] })
-      queryClient.invalidateQueries({ queryKey: ['student-procedure-submissions'] })
+      queryClient.invalidateQueries({ queryKey: studentKeys.experiments.all })
+      queryClient.invalidateQueries({ queryKey: studentKeys.procedureSubmissions.all })
     },
   })
 }
 
 export function useQueryStudentProcedureSubmissions(experimentId?: Ref<number | undefined>) {
   return useQuery({
-    queryKey: ['student-procedure-submissions', experimentId],
+    queryKey: computed(() => studentKeys.procedureSubmissions.list(undefined, unref(experimentId))),
     queryFn: () => getApiStudentProcedureSubmissions({
       client,
     }),

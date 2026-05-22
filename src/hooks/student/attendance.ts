@@ -4,10 +4,11 @@ import {
 } from '@/core/api/generated'
 import client from '@/core/api/config'
 import { useQuery } from '@tanstack/vue-query'
+import { studentKeys } from '@/hooks/keys'
 
 export function useQueryAttendanceRecords() {
   const query = useQuery({
-    queryKey: ['student-attendance-records'],
+    queryKey: studentKeys.attendance.records(),
     queryFn: () =>
       getApiStudentAttendanceRecords({
         client,
@@ -23,7 +24,7 @@ export function useQueryAttendanceRecords() {
 
 export function useQueryAttendanceStats() {
   const query = useQuery({
-    queryKey: ['student-attendance-stats'],
+    queryKey: studentKeys.attendance.stats(),
     queryFn: () =>
       getApiStudentAttendanceStats({
         client,

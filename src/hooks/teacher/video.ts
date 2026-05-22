@@ -1,3 +1,4 @@
+import { teacherKeys } from '@/hooks/keys'
 import { computed, ref, type Ref } from 'vue'
 import {
   postApiTeacherVideosQuery,
@@ -30,20 +31,20 @@ export function useQueryVideoPage(initial: { current?: number; size?: number; fi
     current: current.value, size: size.value, pageable: true,
     ...(fileName.value && { originalFileName: fileName.value }),
   }))
-  const query = useQueryVideoBase(queryParams, { queryKey: computed(() => ['videos-page', current.value, size.value, fileName.value]) })
+  const query = useQueryVideoBase(queryParams, { queryKey: computed(() => [...teacherKeys.videos.page(current.value, size.value, fileName.value)]) })
   const videos = computed(() => query.data.value?.records || [])
   const total = computed(() => query.data.value?.total || 0)
   return { current, size, fileName, videos, total, query }
 }
 
 export function useQueryVideoAll() {
-  const query = useQueryVideoBase({ pageable: false }, { queryKey: ['videos-all'] })
+  const query = useQueryVideoBase({ pageable: false }, { queryKey: [...teacherKeys.videos.list()] })
   return { query }
 }
 
 export function useQueryVideoDetail(videoId: Ref<number | string>) {
   const query = useQuery({
-    queryKey: computed(() => ['video-detail', videoId.value]),
+    queryKey: computed(() => teacherKeys.videos.detail(videoId.value)),
     queryFn: () => postApiTeacherVideosQuery({ body: { pageable: false }, client }),
     select: (response) => {
       let videos: VideoUploadResponse[] = []
@@ -57,9 +58,7 @@ export function useQueryVideoDetail(videoId: Ref<number | string>) {
 }
 
 function invalidateVideoQueries(queryClient: QueryClient) {
-  queryClient.invalidateQueries({ queryKey: ['videos-page'] })
-  queryClient.invalidateQueries({ queryKey: ['videos-all'] })
-  queryClient.invalidateQueries({ queryKey: ['video-detail'] })
+  queryClient.invalidateQueries({ queryKey: teacherKeys.videos.all })
 }
 
 export function useUploadVideo() {

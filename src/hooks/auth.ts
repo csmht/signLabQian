@@ -12,6 +12,7 @@ import { client } from "@/core/api/config"
 import { toast } from "@/utils/toast"
 import { TokenManager } from "@/core/entity/TokenManager"
 import { UserManager } from "@/core/entity/UserManager"
+import { authKeys } from "@/hooks/keys"
 
 function isRoleValid(role?: string): role is "teacher" | "student" | "admin" {
   return role === "teacher" || role === "student" || role === "admin"
@@ -134,7 +135,7 @@ export function useLogin() {
 
 export function useUserStatus(username: string) {
   return useQuery({
-    queryKey: ["userStatus", username],
+    queryKey: authKeys.userStatus(username),
     queryFn: async () => {
       const response = await getApiAuthCheckUserStatusByUsername({
         client,
@@ -150,7 +151,7 @@ export function useUserStatus(username: string) {
 
 export function useWeChatBindStatus() {
   return useQuery({
-    queryKey: ["wechatBindStatus"],
+    queryKey: authKeys.wechatBindStatus(),
     queryFn: async () => {
       const response = await getApiWechatBindStatus({
         client,

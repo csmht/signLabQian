@@ -13,11 +13,10 @@ import type { GetFirstParamsType } from '@/utils/type'
 import type { QueryOptions } from '@/features/shared/types/UseQueryOptions'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import client from '@/core/api/config'
+import { teacherKeys } from '@/hooks/keys'
 
 function invalidateExperimentQueries(queryClient: ReturnType<typeof useQueryClient>) {
-  queryClient.invalidateQueries({ queryKey: ['experiments'] })
-  queryClient.invalidateQueries({ queryKey: ['experiments-page'] })
-  queryClient.invalidateQueries({ queryKey: ['experiments-all'] })
+  queryClient.invalidateQueries({ queryKey: teacherKeys.experiments.all })
 }
 
 export function useCreateExperiment() {
@@ -59,7 +58,7 @@ export function useQueryExperimentAll(options?: Partial<QueryOptions> & {
   const courseId = ref(options?.courseId)
   const experimentName = ref(options?.experimentName)
   return useQuery({
-    queryKey: computed(() => ['experiments-all', courseId.value, experimentName.value]),
+    queryKey: computed(() => teacherKeys.experiments.list(courseId.value, experimentName.value)),
     queryFn: () => getApiTeacherExperimentsQuery({ client, query: { pageable: false, courseId: courseId.value, experimentName: experimentName.value } }),
     select: (res) => res.data?.data?.records,
     enabled: options?.enable,
@@ -74,7 +73,7 @@ export function useQueryExperimentPage(initial: {
   const courseId = ref(initial.courseId)
   const experimentName = ref(initial.experimentName)
   const query = useQuery({
-    queryKey: computed(() => ['experiments-page', current.value, size.value, courseId.value, experimentName.value]),
+    queryKey: computed(() => teacherKeys.experiments.page(current.value, size.value, courseId.value, experimentName.value)),
     queryFn: () => getApiTeacherExperimentsQuery({ client, query: { current: current.value, size: size.value, courseId: courseId.value, experimentName: experimentName.value, pageable: true } }),
     select: (res) => res.data?.data,
   })
@@ -85,7 +84,7 @@ export function useQueryExperimentPage(initial: {
 
 export function useQueryExperimentByCourse(courseId: Ref<string>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['experiments', 'course', unref(courseId)]),
+    queryKey: computed(() => teacherKeys.experiments.byCourse(unref(courseId))),
     queryFn: () => getApiTeacherExperimentsCourseByCourseId({ path: { courseId: unref(courseId) }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => unref(options?.enable)),
@@ -94,7 +93,7 @@ export function useQueryExperimentByCourse(courseId: Ref<string>, options?: { en
 
 export function useQueryExperimentById(experimentId: Ref<number | undefined>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['experiment', unref(experimentId)]),
+    queryKey: computed(() => teacherKeys.experiments.detail(unref(experimentId))),
     queryFn: () => getApiTeacherExperimentsByExperimentId({ path: { experimentId: unref(experimentId)! }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => {
@@ -108,7 +107,7 @@ export function useQueryExperimentById(experimentId: Ref<number | undefined>, op
 
 export function useQueryExperimentStatistics(classExperimentId: Ref<number>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['experiment-statistics', unref(classExperimentId)]),
+    queryKey: computed(() => teacherKeys.experiments.statistics(unref(classExperimentId))),
     queryFn: () => getApiTeacherStudentsClassesExperimentsStatistics({ query: { classExperimentId: unref(classExperimentId) }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => unref(options?.enable)),
@@ -117,7 +116,7 @@ export function useQueryExperimentStatistics(classExperimentId: Ref<number>, opt
 
 export function useQueryStudentProcedures(studentUsername: Ref<string>, classExperimentId: Ref<number>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['student-procedures', unref(studentUsername), unref(classExperimentId)]),
+    queryKey: computed(() => teacherKeys.experiments.studentProcedures(unref(studentUsername), unref(classExperimentId))),
     queryFn: () => getApiTeacherStudentsByStudentUsernameExperimentsProcedures({ path: { studentUsername: unref(studentUsername) }, query: { classExperimentId: unref(classExperimentId) }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => unref(options?.enable)),

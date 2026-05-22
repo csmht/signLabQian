@@ -33,14 +33,16 @@ import type {
   StudentClassroomQuizDetailResponse,
 } from '@/core/api/generated'
 import type { QueryOptions } from '@/features/shared/types/UseQueryOptions'
-import { useQuery, useMutation } from '@tanstack/vue-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import client from '@/core/api/config'
 import { toast } from '@/utils/toast'
 import { useGroupByAggregate } from '@/hooks/shared'
+import { teacherKeys } from '@/hooks/keys'
 
 export type GradeSubmissionRequest = { submissionId: number } & GradeProcedureRequest
 
 export function useGradeSubmission() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (request: GradeSubmissionRequest) =>
       postApiTeacherProcedureSubmissionsBySubmissionIdGrade({
@@ -48,13 +50,16 @@ export function useGradeSubmission() {
         body: { score: request.score, teacherComment: request.teacherComment },
         client,
       }),
-    onSuccess: () => { toast.success('批改成功') },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: teacherKeys.classExperiment.all })
+      toast.success('批改成功')
+    },
   })
 }
 
 export function useQueryClassExperiments(options?: Partial<QueryOptions>) {
   return useQuery({
-    queryKey: options?.queryKey || ['class-experiments'],
+    queryKey: options?.queryKey ?? teacherKeys.classExperiment.list(),
     queryFn: () => postApiTeacherClassQuery({ body: { pageable: false }, client }),
     select: (res) => res.data?.data,
     enabled: options?.enable,
@@ -63,7 +68,7 @@ export function useQueryClassExperiments(options?: Partial<QueryOptions>) {
 
 export function useQueryClassStudents(classCode: Ref<string>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['class-students', unref(classCode)]),
+    queryKey: computed(() => teacherKeys.classExperiment.students(unref(classCode))),
     queryFn: () => postApiTeacherClassByClassCodeStudents({ path: { classCode: unref(classCode) }, client }),
     select: (res) => res.data?.data,
     enabled: () => unref(options?.enable) && !!unref(classCode),
@@ -104,7 +109,7 @@ export function useQueryStudentDataCollectionProcedureCompleted(
   options?: { enable?: Ref<boolean> },
 ) {
   return useQuery({
-    queryKey: computed(() => ['student-data-collection-procedure-completed', unref(studentUsername), unref(procedureId), unref(courseId), unref(experimentId)]),
+    queryKey: computed(() => teacherKeys.classExperiment.studentProcedureCompletedByType('data-collection', unref(studentUsername), unref(procedureId), unref(courseId), unref(experimentId))),
     queryFn: () =>
       getApiTeacherStudentsByStudentUsernameProceduresDataCollectionByProcedureIdCompleted({
         path: { studentUsername: unref(studentUsername)!, procedureId: unref(procedureId)! },
@@ -122,7 +127,7 @@ export function useQueryStudentTopicProcedureCompleted(
   options?: { enable?: Ref<boolean> },
 ) {
   return useQuery({
-    queryKey: computed(() => ['student-topic-procedure-completed', unref(studentUsername), unref(procedureId), unref(courseId), unref(experimentId)]),
+    queryKey: computed(() => teacherKeys.classExperiment.studentProcedureCompletedByType('topic', unref(studentUsername), unref(procedureId), unref(courseId), unref(experimentId))),
     queryFn: () =>
       getApiTeacherStudentsByStudentUsernameProceduresTopicByProcedureIdCompleted({
         path: { studentUsername: unref(studentUsername)!, procedureId: unref(procedureId)! },
@@ -140,7 +145,7 @@ export function useQueryStudentVideoProcedureCompleted(
   options?: { enable?: Ref<boolean> },
 ) {
   return useQuery({
-    queryKey: computed(() => ['student-video-procedure-completed', unref(studentUsername), unref(procedureId), unref(courseId), unref(experimentId)]),
+    queryKey: computed(() => teacherKeys.classExperiment.studentProcedureCompletedByType('video', unref(studentUsername), unref(procedureId), unref(courseId), unref(experimentId))),
     queryFn: () =>
       getApiTeacherStudentsByStudentUsernameProceduresVideoByProcedureIdCompleted({
         path: { studentUsername: unref(studentUsername)!, procedureId: unref(procedureId)! },
@@ -154,7 +159,7 @@ export function useQueryStudentVideoProcedureCompleted(
 
 export function useQuerySubmissionDetail(submissionId: Ref<number>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['submission-detail', unref(submissionId)]),
+    queryKey: computed(() => teacherKeys.classExperiment.submissionDetail(unref(submissionId))),
     queryFn: () => getApiTeacherProcedureSubmissionsBySubmissionId({ path: { submissionId: unref(submissionId) }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => unref(options?.enable) && !!unref(submissionId)),
@@ -171,7 +176,7 @@ export function useQueryStudentProcedureDetail(
   options?: { enable?: Ref<boolean> },
 ) {
   return useQuery({
-    queryKey: computed(() => ['student-procedure-detail', unref(studentUsername), unref(procedureId), procedureType, status]),
+    queryKey: computed(() => teacherKeys.classExperiment.studentProcedureDetail(unref(studentUsername), unref(procedureId), procedureType, status)),
     queryFn: () => {
       const apiMap: Record<string, any> = {
         'video-completed': getApiTeacherStudentsByStudentUsernameProceduresVideoByProcedureIdCompleted,
@@ -200,7 +205,7 @@ export type StatisticsData = ClassExperimentStatisticsResponse
 
 export function useQueryStatistics(classExperimentId: Ref<number | undefined>) {
   return useQuery({
-    queryKey: computed(() => ['class-experiment-statistics', unref(classExperimentId)]),
+    queryKey: computed(() => teacherKeys.classExperiment.statistics(unref(classExperimentId))),
     queryFn: () => getApiTeacherStudentsClassesExperimentsStatistics({ query: { classExperimentId: unref(classExperimentId)! }, client }),
     select: (res): ClassExperimentStatisticsResponse | undefined => res.data?.data,
     enabled: computed(() => !!unref(classExperimentId)),
@@ -212,7 +217,7 @@ export function useQueryStudentProcedureCompletion(
   options?: { enable?: Ref<boolean> },
 ) {
   return useQuery({
-    queryKey: computed(() => ['student-procedure-completion', unref(studentUsername), unref(classExperimentId)]),
+    queryKey: computed(() => teacherKeys.classExperiment.studentProcedureCompletion(unref(studentUsername), unref(classExperimentId))),
     queryFn: () =>
       getApiTeacherStudentsByStudentUsernameExperimentsProcedures({
         path: { studentUsername: unref(studentUsername)! },
@@ -226,7 +231,7 @@ export function useQueryStudentProcedureCompletion(
 
 export function useQueryStudentSubmissions(classExperimentId: Ref<number | undefined> | number | undefined) {
   return useQuery({
-    queryKey: computed(() => ['student-submissions', unref(classExperimentId)]),
+    queryKey: computed(() => teacherKeys.classExperiment.studentSubmissions(unref(classExperimentId))),
     queryFn: () => getApiTeacherProcedureSubmissionsClass({ query: { classExperimentId: unref(classExperimentId)! }, client }),
     select: (res) => res.data?.data || [],
     enabled: computed(() => !!unref(classExperimentId)),
@@ -261,7 +266,7 @@ export function useEndClassroomQuiz() {
 
 export function useQueryClassroomQuizStatistics(quizId: Ref<number | undefined>) {
   return useQuery({
-    queryKey: computed(() => ['classroom-quiz-statistics', unref(quizId)]),
+    queryKey: computed(() => teacherKeys.classroomQuiz.statistics(unref(quizId))),
     queryFn: () => getApiTeacherClassroomQuizByQuizIdStatistics({ path: { quizId: unref(quizId)! }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => !!unref(quizId)),
@@ -273,7 +278,7 @@ export function useQueryStudentQuizDetail(
   options?: { enable?: Ref<boolean> },
 ) {
   return useQuery({
-    queryKey: computed(() => ['student-quiz-detail', unref(quizId), unref(studentUsername)]),
+    queryKey: computed(() => teacherKeys.classroomQuiz.studentDetail(unref(quizId), unref(studentUsername))),
     queryFn: () =>
       getApiTeacherClassroomQuizByQuizIdStudentByStudentUsername({
         path: { quizId: unref(quizId)!, studentUsername: unref(studentUsername)! },
@@ -286,7 +291,7 @@ export function useQueryStudentQuizDetail(
 
 export function useQueryClassroomQuizHistory(classExperimentId: Ref<number | undefined>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['classroom-quiz-history', unref(classExperimentId)]),
+    queryKey: computed(() => teacherKeys.classroomQuiz.history(unref(classExperimentId))),
     queryFn: () => getApiTeacherClassroomQuizHistory({ query: { classExperimentId: unref(classExperimentId)! }, client }),
     select: (res) => res.data?.data || [],
     enabled: computed(() => !!unref(options?.enable) && !!unref(classExperimentId)),

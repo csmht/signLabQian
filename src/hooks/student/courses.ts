@@ -3,6 +3,7 @@ import { getApiStudentExperimentsClassExperiments } from '@/core/api/generated'
 import { postApiStudentProcedureSubmissionsCourseSessions } from '@/core/api/generated'
 import client from '@/core/api/config'
 import { useQuery } from '@tanstack/vue-query'
+import { studentKeys } from '@/hooks/keys'
 import type { ClassExperimentDetailResponse } from '@/core/api/generated'
 
 export type CourseInfo = {
@@ -13,7 +14,7 @@ export type CourseInfo = {
 
 export function useQueryCourses() {
   const query = useQuery({
-    queryKey: ['student-courses'],
+    queryKey: studentKeys.courses.list(),
     queryFn: () =>
       getApiStudentExperimentsClassExperiments({
         client,
@@ -55,7 +56,7 @@ export function useQueryCourses() {
 
 export function useQueryCourseSessions() {
   const query = useQuery({
-    queryKey: ['student-course-sessions'],
+    queryKey: studentKeys.courses.sessions(),
     queryFn: () =>
       postApiStudentProcedureSubmissionsCourseSessions({
         body: { pageable: false },
@@ -82,7 +83,7 @@ export type ExperimentInfo = {
 
 export function useQueryCourseExperiments(courseId: Ref<string>) {
   const query = useQuery({
-    queryKey: computed(() => ['student-course-experiments', unref(courseId)]),
+    queryKey: computed(() => studentKeys.courses.experiments(unref(courseId))),
     queryFn: () =>
       getApiStudentExperimentsClassExperiments({
         client,

@@ -8,6 +8,7 @@ import {
 } from '@/core/api/generated'
 import type { SetPasswordRequest } from '@/core/api/generated'
 import client from '@/core/api/config'
+import { sharedKeys } from '@/hooks/keys'
 
 export function useDebouncedRef<T>(source: Ref<T>, delay = 300): Ref<T> {
   const debounced = ref(source.value) as Ref<T>
@@ -67,7 +68,7 @@ export function useGroupByAggregate<
 
 export function useVideoDownload(key: string | Ref<string>) {
   return useQuery({
-    queryKey: ["video-download", typeof key === "string" ? key : key.value],
+    queryKey: sharedKeys.video.download(typeof key === "string" ? key : key.value),
     queryFn: async () => {
       const response = await getApiDownloadVideoByKey({
         path: { key: typeof key === "string" ? key : key.value },
@@ -81,7 +82,7 @@ export function useVideoDownload(key: string | Ref<string>) {
 
 export function useVideoPlay(playKey: string | Ref<string>) {
   return useQuery({
-    queryKey: ["video-play", typeof playKey === "string" ? playKey : playKey.value],
+    queryKey: sharedKeys.video.play(typeof playKey === "string" ? playKey : playKey.value),
     queryFn: async () => {
       const response = await getApiDownloadPlayByPlayKey({
         path: { playKey: typeof playKey === "string" ? playKey : playKey.value },
@@ -112,7 +113,7 @@ interface VideoPlayKeyResponse {
 
 export function useQueryVideoPlayKey(videoId: Ref<number | undefined>) {
   return useQuery({
-    queryKey: computed(() => ['video-play-key', unref(videoId)]),
+    queryKey: computed(() => sharedKeys.video.playKey(unref(videoId))),
     queryFn: () =>
       getApiResourceVideoPlaykeyByVideoId({
         client,

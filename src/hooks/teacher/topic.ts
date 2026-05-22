@@ -1,3 +1,4 @@
+import { teacherKeys } from '@/hooks/keys'
 import { type Ref, unref, computed, ref } from 'vue'
 import {
   getApiTeacherTopicsTemplate,
@@ -60,7 +61,7 @@ export function useCreateTopic() {
   return useMutation({
     mutationFn: (data: { type: number; content: string; choices?: string; correctAnswer: string; tagIds?: number[] }) =>
       postApiTeacherTopics({ body: data, client }),
-    onSuccess: () => { toast.success('题目创建成功'); queryClient.invalidateQueries({ queryKey: ['topics'] }) },
+    onSuccess: () => { toast.success('题目创建成功'); queryClient.invalidateQueries({ queryKey: teacherKeys.topics.all }) },
   })
 }
 
@@ -69,7 +70,7 @@ export function useUpdateTopic() {
   return useMutation({
     mutationFn: (data: { id: number; type?: number; content?: string; choices?: string; correctAnswer?: string; tagIds?: number[] }) =>
       putApiTeacherTopics({ body: data, client }),
-    onSuccess: () => { toast.success('题目更新成功'); queryClient.invalidateQueries({ queryKey: ['topics'] }) },
+    onSuccess: () => { toast.success('题目更新成功'); queryClient.invalidateQueries({ queryKey: teacherKeys.topics.all }) },
   })
 }
 
@@ -77,7 +78,7 @@ export function useDeleteTopic() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (topicId: number) => deleteApiTeacherTopicsByTopicId({ path: { topicId }, client }),
-    onSuccess: () => { toast.success('题目删除成功'); queryClient.invalidateQueries({ queryKey: ['topics'] }) },
+    onSuccess: () => { toast.success('题目删除成功'); queryClient.invalidateQueries({ queryKey: teacherKeys.topics.all }) },
   })
 }
 
@@ -85,13 +86,13 @@ export function useBatchDeleteTopics() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (topicIds: number[]) => deleteApiTeacherTopicsBatch({ body: { topicIds }, client }),
-    onSuccess: () => { toast.success('批量删除成功'); queryClient.invalidateQueries({ queryKey: ['topics'] }) },
+    onSuccess: () => { toast.success('批量删除成功'); queryClient.invalidateQueries({ queryKey: teacherKeys.topics.all }) },
   })
 }
 
 export function useQueryTags() {
   return useQuery({
-    queryKey: ['tags'],
+    queryKey: teacherKeys.tags.list(),
     queryFn: () => getApiTeacherTags({ path: { type: '' }, client }),
     select: (response) => response.data?.data,
   })
@@ -112,7 +113,7 @@ export function useQueryTopicPage(initial: {
   const requireAllTags = ref(initial.requireAllTags)
   const createdBy = ref(initial.createdBy)
   const query = useQuery({
-    queryKey: computed(() => ['topics', current.value, size.value, type.value, keyword.value, tagIds.value, difficultyTagIds.value, subjectTagIds.value, requireAllTags.value, createdBy.value]),
+    queryKey: computed(() => teacherKeys.topics.page({ current: current.value, size: size.value, type: type.value, keyword: keyword.value, tagIds: tagIds.value, difficultyTagIds: difficultyTagIds.value, subjectTagIds: subjectTagIds.value, requireAllTags: requireAllTags.value, createdBy: createdBy.value })),
     queryFn: () => postApiTeacherTopicsQuery({
       body: { current: current.value, size: size.value, type: type.value, keyword: keyword.value, tagIds: tagIds.value, difficultyTagIds: difficultyTagIds.value, subjectTagIds: subjectTagIds.value, requireAllTags: requireAllTags.value, createdBy: createdBy.value },
       client,
@@ -126,7 +127,7 @@ export function useQueryTopicPage(initial: {
 
 export function useQueryTopicById(topicId: Ref<number>) {
   return useQuery({
-    queryKey: computed(() => ['topic', unref(topicId)]),
+    queryKey: computed(() => teacherKeys.topics.detail(unref(topicId))),
     queryFn: () => getApiTeacherTopicsByTopicId({ path: { topicId: unref(topicId) }, client }),
     select: (response) => response.data?.data,
     enabled: computed(() => !!unref(topicId)),
@@ -135,7 +136,7 @@ export function useQueryTopicById(topicId: Ref<number>) {
 
 export function useQueryTopicStatistics() {
   return useQuery({
-    queryKey: ['topic-statistics'],
+    queryKey: teacherKeys.topics.statistics(),
     queryFn: () => getApiTeacherTopicsStatistics({ client }),
     select: (response) => response.data?.data,
   })
@@ -146,7 +147,7 @@ export function useQueryAllTopics(filters?: {
   subjectTagIds?: number[]; requireAllTags?: boolean; createdBy?: string
 }) {
   const countQuery = useQuery({
-    queryKey: ['topics-count', filters],
+    queryKey: teacherKeys.topics.count(filters),
     queryFn: () => postApiTeacherTopicsQuery({
       body: { current: 1, size: 1, type: filters?.type, keyword: filters?.keyword, tagIds: filters?.tagIds, difficultyTagIds: filters?.difficultyTagIds, subjectTagIds: filters?.subjectTagIds, requireAllTags: filters?.requireAllTags, createdBy: filters?.createdBy },
       client,
@@ -155,7 +156,7 @@ export function useQueryAllTopics(filters?: {
   })
   const total = computed(() => countQuery.data.value || 0)
   const allQuery = useQuery({
-    queryKey: computed(() => ['topics-all', total.value, filters]),
+    queryKey: computed(() => teacherKeys.topics.listAll(total.value, filters)),
     queryFn: () => postApiTeacherTopicsQuery({
       body: { current: 1, size: total.value, type: filters?.type, keyword: filters?.keyword, tagIds: filters?.tagIds, difficultyTagIds: filters?.difficultyTagIds, subjectTagIds: filters?.subjectTagIds, requireAllTags: filters?.requireAllTags, createdBy: filters?.createdBy },
       client,
@@ -179,7 +180,7 @@ export function useUploadTopics() {
       if (successCount !== undefined) message = `成功上传 ${successCount} 道题目`
       if (failCount !== undefined && failCount > 0) message += `，失败 ${failCount} 道`
       toast.success(message)
-      queryClient.invalidateQueries({ queryKey: ['topics'] })
+      queryClient.invalidateQueries({ queryKey: teacherKeys.topics.all })
     },
     onError: (error: Error) => { toast.error(`上传失败：${error.message}`) },
   })

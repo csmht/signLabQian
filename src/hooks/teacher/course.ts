@@ -1,3 +1,4 @@
+import { teacherKeys } from '@/hooks/keys'
 import { type Ref, unref, computed, ref, type ComputedRef } from 'vue'
 import {
   postApiTeacherCourses,
@@ -23,9 +24,7 @@ export function useCreateCourse() {
       return response.data?.data
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['courses'] })
-      queryClient.invalidateQueries({ queryKey: ['courses-page'] })
-      queryClient.invalidateQueries({ queryKey: ['courses-all'] })
+      queryClient.invalidateQueries({ queryKey: teacherKeys.courses.all })
     },
   })
 }
@@ -38,9 +37,7 @@ export function useUpdateCourse() {
       return response.data?.data
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['courses'] })
-      queryClient.invalidateQueries({ queryKey: ['courses-page'] })
-      queryClient.invalidateQueries({ queryKey: ['courses-all'] })
+      queryClient.invalidateQueries({ queryKey: teacherKeys.courses.all })
     },
   })
 }
@@ -53,9 +50,7 @@ export function useDeleteCourse() {
       return response.data?.data
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['courses'] })
-      queryClient.invalidateQueries({ queryKey: ['courses-page'] })
-      queryClient.invalidateQueries({ queryKey: ['courses-all'] })
+      queryClient.invalidateQueries({ queryKey: teacherKeys.courses.all })
     },
   })
 }
@@ -84,7 +79,7 @@ function useQueryCourseBase(
 }
 
 export function useQueryCourseAll() {
-  const query = useQueryCourseBase({ pageable: false }, { queryKey: computed(() => ['courses-all']) })
+  const query = useQueryCourseBase({ pageable: false }, { queryKey: computed(() => teacherKeys.courses.list()) })
   return { query }
 }
 
@@ -92,7 +87,7 @@ export function useQueryCoursePage(initial: { current?: number; size?: number })
   const current = ref(initial.current || 1)
   const size = ref(initial.size || 20)
   const query = useQuery({
-    queryKey: computed(() => ['courses-page', current.value, size.value]),
+    queryKey: computed(() => teacherKeys.courses.page(current.value, size.value)),
     queryFn: () => postApiTeacherCoursesQuery({ body: { current: current.value, size: size.value }, client }),
     select: (res) => res.data?.data,
   })
@@ -101,7 +96,7 @@ export function useQueryCoursePage(initial: { current?: number; size?: number })
 
 export function useQueryCourseById(courseId: Ref<number>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['courses', unref(courseId)]),
+    queryKey: computed(() => teacherKeys.courses.detail(unref(courseId))),
     queryFn: () => getApiTeacherCoursesById({ path: { id: unref(courseId) }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => unref(options?.enable)),
@@ -110,7 +105,7 @@ export function useQueryCourseById(courseId: Ref<number>, options?: { enable?: R
 
 export function useQueryCourseExperimentList(courseId: Ref<string | undefined>) {
   return useQuery({
-    queryKey: computed(() => ['course-experiments', unref(courseId)]),
+    queryKey: computed(() => teacherKeys.courses.experiments(unref(courseId))),
     queryFn: () => getApiTeacherExperimentsCourseByCourseId({ path: { courseId: unref(courseId) || '' }, client }),
     select: (res) => res.data?.data || [],
     enabled: computed(() => !!unref(courseId)),
@@ -119,7 +114,7 @@ export function useQueryCourseExperimentList(courseId: Ref<string | undefined>) 
 
 export function useQueryCourseClassExperiments(courseId: Ref<string | undefined>) {
   return useQuery({
-    queryKey: computed(() => ['course-class-experiments', unref(courseId)]),
+    queryKey: computed(() => teacherKeys.courses.classExperiments(unref(courseId))),
     queryFn: () => getApiTeacherExperimentsClassExperiments({ query: { courseId: unref(courseId), pageable: false }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => !!unref(courseId)),
@@ -128,7 +123,7 @@ export function useQueryCourseClassExperiments(courseId: Ref<string | undefined>
 
 export function useQueryCourseExperiments(courseId: Ref<string>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['courses', 'experiments', unref(courseId)]),
+    queryKey: computed(() => teacherKeys.courses.experiments(unref(courseId))),
     queryFn: () => getApiTeacherExperimentsCourseByCourseId({ path: { courseId: unref(courseId) }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => unref(options?.enable)),
@@ -137,7 +132,7 @@ export function useQueryCourseExperiments(courseId: Ref<string>, options?: { ena
 
 export function useQueryCourseGrades(courseId: Ref<string>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['courses', 'grades', unref(courseId)]),
+    queryKey: computed(() => teacherKeys.courses.grades(unref(courseId))),
     queryFn: () => getApiTeacherGradesCourseByCourseId({ path: { courseId: unref(courseId) }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => unref(options?.enable)),
@@ -146,7 +141,7 @@ export function useQueryCourseGrades(courseId: Ref<string>, options?: { enable?:
 
 export function useQueryCourseSubmissions(classExperimentId: Ref<number | undefined>, options?: { enable?: Ref<boolean> }) {
   return useQuery({
-    queryKey: computed(() => ['courses', 'submissions', unref(classExperimentId)]),
+    queryKey: computed(() => teacherKeys.courses.submissions(unref(classExperimentId))),
     queryFn: () => getApiTeacherProcedureSubmissionsClass({ query: { classExperimentId: unref(classExperimentId)! }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => !!unref(options?.enable) && !!unref(classExperimentId)),

@@ -1,3 +1,4 @@
+import { teacherKeys } from '@/hooks/keys'
 import { type Ref, unref, computed } from 'vue'
 import {
   getApiTeacherProceduresExtensions,
@@ -38,11 +39,11 @@ export function useQueryExtensions(params: Ref<{
   const size = computed(() => params.value.size ?? 10)
   const pageable = computed(() => params.value.pageable ?? true)
   return useQuery({
-    queryKey: ['teacher', 'procedures', 'extensions', computed(() => ({
+    queryKey: computed(() => teacherKeys.procedures.extensions({
       current: current.value, size: size.value, pageable: pageable.value,
       studentUsername: params.value.studentUsername, teacherUsername: params.value.teacherUsername,
       experimentalProcedureId: params.value.experimentalProcedureId,
-    }))],
+    })),
     queryFn: () => getApiTeacherProceduresExtensions({
       client,
       query: { current: current.value, size: size.value, pageable: pageable.value, studentUsername: params.value.studentUsername, teacherUsername: params.value.teacherUsername, experimentalProcedureId: params.value.experimentalProcedureId },
@@ -55,7 +56,7 @@ export function useBatchExtendByProcedure() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (data: BatchExtendProcedureTimeRequest) => postApiTeacherProceduresExtensions({ body: data, client }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['teacher', 'procedures', 'extensions'] }) },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.extensionsRoot() }) },
   })
 }
 
@@ -63,7 +64,7 @@ export function useBatchExtendByExperiment() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (data: BatchExtendByExperimentRequest) => postApiTeacherProceduresExtensionsByExperiment({ body: data, client }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['teacher', 'procedures', 'extensions'] }) },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.extensionsRoot() }) },
   })
 }
 
@@ -71,7 +72,7 @@ export function useUpdateExtension() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (params: { id: number; extendedMinutes: number }) => putApiTeacherProceduresExtensionsById({ client, path: { id: params.id }, query: { extendedMinutes: params.extendedMinutes } }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['teacher', 'procedures', 'extensions'] }) },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.extensionsRoot() }) },
   })
 }
 
@@ -79,101 +80,121 @@ export function useDeleteExtension() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => deleteApiTeacherProceduresExtensionsById({ client, path: { id } }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['teacher', 'procedures', 'extensions'] }) },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.extensionsRoot() }) },
   })
 }
 
 // --- Procedure CRUD ---
 
 export function useCreateVideoProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof postApiTeacherProceduresVideo>) => {
       const response = await postApiTeacherProceduresVideo({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
 export function useUpdateVideoProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof putApiTeacherProceduresVideo>) => {
       const response = await putApiTeacherProceduresVideo({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
 export function useCreateDataCollectionProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof postApiTeacherProceduresDataCollection>) => {
       const response = await postApiTeacherProceduresDataCollection({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
 export function useUpdateDataCollectionProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof putApiTeacherProceduresDataCollection>) => {
       const response = await putApiTeacherProceduresDataCollection({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
 export function useCreateTopicProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof postApiTeacherProceduresTopic>) => {
       const response = await postApiTeacherProceduresTopic({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
 export function useUpdateTopicProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof putApiTeacherProceduresTopic>) => {
       const response = await putApiTeacherProceduresTopic({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
 export function useDeleteProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof deleteApiTeacherProceduresByProcedureId>) => {
       const response = await deleteApiTeacherProceduresByProcedureId({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
 // --- Procedure Insert ---
 
 export function useInsertVideoProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof postApiTeacherProceduresVideoInsert>) => {
       const response = await postApiTeacherProceduresVideoInsert({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
 export function useInsertDataCollectionProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof postApiTeacherProceduresDataCollectionInsert>) => {
       const response = await postApiTeacherProceduresDataCollectionInsert({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
 export function useInsertTopicProcedure() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof postApiTeacherProceduresTopicInsert>) => {
       const response = await postApiTeacherProceduresTopicInsert({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.procedures.all }) },
   })
 }
 
@@ -181,7 +202,7 @@ export function useInsertTopicProcedure() {
 
 export function useQueryVideosAll() {
   return useQuery({
-    queryKey: ['videos-all'],
+    queryKey: teacherKeys.videos.list(),
     queryFn: async () => {
       const response = await postApiTeacherVideosQuery({ client, body: { pageable: false } })
       return response.data?.data
@@ -201,7 +222,7 @@ export function useQueryProceduresByExperiment(
   options?: { enabled?: Ref<boolean>; classExperimentId?: Ref<number | undefined> },
 ) {
   return useQuery({
-    queryKey: computed(() => ['procedures', 'experiment', unref(experimentId), unref(options?.classExperimentId)]),
+    queryKey: computed(() => teacherKeys.procedures.byExperiment(unref(experimentId), unref(options?.classExperimentId))),
     queryFn: () => getApiTeacherProceduresExperimentByExperimentId({ path: { experimentId: unref(experimentId)! }, client }),
     select: (res) => res.data?.data,
     enabled: computed(() => {
@@ -215,7 +236,7 @@ export function useQueryProceduresByExperiment(
 
 export function useQueryProcedureById(procedureId: Ref<number | undefined>, procedureType: Ref<number | undefined>) {
   return useQuery({
-    queryKey: computed(() => ['procedure', unref(procedureId), unref(procedureType)]),
+    queryKey: computed(() => teacherKeys.procedures.detail(unref(procedureId), unref(procedureType))),
     queryFn: async () => {
       const id = unref(procedureId)!
       const type = unref(procedureType)

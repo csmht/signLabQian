@@ -25,11 +25,10 @@ import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tansta
 import client from '@/core/api/config'
 import { toast } from '@/utils/toast'
 import { downloadFile } from '@/utils/file'
+import { teacherKeys } from '@/hooks/keys'
 
 function invalidateClassQueries(queryClient: QueryClient) {
-  queryClient.invalidateQueries({ queryKey: ['classes-page'] })
-  queryClient.invalidateQueries({ queryKey: ['classes-all'] })
-  queryClient.invalidateQueries({ queryKey: ['class-by-code'] })
+  queryClient.invalidateQueries({ queryKey: teacherKeys.classes.all })
 }
 
 export function useCreateClass() {
@@ -134,7 +133,7 @@ export function useBindExperiment() {
       const response = await postApiTeacherClassBindExperiment({ ...params, client })
       return response.data?.data
     },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['class-experiments'] }) },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.classes.all }) },
   })
 }
 
@@ -145,25 +144,29 @@ export function useUnbindExperiment() {
       const response = await postApiTeacherClassUnbindExperimentByExperimentId({ ...params, client })
       return response.data?.data
     },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['class-experiments'] }) },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.classes.all }) },
   })
 }
 
 export function useBindStudents() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof postApiTeacherClassByClassCodeBindStudents>) => {
       const response = await postApiTeacherClassByClassCodeBindStudents({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.classes.all }) },
   })
 }
 
 export function useUnbindStudents() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (params: GetFirstParamsType<typeof postApiTeacherClassByClassCodeUnbindStudents>) => {
       const response = await postApiTeacherClassByClassCodeUnbindStudents({ ...params, client })
       return response.data?.data
     },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: teacherKeys.classes.all }) },
   })
 }
 
@@ -179,7 +182,7 @@ function useQueryClassBase(
 }
 
 export function useQueryClassAll() {
-  const query = useQueryClassBase({ pageable: false }, { queryKey: ['classes-all'] })
+  const query = useQueryClassBase({ pageable: false }, { queryKey: teacherKeys.classes.list() })
   return { query }
 }
 
@@ -187,7 +190,7 @@ export function useQueryClassPage(initial: { current?: number; size?: number }) 
   const current = ref(initial.current || 1)
   const size = ref(initial.size || 20)
   const query = useQuery({
-    queryKey: computed(() => ['classes-page', current.value, size.value]),
+    queryKey: computed(() => teacherKeys.classes.page(current.value, size.value)),
     queryFn: () =>
       postApiTeacherClassQuery({ body: { pageable: true, current: current.value, size: size.value }, client }),
     select: (res) => res.data?.data,
@@ -205,7 +208,7 @@ function useQueryClassByCodeBase(classCode: Ref<string>, options: QueryOptions) 
 
 export function useQueryClassByCode(classCode: Ref<string>) {
   const query = useQueryClassByCodeBase(classCode, {
-    queryKey: computed(() => ['class-by-code', unref(classCode)]),
+    queryKey: computed(() => teacherKeys.classes.byCode(unref(classCode))),
   })
   return { query }
 }
@@ -215,7 +218,7 @@ export function useQueryClassExperimentDetail(classCode: Ref<string>, experiment
     typeof experimentId === 'string' ? experimentId : unref(experimentId)
   )
   return useQuery({
-    queryKey: computed(() => ['class-experiment-detail', unref(classCode), experimentIdRef.value]),
+    queryKey: computed(() => teacherKeys.classes.experimentDetail(unref(classCode), experimentIdRef.value)),
     queryFn: async () => {
       const response = await getApiTeacherClassCodeByClassCode({ path: { classCode: unref(classCode)! }, client })
       const experiments = response.data?.data?.experiments || []
@@ -229,7 +232,7 @@ export function useQueryClassExperiments(classCode: Ref<string | undefined>) {
   const current = ref(1)
   const size = ref(10)
   const query = useQuery({
-    queryKey: computed(() => ['class-experiments', unref(classCode)]),
+    queryKey: computed(() => teacherKeys.classes.experiments(unref(classCode))),
     queryFn: () => getApiTeacherClassCodeByClassCode({ path: { classCode: unref(classCode)! }, client }),
     select: (res) => res.data?.data?.experiments || [],
     enabled: computed(() => !!unref(classCode)),
@@ -239,7 +242,7 @@ export function useQueryClassExperiments(classCode: Ref<string | undefined>) {
 
 export function useQueryClassExperimentsGroupedByCourse(classCode: Ref<string | undefined>) {
   const query = useQuery({
-    queryKey: computed(() => ['class-experiments-grouped', unref(classCode)]),
+    queryKey: computed(() => teacherKeys.classes.experimentsGrouped(unref(classCode))),
     queryFn: () => getApiTeacherExperimentsByClassByClassCode({ path: { classCode: unref(classCode) || '' }, client }),
     select: (response) => response.data?.data,
     enabled: computed(() => !!unref(classCode)),
@@ -267,7 +270,7 @@ export function useQueryStudentList(initial: {
   const classCode = ref(initial.classCode ?? '')
   const pageable = ref(initial.pageable ?? true)
   const query = useQuery({
-    queryKey: computed(() => ['student-list', unref(classCode), current.value, size.value, searchKeyword.value]),
+    queryKey: computed(() => teacherKeys.classes.studentsPage(unref(classCode), current.value, size.value, searchKeyword.value)),
     queryFn: () =>
       postApiTeacherClassByClassCodeStudents({
         path: { classCode: unref(classCode)! },

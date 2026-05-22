@@ -1,3 +1,4 @@
+import { teacherKeys } from '@/hooks/keys'
 import { type Ref, unref, computed } from 'vue'
 import {
   getApiExcelTemplateClassCourseExperiments,
@@ -73,7 +74,7 @@ export function useImportClassCourseExperiments() {
 
 export function useOverviewStatistics() {
   const courseQuery = useQuery({
-    queryKey: ['overview', 'courses'],
+    queryKey: teacherKeys.overview.courses(),
     queryFn: () => postApiTeacherCoursesQuery({ body: { pageable: false }, client }),
     select: (response) => {
       const records = response.data?.data?.records ?? []
@@ -81,7 +82,7 @@ export function useOverviewStatistics() {
     },
   })
   const experimentQuery = useQuery({
-    queryKey: ['overview', 'experiments'],
+    queryKey: teacherKeys.overview.experiments(),
     queryFn: () => getApiTeacherExperiments({ client }),
     select: (response) => {
       const records = response.data?.data ?? []
@@ -89,7 +90,7 @@ export function useOverviewStatistics() {
     },
   })
   const classQuery = useQuery({
-    queryKey: ['overview', 'classes'],
+    queryKey: teacherKeys.overview.classes(),
     queryFn: () => postApiTeacherClassQuery({ body: { pageable: false }, client }),
     select: (response) => {
       const records = response.data?.data?.records ?? []
@@ -109,7 +110,7 @@ export function useOverviewStatistics() {
 export function useClassExperimentOverview(params: { startDate?: Ref<string | undefined>; endDate?: Ref<string | undefined> } = {}) {
   const { startDate, endDate } = params
   const query = useQuery({
-    queryKey: computed(() => ['class-experiment-overview', unref(startDate), unref(endDate)]),
+    queryKey: computed(() => teacherKeys.overview.classExperiment(unref(startDate), unref(endDate))),
     queryFn: () => {
       const isAdmin = UserManager.getUserInfo()?.role === 'admin'
       const queryParams = { startDate: unref(startDate), endDate: unref(endDate), pageable: false as const }
